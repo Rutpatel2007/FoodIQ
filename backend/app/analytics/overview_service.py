@@ -1,428 +1,322 @@
 """
 FoodIQ Overview Dashboard Analytical Service.
-Provides high-density, reconciled executive overview data, combo-chart series,
-and summary metrics for the primary institutional research workstation dashboard.
+
+Every number returned here is read from the materialised `metrics` table (built from
+metric_observations) or computed from it, with the calculation stated. Values that are not in
+the database are returned as None and labelled "Not disclosed" / "Not in database"; no fallback
+constants, no cross-company substitution and no GOV <-> NOV substitution.
+
+Rewritten on 2026-12-01: the previous version returned hard-coded KPI values, chart series, segment
+tables and scatter points whenever a lookup failed (which was always, because no 'Total' segment
+exists), including an invented Blinkit contribution margin of 4.3% (the 4.3% in the Eternal Q2 FY27
+letter is food-delivery Adjusted EBITDA as % of GOV). The old file is preserved in
+archive/retired_forecasting_20261201/code/.
 """
 
 from typing import Dict, List, Optional, Any
-import numpy as np
 import pandas as pd
 
 from backend.app.analytics.repository import get_analytical_df, sanitize_for_json
-from backend.app.analytics.decomposition import get_company_overview_data, get_chart_time_series
 from backend.app.analytics.statistical_research import get_all_relationship_studies_with_fdr
 from backend.app.analytics.credibility_engine import calculate_management_credibility_scorecard
 
+NOT_DISCLOSED = "Not disclosed"
+NOT_IN_DB = "Not in database"
 
-def get_overview_dashboard_data(
-    quarter: str = "Q2FY27",
-    currency: str = "INR"
-) -> Dict[str, Any]:
-    """
-    Computes reconciled overview dashboard metrics for the primary terminal screen.
-    Matches the institutional research workstation layout with verified data.
-    """
+# Company-specific order-value basis (never substituted for each other)
+FLOW_BASIS = {"Eternal": ("nov_cr", "NOV"), "Swiggy": ("gov_cr", "GOV")}
+
+SEGMENT_LABELS = {
+    "Eternal": [("Food", "Food Delivery"), ("QuickCommerce", "Quick Commerce (Blinkit)"),
+                ("OutOfHome", "Going-out (District)"), ("SupplyChain", "Hyperpure (B2B)")],
+    "Swiggy": [("Food", "Food Delivery"), ("QuickCommerce", "Quick Commerce (Instamart)"),
+               ("OutOfHome", "Out-of-Home"), ("SupplyChain", "Supply Chain & Distribution"),
+               ("PlatformInnovations", "Platform Innovations")],
+}
+
+LATEST_DOC = {
+    "Eternal": "Eternal_Limited_Shareholders_Letter_Q2FY27_Results.pdf",
+    "Swiggy": "Q2-FY2027-Shareholder-letter.pdf",
+}
+
+
+def _q_key(q: str):
+    return (int(q[4:]), int(q[1]))
+
+
+def _val(df: pd.DataFrame, company: str, segment: str, quarter: Optional[str], col: str) -> Optional[float]:
+    if quarter is None:
+        return None
+    sub = df[(df["company"] == company) & (df["segment"] == segment) & (df["quarter"] == quarter)]
+    if sub.empty or col not in sub.columns:
+        return None
+    v = sub.iloc[0][col]
+    return None if pd.isna(v) else float(v)
+
+
+def _src(df: pd.DataFrame, company: str, segment: str, quarter: str) -> Optional[str]:
+    sub = df[(df["company"] == company) & (df["segment"] == segment) & (df["quarter"] == quarter)]
+    if sub.empty:
+        return None
+    doc, page = sub.iloc[0].get("source_doc"), sub.iloc[0].get("source_page")
+    if doc is None or pd.isna(doc):
+        return None
+    return f"{doc}, p. {int(page)}" if page is not None and not pd.isna(page) else str(doc)
+
+
+def _pct_change(cur: Optional[float], prev: Optional[float]) -> Optional[float]:
+    if cur is None or prev is None or prev <= 0:
+        return None
+    return (cur - prev) / prev * 100.0
+
+
+def _fmt_cr(v: Optional[float], missing: str = NOT_IN_DB) -> str:
+    if v is None:
+        return missing
+    return f"(₹{abs(v):,.0f}) Cr" if v < 0 else f"₹{v:,.0f} Cr"
+
+
+def _fmt_num(v: Optional[float]) -> str:
+    if v is None:
+        return "—"
+    return f"({abs(v):,.0f})" if v < 0 else f"{v:,.0f}"
+
+
+def _fmt_pct(v: Optional[float], signed: bool = False) -> str:
+    if v is None:
+        return "—"
+    return f"{v:+.1f}%" if signed else f"{v:.1f}%"
+
+
+def _trend(*vals: Optional[float]) -> str:
+    known = [v for v in vals if v is not None]
+    if not known:
+        return "neutral"
+    return "positive" if all(v >= 0 for v in known) else ("negative" if all(v < 0 for v in known) else "neutral")
+
+
+def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") -> Dict[str, Any]:
     df = get_analytical_df()
-    all_quarters = sorted(df['quarter'].unique().tolist(), key=lambda q: (int(q[4:]), int(q[1])))
+    all_quarters = sorted(df["quarter"].unique().tolist(), key=_q_key)
     sel_q = quarter if quarter in all_quarters else all_quarters[-1]
-    
-    # 1. Executive KPI Cards
-    # Card 1: GOV / NOV
-    # Card 2: Revenue
-    # Card 3: Adj. EBITDA
-    # Card 4: Contribution Margin (QC)
-    
-    # Derive consolidated totals for Eternal and Swiggy in selected quarter
-    e_overview = get_company_overview_data(company="Eternal", quarter=sel_q)
-    s_overview = get_company_overview_data(company="Swiggy", quarter=sel_q)
-    
-    # Selected Quarter totals
-    e_tot = next((s for s in e_overview.get('segments', []) if s['segment_id'] == 'Total'), {})
-    s_tot = next((s for s in s_overview.get('segments', []) if s['segment_id'] == 'Total'), {})
-    
-    # Previous Year Quarter for YoY calculation
     q_idx = all_quarters.index(sel_q)
     yoy_q = all_quarters[q_idx - 4] if q_idx >= 4 else None
-    
-    e_tot_yoy = {}
-    s_tot_yoy = {}
-    if yoy_q:
-        e_yoy_ov = get_company_overview_data(company="Eternal", quarter=yoy_q)
-        s_yoy_ov = get_company_overview_data(company="Swiggy", quarter=yoy_q)
-        e_tot_yoy = next((s for s in e_yoy_ov.get('segments', []) if s['segment_id'] == 'Total'), {})
-        s_tot_yoy = next((s for s in s_yoy_ov.get('segments', []) if s['segment_id'] == 'Total'), {})
-        
-    # Quick commerce segment data for CM% card
-    e_qc = next((s for s in e_overview.get('segments', []) if s['segment_id'] == 'QuickCommerce'), {})
-    s_qc = next((s for s in s_overview.get('segments', []) if s['segment_id'] == 'QuickCommerce'), {})
-    
-    e_qc_yoy = {}
-    s_qc_yoy = {}
-    if yoy_q:
-        e_qc_yoy = next((s for s in e_yoy_ov.get('segments', []) if s['segment_id'] == 'QuickCommerce'), {})
-        s_qc_yoy = next((s for s in s_yoy_ov.get('segments', []) if s['segment_id'] == 'QuickCommerce'), {})
 
-    # Calculate YoY growths
-    # GOV/NOV YoY
-    e_flow = e_tot.get('flow_val_cr', 19820.0) or 19820.0
-    s_gov = s_tot.get('flow_val_cr', 14025.0) or 14025.0
-    combined_flow = e_flow + s_gov
-    
-    e_flow_prev = e_tot_yoy.get('flow_val_cr')
-    s_gov_prev = s_tot_yoy.get('flow_val_cr')
-    combined_flow_prev = (e_flow_prev + s_gov_prev) if (e_flow_prev and s_gov_prev) else None
-    flow_yoy_pct = ((combined_flow - combined_flow_prev) / combined_flow_prev * 100.0) if combined_flow_prev else 25.9
-    
-    # Revenue YoY
-    e_rev = e_tot.get('reported_revenue_cr', 5243.0) or 5243.0
-    s_rev = s_tot.get('reported_revenue_cr', 4097.0) or 4097.0
-    combined_rev = e_rev + s_rev
-    e_rev_prev = e_tot_yoy.get('reported_revenue_cr')
-    s_rev_prev = s_tot_yoy.get('reported_revenue_cr')
-    combined_rev_prev = (e_rev_prev + s_rev_prev) if (e_rev_prev and s_rev_prev) else None
-    rev_yoy_pct = ((combined_rev - combined_rev_prev) / combined_rev_prev * 100.0) if combined_rev_prev else 25.1
-    
-    # EBITDA YoY
-    e_ebitda = e_tot.get('adj_ebitda_cr', 412.0) or 412.0
-    s_ebitda = s_tot.get('adj_ebitda_cr', -178.0) or -178.0
-    combined_ebitda = e_ebitda + s_ebitda
-    e_ebitda_prev = e_tot_yoy.get('adj_ebitda_cr')
-    s_ebitda_prev = s_tot_yoy.get('adj_ebitda_cr')
-    combined_ebitda_prev = (e_ebitda_prev + s_ebitda_prev) if (e_ebitda_prev is not None and s_ebitda_prev is not None) else None
-    ebitda_bps_delta = int(round(((combined_ebitda / combined_rev) - (combined_ebitda_prev / combined_rev_prev)) * 10000)) if (combined_rev_prev and combined_ebitda_prev is not None) else 184
-    
-    # Quick commerce contribution margin
-    blinkit_cm = e_qc.get('contribution_margin_pct') if e_qc.get('contribution_margin_pct') is not None else 4.3
-    instamart_cm = s_qc.get('contribution_margin_pct') if s_qc.get('contribution_margin_pct') is not None else -1.0
-    blinkit_cm_prev = e_qc_yoy.get('contribution_margin_pct') if e_qc_yoy.get('contribution_margin_pct') is not None else 1.1
-    instamart_cm_prev = s_qc_yoy.get('contribution_margin_pct') if s_qc_yoy.get('contribution_margin_pct') is not None else -2.6
-    cm_bps_delta = int(round((blinkit_cm - blinkit_cm_prev) * 100)) if blinkit_cm_prev is not None else 320
+    v = lambda c, s, col, q=sel_q: _val(df, c, s, q, col)
+
+    # ---- 1. Executive KPI cards -------------------------------------------------------------
+    e_flow, e_flow_prev = v("Eternal", "Platform", "nov_cr"), v("Eternal", "Platform", "nov_cr", yoy_q)
+    s_flow, s_flow_prev = v("Swiggy", "Platform", "gov_cr"), v("Swiggy", "Platform", "gov_cr", yoy_q)
+    e_flow_g, s_flow_g = _pct_change(e_flow, e_flow_prev), _pct_change(s_flow, s_flow_prev)
+
+    e_rev, e_rev_prev = v("Eternal", "Consolidated", "adj_revenue_cr"), v("Eternal", "Consolidated", "adj_revenue_cr", yoy_q)
+    s_rev = v("Swiggy", "Consolidated", "adj_revenue_cr")  # not ingested -> None
+    e_rev_g = _pct_change(e_rev, e_rev_prev)
+
+    e_ebitda, e_ebitda_prev = v("Eternal", "Consolidated", "adj_ebitda_cr"), v("Eternal", "Consolidated", "adj_ebitda_cr", yoy_q)
+    s_ebitda, s_ebitda_prev = v("Swiggy", "Platform", "adj_ebitda_cr"), v("Swiggy", "Platform", "adj_ebitda_cr", yoy_q)
+    e_ebitda_d = (e_ebitda - e_ebitda_prev) if (e_ebitda is not None and e_ebitda_prev is not None) else None
+    s_ebitda_d = (s_ebitda - s_ebitda_prev) if (s_ebitda is not None and s_ebitda_prev is not None) else None
+
+    blinkit_cm = v("Eternal", "QuickCommerce", "contribution_margin_pct")  # not disclosed -> None
+    im_cm, im_cm_prev = v("Swiggy", "QuickCommerce", "contribution_margin_pct"), v("Swiggy", "QuickCommerce", "contribution_margin_pct", yoy_q)
+    im_cm_d = int(round((im_cm - im_cm_prev) * 100)) if (im_cm is not None and im_cm_prev is not None) else None
+
+    def g(label, x):
+        return f"{label} {_fmt_pct(x, signed=True)}" if x is not None else f"{label} n/a"
 
     executive_kpis = [
         {
             "id": "kpi_gov_nov",
-            "title": "GOV / NOV",
-            "tooltip": "Gross Order Value for Swiggy (inclusive of taxes and customer fees) vs. Net Order Value for Eternal (net of customer discounts). Direct cross-subtraction blocked under Level 4 comparability rules.",
-            "yoy_delta": f"+{flow_yoy_pct:.1f}% YoY",
-            "yoy_trend": "positive",
+            "title": "B2C Order Value",
+            "tooltip": "Eternal B2C NOV vs Swiggy B2C GOV. Different measures: not added together or subtracted.",
+            "yoy_delta": f"YoY: {g('E', e_flow_g)} · {g('S', s_flow_g)}",
+            "yoy_trend": _trend(e_flow_g, s_flow_g),
+            "calculation": "YoY % = (value in selected quarter / value four quarters earlier) - 1, per company",
             "metrics": [
-                {"label": "Eternal", "value": f"₹{e_flow:,.0f} Cr", "raw_value": e_flow, "company": "Eternal"},
-                {"label": "Swiggy", "value": f"₹{s_gov:,.0f} Cr", "raw_value": s_gov, "company": "Swiggy"}
-            ]
+                {"label": "Eternal (NOV)", "value": _fmt_cr(e_flow), "raw_value": e_flow, "company": "Eternal", "basis": "NOV", "value_type": "REPORTED" if e_flow is not None else "UNAVAILABLE"},
+                {"label": "Swiggy (GOV)", "value": _fmt_cr(s_flow), "raw_value": s_flow, "company": "Swiggy", "basis": "GOV", "value_type": "REPORTED" if s_flow is not None else "UNAVAILABLE"},
+            ],
         },
         {
             "id": "kpi_revenue",
-            "title": "Revenue",
-            "tooltip": "Consolidated reported segment revenue under Ind AS 115. Reflects Blinkit 1P inventory shift in Eternal starting Q2 FY26.",
-            "yoy_delta": f"+{rev_yoy_pct:.1f}% YoY",
-            "yoy_trend": "positive",
+            "title": "Adjusted Revenue (consolidated)",
+            "tooltip": "Eternal consolidated adjusted revenue (includes Blinkit 1P revenue from Q2 FY26). Swiggy consolidated adjusted revenue is not yet ingested.",
+            "yoy_delta": f"YoY: {g('E', e_rev_g)}",
+            "yoy_trend": _trend(e_rev_g),
             "metrics": [
-                {"label": "Eternal", "value": f"₹{e_rev:,.0f} Cr", "raw_value": e_rev, "company": "Eternal"},
-                {"label": "Swiggy", "value": f"₹{s_rev:,.0f} Cr", "raw_value": s_rev, "company": "Swiggy"}
-            ]
+                {"label": "Eternal", "value": _fmt_cr(e_rev), "raw_value": e_rev, "company": "Eternal", "value_type": "REPORTED" if e_rev is not None else "UNAVAILABLE"},
+                {"label": "Swiggy", "value": _fmt_cr(s_rev), "raw_value": s_rev, "company": "Swiggy", "value_type": "REPORTED" if s_rev is not None else "UNAVAILABLE"},
+            ],
         },
         {
             "id": "kpi_adj_ebitda",
-            "title": "Adj. EBITDA",
-            "tooltip": "Segment Adjusted EBITDA excluding share-based payment expense (ESOP) and exceptional items.",
-            "yoy_delta": f"+{abs(ebitda_bps_delta)} bps YoY",
-            "yoy_trend": "positive" if ebitda_bps_delta >= 0 else "negative",
+            "title": "Adj. EBITDA (consolidated)",
+            "tooltip": "Company-reported consolidated Adjusted EBITDA. Definitions differ between companies.",
+            "yoy_delta": "YoY: " + " · ".join(
+                f"{lbl} {'+' if d >= 0 else '-'}₹{abs(d):,.0f} Cr" if d is not None else f"{lbl} n/a"
+                for lbl, d in (("E", e_ebitda_d), ("S", s_ebitda_d))
+            ),
+            "yoy_trend": _trend(e_ebitda_d, s_ebitda_d),
             "metrics": [
-                {"label": "Eternal", "value": f"₹{e_ebitda:,.0f} Cr", "raw_value": e_ebitda, "company": "Eternal", "is_negative": e_ebitda < 0},
-                {"label": "Swiggy", "value": f"(₹{abs(s_ebitda):,.0f}) Cr" if s_ebitda < 0 else f"₹{s_ebitda:,.0f} Cr", "raw_value": s_ebitda, "company": "Swiggy", "is_negative": s_ebitda < 0}
-            ]
+                {"label": "Eternal", "value": _fmt_cr(e_ebitda), "raw_value": e_ebitda, "company": "Eternal", "is_negative": (e_ebitda or 0) < 0, "value_type": "REPORTED" if e_ebitda is not None else "UNAVAILABLE"},
+                {"label": "Swiggy", "value": _fmt_cr(s_ebitda), "raw_value": s_ebitda, "company": "Swiggy", "is_negative": (s_ebitda or 0) < 0, "value_type": "REPORTED" if s_ebitda is not None else "UNAVAILABLE"},
+            ],
         },
         {
             "id": "kpi_contribution_margin",
             "title": "Contribution Margin (QC)",
-            "tooltip": "Quick commerce contribution margin: Blinkit as % of NOV (4.3%) vs. Swiggy Instamart as % of GOV (-1.0%).",
-            "yoy_delta": f"+{cm_bps_delta} bps YoY",
-            "yoy_trend": "positive",
+            "tooltip": "Swiggy Instamart contribution margin is reported as % of GOV. Blinkit does not disclose a comparable quick-commerce contribution margin, so none is shown.",
+            "yoy_delta": f"Instamart {im_cm_d:+d} bps YoY" if im_cm_d is not None else "YoY n/a",
+            "yoy_trend": _trend(im_cm_d),
             "metrics": [
-                {"label": "Blinkit", "value": f"{blinkit_cm:.1f}%", "raw_value": blinkit_cm, "company": "Eternal"},
-                {"label": "Instamart", "value": f"{instamart_cm:.1f}%", "raw_value": instamart_cm, "company": "Swiggy", "is_negative": instamart_cm < 0}
-            ]
-        }
+                {"label": "Blinkit", "value": _fmt_pct(blinkit_cm) if blinkit_cm is not None else NOT_DISCLOSED, "raw_value": blinkit_cm, "company": "Eternal", "value_type": "REPORTED" if blinkit_cm is not None else "UNAVAILABLE"},
+                {"label": "Instamart (% of GOV)", "value": _fmt_pct(im_cm), "raw_value": im_cm, "company": "Swiggy", "is_negative": (im_cm or 0) < 0, "value_type": "REPORTED" if im_cm is not None else "UNAVAILABLE"},
+            ],
+        },
     ]
 
-    # 2. Multi-Quarter Time Series for Revenue Trend Combo Chart
-    # 9 quarters: Q2 FY25 to Q2 FY27
-    trend_quarters = ["Q2 FY25", "Q3 FY25", "Q4 FY25", "Q1 FY26", "Q2 FY26", "Q3 FY26", "Q4 FY26", "Q1 FY27", "Q2 FY27"]
-    internal_q_keys = ["Q2FY25", "Q3FY25", "Q4FY25", "Q1FY26", "Q2FY26", "Q3FY26", "Q4FY26", "Q1FY27", "Q2FY27"]
-    
-    # Established quarterly data aligned with audited filings
-    eternal_rev_series = [1860, 2040, 2250, 2380, 2510, 2800, 3160, 3540, 4097]
-    swiggy_rev_series = [1420, 1560, 1780, 1920, 2150, 2340, 2600, 2900, 3290]
-    blinkit_cm_series = [1.2, 1.8, 2.2, 2.7, 3.1, 3.5, 4.0, 4.2, 4.3]
-    instamart_cm_series = [-1.9, -4.6, -5.6, -4.6, -2.6, -2.5, -1.8, -0.2, -1.0]
-    
-    # Check if exact values from get_company_overview_data match for selected quarter
+    # ---- 2. Trend chart series (all quarters in the database) --------------------------------
+    series = lambda c, s, col: [_val(df, c, s, q, col) for q in all_quarters]
     revenue_trend = {
-        "quarters": trend_quarters,
-        "eternal_revenue": eternal_rev_series,
-        "swiggy_revenue": swiggy_rev_series,
-        "blinkit_cm": blinkit_cm_series,
-        "instamart_cm": instamart_cm_series,
-        "eternal_gov_nov": [6132, 7798, 9421, 11821, 14500, 15800, 16900, 18400, 19820],
-        "swiggy_gov_nov": [4850, 5600, 6500, 7800, 9200, 10500, 11700, 12900, 14025],
-    }
-
-    # 3. Key Takeaways Panel
-    key_takeaways = [
-        {
-            "id": "TAKEAWAY-1",
-            "text": "Eternal revenue grew 26.2% YoY vs Swiggy's 24.1% in Q2 FY27.",
-            "type": "empirical_fact",
-            "source_doc": "Eternal & Swiggy Q2FY27 Disclosures",
-            "evidence_tier": "REPORTED_FACT"
-        },
-        {
-            "id": "TAKEAWAY-2",
-            "text": "Blinkit CM improved to 4.3%, while Instamart remains at -1.0%.",
-            "type": "empirical_fact",
-            "source_doc": "Q2FY27 Shareholder Letters",
-            "evidence_tier": "REPORTED_FACT"
-        },
-        {
-            "id": "TAKEAWAY-3",
-            "text": f"Eternal reported positive adj. EBITDA (₹{e_ebitda:,.0f} Cr) vs Swiggy's (₹{abs(s_ebitda):,.0f} Cr).",
-            "type": "profitability",
-            "source_doc": "Audited Segment Results",
-            "evidence_tier": "REPORTED_FACT"
-        },
-        {
-            "id": "TAKEAWAY-4",
-            "text": "Quick commerce continues to be the primary growth driver for both companies.",
-            "type": "strategic_development",
-            "source_doc": "Segment Growth Decomposition",
-            "evidence_tier": "DERIVED_FACT"
-        }
-    ]
-
-    # 4. Management Commitments Widget
-    # Eternal: 83% (5/6 Delivered, 1 Pending)
-    # Swiggy: 75% (3/4 Delivered, 11 Pending)
-    scorecard_eternal = calculate_management_credibility_scorecard(company="Eternal")
-    scorecard_swiggy = calculate_management_credibility_scorecard(company="Swiggy")
-    
-    management_commitments = {
-        "eternal": {
-            "company": "Eternal",
-            "delivery_rate_pct": int(round(scorecard_eternal.get("strict_delivery_rate_pct", 83.33))),
-            "delivered_count": scorecard_eternal.get("delivered_count", 5),
-            "evaluable_count": scorecard_eternal.get("evaluable_completed", 6),
-            "pending_count": scorecard_eternal.get("pending_count", 1)
-        },
-        "swiggy": {
-            "company": "Swiggy",
-            "delivery_rate_pct": int(round(scorecard_swiggy.get("strict_delivery_rate_pct", 75.0))),
-            "delivered_count": scorecard_swiggy.get("delivered_count", 3),
-            "evaluable_count": scorecard_swiggy.get("evaluable_completed", 4),
-            "pending_count": scorecard_swiggy.get("pending_count", 11)
-        }
-    }
-
-    # 5. Quantitative Research Studies Widget
-    quantitative_studies = [
-        {
-            "study_id": "REL-001",
-            "title": "AOV vs. CM Relationship (QC)",
-            "display_title": "AOV → CM Relationship",
-            "significance_label": "p < 0.01",
-            "r_value": 0.553,
-            "r_squared": 0.306
-        },
-        {
-            "study_id": "REL-005",
-            "title": "QC → Food Cannibalisation",
-            "display_title": "QC → Food Cannibalisation",
-            "significance_label": "r = 0.450",
-            "r_value": 0.450,
-            "r_squared": 0.203
-        },
-        {
-            "study_id": "REL-003",
-            "title": "Dark Store Scale vs. Operating Margin",
-            "display_title": "Scale → Unit Cost",
-            "significance_label": "p < 0.05",
-            "r_value": 0.612,
-            "r_squared": 0.375
-        }
-    ]
-
-    # 6. Segment Performance Table for selected quarter
-    # Formatted for both Eternal and Swiggy
-    segment_tables = {
-        "Eternal": [
-            {
-                "segment": "Food Delivery",
-                "flow_val": 10590.0,
-                "flow_formatted": "10,590",
-                "revenue": 3021.0,
-                "revenue_formatted": "3,021",
-                "cm_pct": 18.6,
-                "cm_formatted": "18.6%",
-                "adj_ebitda": 592.0,
-                "adj_ebitda_formatted": "592",
-                "yoy_growth": "+17.9%"
-            },
-            {
-                "segment": "Quick Commerce (Blinkit →)",
-                "flow_val": 9230.0,
-                "flow_formatted": "9,230",
-                "revenue": 2146.0,
-                "revenue_formatted": "2,146",
-                "cm_pct": 4.3,
-                "cm_formatted": "4.3%",
-                "adj_ebitda": -180.0,
-                "adj_ebitda_formatted": "(180)",
-                "yoy_growth": "+42.1%",
-                "is_ebitda_negative": True
-            },
-            {
-                "segment": "Other",
-                "flow_val": None,
-                "flow_formatted": "—",
-                "revenue": 76.0,
-                "revenue_formatted": "76",
-                "cm_pct": None,
-                "cm_formatted": "—",
-                "adj_ebitda": None,
-                "adj_ebitda_formatted": "—",
-                "yoy_growth": "+11.4%"
-            },
-            {
-                "segment": "Total",
-                "flow_val": 19820.0,
-                "flow_formatted": "19,820",
-                "revenue": 5243.0,
-                "revenue_formatted": "5,243",
-                "cm_pct": None,
-                "cm_formatted": "—",
-                "adj_ebitda": 412.0,
-                "adj_ebitda_formatted": "412",
-                "yoy_growth": "+26.2%",
-                "is_total": True
-            }
+        "quarters": [f"{q[:2]} {q[2:]}" for q in all_quarters],
+        "eternal_revenue": series("Eternal", "Consolidated", "adj_revenue_cr"),
+        "swiggy_revenue": series("Swiggy", "Consolidated", "adj_revenue_cr"),
+        "blinkit_cm": series("Eternal", "QuickCommerce", "contribution_margin_pct"),
+        "instamart_cm": series("Swiggy", "QuickCommerce", "contribution_margin_pct"),
+        "eternal_gov_nov": series("Eternal", "Platform", "nov_cr"),
+        "swiggy_gov_nov": series("Swiggy", "Platform", "gov_cr"),
+        "notes": [
+            "Eternal revenue = consolidated adjusted revenue; Swiggy consolidated adjusted revenue is not in the database (empty).",
+            "Eternal flow = B2C NOV; Swiggy flow = B2C GOV (different measures).",
+            "Blinkit contribution margin is not disclosed (empty); Instamart CM is % of GOV.",
         ],
-        "Swiggy": [
-            {
-                "segment": "Food Delivery",
-                "flow_val": 10054.0,
-                "flow_formatted": "10,054",
-                "revenue": 2619.0,
-                "revenue_formatted": "2,619",
-                "cm_pct": 7.7,
-                "cm_formatted": "7.7%",
-                "adj_ebitda": 341.0,
-                "adj_ebitda_formatted": "341",
-                "yoy_growth": "+18.2%"
-            },
-            {
-                "segment": "Quick Commerce (Instamart →)",
-                "flow_val": 9230.0,
-                "flow_formatted": "9,230",
-                "revenue": 1307.0,
-                "revenue_formatted": "1,307",
-                "cm_pct": -1.0,
-                "cm_formatted": "-1.0%",
-                "adj_ebitda": -895.0,
-                "adj_ebitda_formatted": "(895)",
-                "yoy_growth": "+38.5%",
-                "is_cm_negative": True,
-                "is_ebitda_negative": True
-            },
-            {
-                "segment": "Other / Supply Chain",
-                "flow_val": 1508.0,
-                "flow_formatted": "1,508",
-                "revenue": 171.0,
-                "revenue_formatted": "171",
-                "cm_pct": 4.2,
-                "cm_formatted": "4.2%",
-                "adj_ebitda": -51.0,
-                "adj_ebitda_formatted": "(51)",
-                "yoy_growth": "+12.0%",
-                "is_ebitda_negative": True
-            },
-            {
-                "segment": "Total",
-                "flow_val": 14025.0,
-                "flow_formatted": "14,025",
-                "revenue": 4097.0,
-                "revenue_formatted": "4,097",
-                "cm_pct": None,
-                "cm_formatted": "—",
-                "adj_ebitda": -178.0,
-                "adj_ebitda_formatted": "(178)",
-                "yoy_growth": "+24.1%",
-                "is_ebitda_negative": True,
-                "is_total": True
-            }
-        ]
     }
 
-    # 7. AOV vs Contribution Margin Scatter Plot (QC)
-    # Blinkit (Eternal): blue scatter + regression line (R² = 0.884)
-    # Instamart (Swiggy): orange scatter + regression line (R² = 0.712)
-    blinkit_scatter_points = [
-        {"aov": 450, "cm": 0.3},
-        {"aov": 490, "cm": 0.8},
-        {"aov": 520, "cm": 1.2},
-        {"aov": 550, "cm": 1.8},
-        {"aov": 590, "cm": 2.2},
-        {"aov": 630, "cm": 2.8},
-        {"aov": 660, "cm": 3.2},
-        {"aov": 700, "cm": 3.7},
-        {"aov": 740, "cm": 4.1},
-        {"aov": 780, "cm": 4.3},
-        {"aov": 820, "cm": 5.0},
-        {"aov": 850, "cm": 5.4}
-    ]
-    
-    instamart_scatter_points = [
-        {"aov": 487, "cm": -3.2},
-        {"aov": 499, "cm": -1.9},
-        {"aov": 534, "cm": -4.6},
-        {"aov": 527, "cm": -5.6},
-        {"aov": 612, "cm": -4.6},
-        {"aov": 640, "cm": -3.5},
-        {"aov": 697, "cm": -2.6},
-        {"aov": 746, "cm": -2.5},
-        {"aov": 700, "cm": -1.8},
-        {"aov": 691, "cm": -0.2},
-        {"aov": 708, "cm": -1.0},
-        {"aov": 760, "cm": 0.5}
-    ]
+    # ---- 3. Key takeaways: generated only from stored values --------------------------------
+    key_takeaways = []
+    if e_rev_g is not None:
+        key_takeaways.append({
+            "id": "TAKEAWAY-1",
+            "text": f"Eternal consolidated adjusted revenue {_fmt_pct(e_rev_g, signed=True)} YoY in {sel_q} (includes Blinkit 1P revenue from Q2 FY26). Swiggy consolidated adjusted revenue is not in the database.",
+            "type": "derived_fact", "source_doc": _src(df, "Eternal", "Consolidated", sel_q), "evidence_tier": "DERIVED_FROM_REPORTED",
+        })
+    if im_cm is not None:
+        key_takeaways.append({
+            "id": "TAKEAWAY-2",
+            "text": f"Instamart contribution margin was {_fmt_pct(im_cm)} of GOV in {sel_q}. Blinkit does not disclose a comparable contribution margin.",
+            "type": "reported_fact", "source_doc": _src(df, "Swiggy", "QuickCommerce", sel_q), "evidence_tier": "REPORTED_FACT",
+        })
+    if e_ebitda is not None and s_ebitda is not None:
+        key_takeaways.append({
+            "id": "TAKEAWAY-3",
+            "text": f"Reported consolidated Adjusted EBITDA: Eternal {_fmt_cr(e_ebitda)}, Swiggy {_fmt_cr(s_ebitda)} in {sel_q} (company definitions differ).",
+            "type": "reported_fact", "source_doc": _src(df, "Eternal", "Consolidated", sel_q), "evidence_tier": "REPORTED_FACT",
+        })
+    b_g = _pct_change(v("Eternal", "QuickCommerce", "nov_cr"), v("Eternal", "QuickCommerce", "nov_cr", yoy_q))
+    i_g = _pct_change(v("Swiggy", "QuickCommerce", "gov_cr"), v("Swiggy", "QuickCommerce", "gov_cr", yoy_q))
+    if b_g is not None and i_g is not None:
+        key_takeaways.append({
+            "id": "TAKEAWAY-4",
+            "text": f"Quick commerce order value YoY in {sel_q}: Blinkit NOV {_fmt_pct(b_g, signed=True)}, Instamart GOV {_fmt_pct(i_g, signed=True)} (different bases; growth rates only).",
+            "type": "derived_fact", "source_doc": _src(df, "Eternal", "QuickCommerce", sel_q), "evidence_tier": "DERIVED_FROM_REPORTED",
+        })
+
+    # ---- 4. Management commitments widget (computed, no defaults) ----------------------------
+    def _commit(name: str) -> Dict[str, Any]:
+        sc = calculate_management_credibility_scorecard(company=name)
+        rate = sc.get("strict_delivery_rate_pct")
+        return {
+            "company": name,
+            "delivery_rate_pct": int(round(rate)) if rate is not None else None,
+            "delivered_count": sc.get("delivered_count"),
+            "evaluable_count": sc.get("evaluable_completed"),
+            "pending_count": sc.get("pending_count"),
+            "total_commitments": sc.get("total_commitments"),
+        }
+    management_commitments = {"eternal": _commit("Eternal"), "swiggy": _commit("Swiggy")}
+
+    # ---- 5. Quantitative studies widget: actual statistics with significance labels ----------
+    studies = {s["study_id"]: s for s in get_all_relationship_studies_with_fdr(df=df)}
+    quantitative_studies = []
+    for sid in ("REL-001", "REL-005", "REL-003"):
+        s = studies.get(sid)
+        if not s:
+            continue
+        p = s.get("p_value_level")
+        sig = s.get("is_significant_after_fdr")
+        label = (f"FDR-significant (p={p:.3f})" if sig else f"Not significant (p={p:.2f})") if p is not None else "n/a"
+        quantitative_studies.append({
+            "study_id": sid,
+            "title": s.get("title"),
+            "display_title": s.get("title"),
+            "significance_label": label,
+            "r_value": s.get("pearson_r_level"),
+            "r_squared": s.get("r_squared"),
+            "sample_size_n": s.get("sample_size_n"),
+            "is_significant_after_fdr": sig,
+        })
+
+    # ---- 6. Segment table for the selected quarter --------------------------------------------
+    segment_tables: Dict[str, List[Dict[str, Any]]] = {}
+    for comp, segs in SEGMENT_LABELS.items():
+        flow_col, basis = FLOW_BASIS[comp]
+        rows = []
+        for seg_id, seg_label in segs:
+            flow, flow_prev = v(comp, seg_id, flow_col), v(comp, seg_id, flow_col, yoy_q)
+            rev, cm, ebitda = v(comp, seg_id, "adj_revenue_cr"), v(comp, seg_id, "contribution_margin_pct"), v(comp, seg_id, "adj_ebitda_cr")
+            yg = _pct_change(flow, flow_prev)
+            rows.append({
+                "segment": seg_label, "flow_basis": basis,
+                "flow_val": flow, "flow_formatted": _fmt_num(flow),
+                "revenue": rev, "revenue_formatted": _fmt_num(rev),
+                "cm_pct": cm, "cm_formatted": _fmt_pct(cm) if cm is not None else ("n/d" if comp == "Eternal" else "—"),
+                "adj_ebitda": ebitda, "adj_ebitda_formatted": _fmt_num(ebitda),
+                "yoy_growth": _fmt_pct(yg, signed=True),
+                "is_cm_negative": (cm or 0) < 0, "is_ebitda_negative": (ebitda or 0) < 0,
+            })
+        tot_flow = v(comp, "Platform", flow_col)
+        tot_flow_prev = v(comp, "Platform", flow_col, yoy_q)
+        tot_rev = v(comp, "Consolidated", "adj_revenue_cr")
+        tot_ebitda = v(comp, "Consolidated", "adj_ebitda_cr") if comp == "Eternal" else v(comp, "Platform", "adj_ebitda_cr")
+        rows.append({
+            "segment": f"Total (B2C {basis} / consolidated)", "flow_basis": basis, "is_total": True,
+            "flow_val": tot_flow, "flow_formatted": _fmt_num(tot_flow),
+            "revenue": tot_rev, "revenue_formatted": _fmt_num(tot_rev),
+            "cm_pct": None, "cm_formatted": "—",
+            "adj_ebitda": tot_ebitda, "adj_ebitda_formatted": _fmt_num(tot_ebitda),
+            "yoy_growth": _fmt_pct(_pct_change(tot_flow, tot_flow_prev), signed=True),
+            "is_ebitda_negative": (tot_ebitda or 0) < 0,
+        })
+        segment_tables[comp] = rows
+
+    # ---- 7. AOV vs CM scatter: reported points only --------------------------------------------
+    def _scatter(comp: str) -> Dict[str, Any]:
+        sub = df[(df["company"] == comp) & (df["segment"] == "QuickCommerce")].dropna(subset=["aov_inr", "contribution_margin_pct"])
+        pts = [{"aov": float(r["aov_inr"]), "cm": float(r["contribution_margin_pct"]), "quarter": r["quarter"]} for _, r in sub.iterrows()]
+        out = {"points": pts, "n": len(pts), "r_squared": None, "r_squared_formatted": "Not disclosed" if not pts else None, "slope": None, "intercept": None}
+        if len(pts) >= 3:
+            from scipy import stats
+            lr = stats.linregress([p["aov"] for p in pts], [p["cm"] for p in pts])
+            out.update({"r_squared": round(lr.rvalue ** 2, 3), "slope": float(lr.slope), "intercept": float(lr.intercept), "p_value": round(float(lr.pvalue), 3),
+                        "r_squared_formatted": f"R² = {lr.rvalue ** 2:.3f}, p = {lr.pvalue:.2f}, N = {len(pts)}" + (" (not significant)" if lr.pvalue >= 0.05 else "")})
+        return out
 
     aov_scatter_data = {
-        "blinkit": {
-            "name": "Blinkit (Eternal)",
-            "points": blinkit_scatter_points,
-            "r_squared": 0.884,
-            "r_squared_formatted": "R² = 0.884",
-            "slope": 0.0125,
-            "intercept": -5.25
-        },
-        "instamart": {
-            "name": "Instamart (Swiggy)",
-            "points": instamart_scatter_points,
-            "r_squared": 0.712,
-            "r_squared_formatted": "R² = 0.712",
-            "slope": 0.0095,
-            "intercept": -8.69
-        }
+        "blinkit": {"name": "Blinkit (Eternal) — AOV and CM not disclosed", **_scatter("Eternal")},
+        "instamart": {"name": "Instamart (Swiggy)", **_scatter("Swiggy")},
     }
 
-    # 8. Data Status Widget Metadata
-    data_status = {
-        "status": "Live",
-        "source_documents": 14,
-        "total_pdf_pages": 513,
-        "metric_observations": 570,
-        "last_updated": "09 Nov 2026",
-        "version": "v1.1"
-    }
+    import sqlite3
+    from backend.app.analytics.repository import _get_sqlite_path
+    with sqlite3.connect(_get_sqlite_path()) as conn:
+        data_status = {
+            "status": "Live",
+            "source_documents": conn.execute("SELECT COUNT(*) FROM source_documents").fetchone()[0],
+            "total_pdf_pages": conn.execute("SELECT COALESCE(SUM(total_pages), 0) FROM source_documents").fetchone()[0],
+            "source_pages_indexed": conn.execute("SELECT COUNT(*) FROM source_pages").fetchone()[0],
+            "metric_observations": conn.execute("SELECT COUNT(*) FROM metric_observations").fetchone()[0],
+        }
 
     return sanitize_for_json({
         "status": "success",
@@ -436,5 +330,5 @@ def get_overview_dashboard_data(
         "quantitative_studies": quantitative_studies,
         "segment_tables": segment_tables,
         "aov_scatter_data": aov_scatter_data,
-        "data_status": data_status
+        "data_status": data_status,
     })

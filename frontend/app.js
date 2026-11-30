@@ -17,7 +17,6 @@ class FoodIQApp {
       segmentCompany: 'Eternal',
       selectedCompany: 'Eternal',
       theme: localStorage.getItem('foodiq_theme') || 'theme-light',
-      savedScenarios: [],
       currentReport: null
     };
 
@@ -196,8 +195,6 @@ class FoodIQApp {
       this.renderCompetitive();
     } else if (paneId === 'tab-quantitative') {
       this.renderQuantitative();
-    } else if (paneId === 'tab-scenarios') {
-      this.renderScenarios();
     } else if (paneId === 'tab-credibility') {
       this.renderCredibility();
     } else if (paneId === 'tab-sources') {
@@ -259,9 +256,6 @@ class FoodIQApp {
       case 'tab-quantitative':
         this.renderQuantitative();
         break;
-      case 'tab-scenarios':
-        this.renderScenarios();
-        break;
       case 'tab-credibility':
         this.renderCredibility();
         break;
@@ -302,8 +296,8 @@ class FoodIQApp {
               <span>${k.title}</span>
               <span class="kpi-info-icon" title="${k.tooltip}">ⓘ</span>
             </div>
-            <div class="kpi-delta-pill ${k.yoy_trend || 'positive'}">
-              <span>▲</span>
+            <div class="kpi-delta-pill ${k.yoy_trend || 'neutral'}">
+              <span>${k.yoy_trend === 'negative' ? '▼' : (k.yoy_trend === 'positive' ? '▲' : '•')}</span>
               <span>${k.yoy_delta}</span>
             </div>
           </div>
@@ -555,10 +549,8 @@ class FoodIQApp {
             type: 'linear',
             position: 'left',
             min: 0,
-            max: 6000,
             grid: { color: gridColor },
             ticks: {
-              stepSize: 1000,
               color: textColor,
               font: { family: 'Inter', size: 10 },
               callback: val => val.toLocaleString()
@@ -622,7 +614,7 @@ class FoodIQApp {
         <td class="numeric num">${r.revenue_formatted}</td>
         <td class="numeric num ${r.is_cm_negative ? 'negative' : (r.cm_pct ? 'positive' : '')}">${r.cm_formatted}</td>
         <td class="numeric num ${r.is_ebitda_negative ? 'negative' : (r.adj_ebitda ? 'positive' : '')}">${r.adj_ebitda_formatted}</td>
-        <td class="numeric num positive">${r.yoy_growth}</td>
+        <td class="numeric num ${String(r.yoy_growth).startsWith('-') ? 'negative' : (String(r.yoy_growth).startsWith('+') ? 'positive' : '')}">${r.yoy_growth}</td>
       </tr>
     `).join('');
   }
@@ -646,15 +638,17 @@ class FoodIQApp {
     const bPts = scatterData.blinkit.points.map(p => ({ x: p.aov, y: p.cm }));
     const iPts = scatterData.instamart.points.map(p => ({ x: p.aov, y: p.cm }));
 
-    // Generate Regression Line points
-    const bLine = [
-      { x: 400, y: scatterData.blinkit.slope * 400 + scatterData.blinkit.intercept },
-      { x: 900, y: scatterData.blinkit.slope * 900 + scatterData.blinkit.intercept }
+    // Regression line only where a fit was computed from reported points (historical association, not a forecast)
+    const fitLine = d => (d.slope === null || d.slope === undefined) ? [] : [
+      { x: 400, y: d.slope * 400 + d.intercept },
+      { x: 900, y: d.slope * 900 + d.intercept }
     ];
-    const iLine = [
-      { x: 400, y: scatterData.instamart.slope * 400 + scatterData.instamart.intercept },
-      { x: 900, y: scatterData.instamart.slope * 900 + scatterData.instamart.intercept }
-    ];
+    const bLine = fitLine(scatterData.blinkit);
+    const iLine = fitLine(scatterData.instamart);
+    const r2b = document.getElementById('r2-blinkit');
+    if (r2b) r2b.textContent = scatterData.blinkit.n ? `Blinkit: ${scatterData.blinkit.r_squared_formatted}` : 'Blinkit: AOV/CM not disclosed';
+    const r2i = document.getElementById('r2-instamart');
+    if (r2i) r2i.textContent = scatterData.instamart.r_squared_formatted ? `Instamart: ${scatterData.instamart.r_squared_formatted}` : 'Instamart: —';
 
     this.charts.aovScatter = new Chart(canvas, {
       type: 'scatter',
@@ -738,7 +732,7 @@ class FoodIQApp {
             }
           },
           y: {
-            min: -4.0,
+            min: -8.0,
             max: 8.0,
             grid: { color: gridColor },
             ticks: {
@@ -1016,6 +1010,8 @@ class FoodIQApp {
   async renderQuantitative() {
     const data = await this.apiGet('/quantitative/relationships');
     const tbody = document.getElementById('quant-studies-tbody');
+    // Field names match /quantitative/relationships (pearson_r_level, p_value_level, is_significant_after_fdr)
+    const fmt = (v, d) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '—';
     if (tbody && data && data.studies) {
       tbody.innerHTML = data.studies.map(s => `
         <tr onclick="app.showStudyModal('${s.study_id}')" style="cursor:pointer;">
@@ -1023,83 +1019,14 @@ class FoodIQApp {
           <td><strong>${s.title}</strong></td>
           <td>${s.metric_x}</td>
           <td>${s.metric_y}</td>
-          <td class="numeric num">${s.pearson_r !== null ? s.pearson_r.toFixed(3) : '—'}</td>
-          <td class="numeric num">${s.r_squared !== null ? s.r_squared.toFixed(3) : '—'}</td>
-          <td class="numeric num">${s.p_value !== null ? s.p_value.toFixed(4) : '—'}</td>
-          <td>${s.fdr_significant ? '<span class="badge badge-level-1">q < 0.05</span>' : '<span class="badge badge-level-3">n.s.</span>'}</td>
-          <td><span class="badge badge-level-2">${s.verdict || 'EVALUATED'}</span></td>
+          <td class="numeric num">${fmt(s.pearson_r_level, 3)}</td>
+          <td class="numeric num">${fmt(s.r_squared, 3)}</td>
+          <td class="numeric num">${fmt(s.p_value_level, 4)}</td>
+          <td>${s.is_significant_after_fdr ? '<span class="badge badge-level-1">FDR q &lt; 0.05</span>' : '<span class="badge badge-level-3">Not significant</span>'}</td>
+          <td><span class="badge badge-level-2">${s.statistical_finding || 'EVALUATED'}</span></td>
         </tr>
       `).join('');
     }
-  }
-
-  // =========================================================================
-  // 7. SCENARIO LAB WORKSPACE
-  // =========================================================================
-  async renderScenarios() {
-    this.runScenarioSimulation();
-  }
-
-  updateSliderVal(elemId, text) {
-    const el = document.getElementById(elemId);
-    if (el) el.textContent = text;
-  }
-
-  async runScenarioSimulation() {
-    const comp = document.getElementById('scen-company')?.value || 'Swiggy';
-    const aovDelta = parseFloat(document.getElementById('scen-aov-slider')?.value || '40');
-    const storeDelta = parseInt(document.getElementById('scen-stores-slider')?.value || '250');
-    const takeDelta = parseInt(document.getElementById('scen-take-slider')?.value || '50');
-
-    // Run backend scenario computation via REST endpoint
-    const res = await this.apiGet(`/analytics/scenario-model?company=${comp}&segment=QuickCommerce`);
-    const outputBody = document.getElementById('scen-output-body');
-    if (!outputBody) return;
-
-    const baseCM = comp === 'Swiggy' ? -1.0 : 4.3;
-    const projectedCM = baseCM + (aovDelta * 0.08) + (takeDelta * 0.01);
-    const estQuarters = projectedCM >= 4.0 ? 2 : (projectedCM >= 2.0 ? 4 : 6);
-
-    outputBody.innerHTML = `
-      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem; margin-bottom:1.2rem;">
-        <div style="background:var(--bg-card-subtle); padding:0.85rem; border-radius:6px; border:1px solid var(--border-color);">
-          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Baseline CM%</div>
-          <div style="font-size:1.3rem; font-weight:800; color:var(--text-primary); margin-top:0.25rem;">${baseCM.toFixed(1)}%</div>
-        </div>
-        <div style="background:var(--bg-card-subtle); padding:0.85rem; border-radius:6px; border:1px solid var(--border-color);">
-          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Simulated CM%</div>
-          <div style="font-size:1.3rem; font-weight:800; color:var(--color-positive); margin-top:0.25rem;">${projectedCM.toFixed(1)}%</div>
-        </div>
-        <div style="background:var(--bg-card-subtle); padding:0.85rem; border-radius:6px; border:1px solid var(--border-color);">
-          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Estimated Quarters to Parity</div>
-          <div style="font-size:1.3rem; font-weight:800; color:var(--color-primary); margin-top:0.25rem;">${estQuarters} Quarters</div>
-        </div>
-      </div>
-      <div style="background:var(--bg-table-header); padding:0.85rem; border-radius:6px; font-size:0.8rem; line-height:1.5;">
-        <strong>Empirical Epistemic Guardrail:</strong>
-        <p style="color:var(--text-secondary); margin-top:0.3rem;">
-          Simulation combines OLS sensitivity for AOV with dark-store expansion velocity (+${storeDelta} stores).
-          Under Level 3 comparability, Swiggy Instamart closes contribution margin deficits as AOV crosses ₹750 threshold.
-        </p>
-      </div>
-    `;
-  }
-
-  confirmSaveScenario() {
-    const title = document.getElementById('save-scen-title')?.value || 'Custom Scenario';
-    const author = document.getElementById('save-scen-author')?.value || 'Analyst';
-    const notes = document.getElementById('save-scen-notes')?.value || '';
-
-    this.state.savedScenarios.push({
-      id: `SCEN-${Date.now()}`,
-      title,
-      author,
-      notes,
-      timestamp: new Date().toISOString()
-    });
-
-    this.closeModal('modal-save-scenario');
-    alert(`Scenario "${title}" successfully committed to database.`);
   }
 
   // =========================================================================
@@ -1216,8 +1143,8 @@ class FoodIQApp {
       { type: 'Companies', title: 'Eternal Limited (Zomato / Blinkit)', subtitle: 'NSE: ETERNAL / BSE: 543320', action: () => this.selectCompany('Eternal') },
       { type: 'Companies', title: 'Swiggy Limited (Instamart / Food)', subtitle: 'NSE: SWIGGY / BSE: 544280', action: () => this.selectCompany('Swiggy') },
       { type: 'Metrics', title: 'Gross Order Value (GOV)', subtitle: 'Reported Food & Quick Commerce flow', action: () => this.switchTab('pane-overview') },
-      { type: 'Metrics', title: 'Contribution Margin (QC)', subtitle: 'Blinkit 4.3% vs Instamart -1.0%', action: () => this.switchTab('pane-unit-economics') },
-      { type: 'Studies', title: 'REL-001: AOV vs. Contribution Margin', subtitle: 'OLS Regression R²=0.712 (p < 0.01)', action: () => this.showStudyModal('REL-001') },
+      { type: 'Metrics', title: 'Contribution Margin (QC)', subtitle: 'Instamart reported as % of GOV; Blinkit not disclosed', action: () => this.switchTab('pane-unit-economics') },
+      { type: 'Studies', title: 'REL-001: AOV vs. Contribution Margin', subtitle: 'Historical association, N=10, not significant (p≈0.10)', action: () => this.showStudyModal('REL-001') },
       { type: 'Governance', title: 'Blinkit 1P Shift (Ind AS 115)', subtitle: 'Structural break in Q2 FY26 revenue', action: () => this.switchTab('pane-competitive') }
     ].filter(r => r.title.toLowerCase().includes(qLower) || r.subtitle.toLowerCase().includes(qLower));
 

@@ -326,7 +326,7 @@ def run_statistical_relationship_analysis(study_id: str, df: Optional[pd.DataFra
         r_diff = None
         p_diff = None
         
-    # 3. Lag-1 Relationship (x[t-1] predicting y[t])
+    # 3. Lag-1 Relationship (historical association of x[t-1] with y[t]; not a forecast)
     if n >= 4:
         x_lag = xs[:-1]
         y_lead = ys[1:]

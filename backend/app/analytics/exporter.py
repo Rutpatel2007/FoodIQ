@@ -20,7 +20,6 @@ from backend.app.analytics.decomposition import compute_waterfall_decomposition,
 from backend.app.analytics.margin_bridge import compute_margin_bridge, get_all_margin_bridges
 from backend.app.analytics.competitive_gaps import compute_competitive_gaps
 from backend.app.analytics.leading_indicator import test_aov_leading_indicator
-from backend.app.analytics.scenario_model import run_aov_scenario_model
 from backend.app.analytics.guidance_scorer import score_management_guidance
 from backend.app.analytics.network_productivity import compute_network_productivity, compute_network_comparison
 from backend.app.analytics.unit_economics import compute_unit_economics
@@ -120,29 +119,8 @@ def export_all_analytical_artifacts(output_dir: str = "data/processed", db_path:
     guidance_summary_df.to_csv(guidance_sum_path, index=False)
     exported_files["guidance_summary"] = guidance_sum_path
     
-    # -------------------------------------------------------------
-    # 6. 06_scenario_model.csv & scenario_extended.csv
-    # -------------------------------------------------------------
-    scenario_res = run_aov_scenario_model(tier='baseline', df=wide_df)
-    scenario_df = pd.DataFrame(scenario_res.get('scenarios', []))
-    scenario_path = os.path.join(output_dir, "06_scenario_model.csv")
-    scenario_df.to_csv(scenario_path, index=False)
-    exported_files["06_scenario_model"] = scenario_path
-    
-    # Multi-tier sensitivity matrix
-    matrix_df = pd.DataFrame(scenario_res.get('multi_tier_sensitivity_matrix', []))
-    matrix_path = os.path.join(output_dir, "06_scenario_sensitivity_matrix.csv")
-    matrix_df.to_csv(matrix_path, index=False)
-    exported_files["06_scenario_sensitivity_matrix"] = matrix_path
-    
-    scenario_ext_df = scenario_df.copy()
-    scenario_ext_df['base_aov_inr'] = scenario_res['base_aov_inr']
-    scenario_ext_df['base_cm_pct'] = scenario_res['base_cm_pct']
-    scenario_ext_df['calibrated_elasticity_bps_per_inr'] = scenario_res['calibrated_elasticity_bps_per_inr']
-    scenario_ext_path = os.path.join(output_dir, "scenario_extended.csv")
-    scenario_ext_df.to_csv(scenario_ext_path, index=False)
-    exported_files["scenario_extended"] = scenario_ext_path
-    
+    # (6. Scenario model CSVs retired on 2026-12-01; archived under archive/retired_forecasting_20261201/)
+
     # -------------------------------------------------------------
     # 7. network_productivity.csv
     # -------------------------------------------------------------

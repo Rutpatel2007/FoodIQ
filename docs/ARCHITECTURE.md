@@ -10,7 +10,7 @@ The platform is designed around deterministic financial integrity, strict compar
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        Frontend Workstation UI                         │
 │  - Vanilla JavaScript (ES6+), Modern Semantic HTML5, Tailwind CSS      │
-│  - 10 Specialized Workspaces (Overview, Intel, Econometrics, Scenarios)│
+│  - Workspaces: Overview, Financials, Competitive, Quant, Mgmt, Sources │
 │  - Interactive Document Viewer with Coordinate Bounding-Box Overlays   │
 └───────────────────────────────────▲────────────────────────────────────┘
                                     │ HTTP / REST / JSON
@@ -26,7 +26,6 @@ The platform is designed around deterministic financial integrity, strict compar
 │  - Financial Core: Take rate bridges, margin decompositions, AOV       │
 │  - Econometric Lab: 12 empirical studies, Benjamini-Hochberg FDR       │
 │  - Credibility Engine: 26 tracked commitments, strict/broad scorecards │
-│  - Scenario Simulator: Monte Carlo engine, deterministic elasticity    │
 │  - Governance: 4-tier comparability rules, structural break registry   │
 └───────────────────────────────────▲────────────────────────────────────┘
                                     │ Parameterized SQL
@@ -113,7 +112,7 @@ The analytics suite in `backend/app/analytics/` contains 21 specialized modules:
 2. **`margin_bridge.py`**: Five-tier margin bridge (Take Rate $\to$ Variable Costs $\to$ CM $\to$ Leases $\to$ Adjusted EBITDA).
 3. **`network_productivity.py`**: Dark store throughput modeling, store cohort maturity curves, and density metrics.
 4. **`statistical_research.py`**: 12 empirical relationship studies with Benjamini-Hochberg FDR control.
-5. **`scenario_simulator.py`**: Deterministic AOV elasticity calculations and 10,000-run Monte Carlo simulations.
+5. *(Retired 1 Dec 2026: scenario simulation / Monte Carlo — see `docs/FORECAST_RETIREMENT_2026-12-01.md`.)*
 6. **`credibility_engine.py`**: Strict and broad management delivery scorecards.
 7. **`comparability_engine.py`**: Four-tier comparability enforcement preventing invalid metric arithmetic.
 8. **`report_engine.py`**: Multi-format research report compilation (HTML, PDF, DOCX, CSV).

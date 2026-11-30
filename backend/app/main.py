@@ -21,10 +21,10 @@ from backend.app.api.v1 import (
     competitive,
     credibility,
     quantitative,
-    scenarios,
     reports,
     disclosures,
-    extensions
+    extensions,
+    retired
 )
 
 app = FastAPI(
@@ -58,10 +58,11 @@ app.include_router(analytics.router, prefix=settings.API_V1_PREFIX, tags=["Finan
 app.include_router(competitive.router, prefix=settings.API_V1_PREFIX, tags=["Competitive Intelligence & Structural Break Engine"])
 app.include_router(credibility.router, prefix=settings.API_V1_PREFIX, tags=["Management Credibility & Narrative Verification"])
 app.include_router(quantitative.router, prefix=settings.API_V1_PREFIX, tags=["Quantitative Research & Statistical Analysis"])
-app.include_router(scenarios.router, prefix=settings.API_V1_PREFIX, tags=["Scenario Lab & Simulation"])
 app.include_router(reports.router, prefix=settings.API_V1_PREFIX, tags=["Institutional Research Report Generation"])
 app.include_router(disclosures.router, prefix=settings.API_V1_PREFIX, tags=["Corporate Disclosure Intelligence & Research Monitoring"])
 app.include_router(extensions.router, prefix=settings.API_V1_PREFIX, tags=["Extensible Architecture & Plugins"])
+# Retired forecasting endpoints: explicit 410 Gone, hidden from the API docs
+app.include_router(retired.router, prefix=settings.API_V1_PREFIX, include_in_schema=False)
 
 # Mount static frontend files if frontend directory exists
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))

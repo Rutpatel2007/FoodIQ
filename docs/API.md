@@ -89,13 +89,10 @@ List of 26 management commitments with status (`DELIVERED`, `PARTIAL`, `MISSED`,
 
 ---
 
-## 7. Scenarios & Simulations
+## 7. Retired: Scenarios & Simulations
 
-### `POST /api/v1/scenarios/sensitivity`
-Deterministic sensitivity modeling for AOV expansion and contribution margin response.
-
-### `POST /api/v1/scenarios/monte-carlo`
-Runs 10,000 parameter iterations across store expansion and margin trajectories.
+Retired on 1 Dec 2026. `/api/v1/scenarios/*` and `/api/v1/analytics/scenario-model` now return
+HTTP 410 Gone and are hidden from `/docs`. See `docs/FORECAST_RETIREMENT_2026-12-01.md`.
 
 ---
 

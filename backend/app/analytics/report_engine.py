@@ -1,15 +1,15 @@
 """
 FoodIQ Institutional Research Report Generation & Verification Engine (Phase 7).
 Supports:
-1. 9 Report Types:
+1. 8 Report Types:
    - COMPREHENSIVE (26 standard sections)
    - COMPANY_SPECIFIC (Eternal or Swiggy)
    - BUSINESS_SEGMENT (Food, QC, Out-of-Home, Supply Chain)
    - QUARTERLY_PERFORMANCE (Q2 FY27 latest vs historical)
    - MANAGEMENT_EXECUTION (Credibility scorecards & narratives)
    - COMPETITIVE_INTELLIGENCE (Gaps, comparability, structural breaks)
-   - QUANTITATIVE_RESEARCH (12 econometric studies, FDR, detrending)
-   - SCENARIOS_AND_SENSITIVITY (Base/Bull/Bear, break-even, Monte Carlo)
+   - QUANTITATIVE_RESEARCH (historical relationship studies, FDR, detrending)
+   (SCENARIOS_AND_SENSITIVITY was retired on 2026-12-01: FoodIQ reports historical information only.)
    - EXECUTIVE_BRIEF (Decision-oriented executive summary)
 2. Evidence & Citation Verification Engine.
 3. Multi-Format Export: HTML, PDF (via Chrome headless), DOCX (OpenXML), CSV/JSON.
@@ -47,12 +47,6 @@ from backend.app.analytics.statistical_research import (
     get_all_research_workbench_questions,
     compute_metric_growth_and_trends
 )
-from backend.app.analytics.scenario_lab import (
-    run_segment_scenario_simulation,
-    compute_breakeven_analysis,
-    run_monte_carlo_simulation,
-    list_saved_scenarios
-)
 
 REPORT_TYPES = {
     "COMPREHENSIVE": {
@@ -64,7 +58,7 @@ REPORT_TYPES = {
             "revenue_monetisation", "unit_economics", "profitability_ebitda",
             "competitive_comparison", "qc_network_productivity", "food_delivery_economics",
             "structural_breaks", "management_credibility", "strategic_initiatives",
-            "quantitative_research", "scenario_analysis", "risks_uncertainties",
+            "quantitative_research", "risks_uncertainties",
             "analyst_interpretation", "unanswered_questions", "methodology",
             "limitations", "citations_register", "appendix_calculations"
         ]
@@ -74,7 +68,7 @@ REPORT_TYPES = {
         "description": "Deep-dive operational, financial, and management execution report for Eternal or Swiggy.",
         "default_sections": [
             "cover", "metadata", "exec_summary", "company_overview", "historical_financials",
-            "unit_economics", "management_credibility", "scenario_analysis", "risks_uncertainties",
+            "unit_economics", "management_credibility", "risks_uncertainties",
             "citations_register"
         ]
     },
@@ -112,18 +106,10 @@ REPORT_TYPES = {
     },
     "QUANTITATIVE_RESEARCH": {
         "title": "Quantitative Research & Econometric Analysis Report",
-        "description": "12 econometric relationship studies with detrended first-differences and Benjamini-Hochberg FDR.",
+        "description": "Historical relationship studies with detrended first-differences and Benjamini-Hochberg FDR.",
         "default_sections": [
             "cover", "metadata", "exec_summary", "quantitative_research", "risks_uncertainties",
             "methodology", "limitations", "citations_register"
-        ]
-    },
-    "SCENARIOS_AND_SENSITIVITY": {
-        "title": "Scenario Simulation & Sensitivity Analysis Report",
-        "description": "Multi-segment financial simulation, break-even thresholds, and Monte Carlo risk distributions.",
-        "default_sections": [
-            "cover", "metadata", "exec_summary", "scenario_analysis", "risks_uncertainties",
-            "appendix_calculations", "citations_register"
         ]
     },
     "EXECUTIVE_BRIEF": {
@@ -191,8 +177,6 @@ def generate_institutional_report(
     cred_eternal = calculate_management_credibility_scorecard("ETERNAL")
     cred_swiggy = calculate_management_credibility_scorecard("SWIGGY")
     quant_studies = get_all_relationship_studies_with_fdr(df=df)
-    be_instamart = compute_breakeven_analysis("Swiggy", "QuickCommerce", df)
-    mc_instamart = run_monte_carlo_simulation("Swiggy", "QuickCommerce", iterations=1000, df=df)
     comp_rules = get_all_comparability_rules()
     gaps = compute_comprehensive_competitive_gaps(segment=segment)
     
@@ -211,8 +195,6 @@ def generate_institutional_report(
             cred_eternal=cred_eternal,
             cred_swiggy=cred_swiggy,
             quant_studies=quant_studies,
-            be_instamart=be_instamart,
-            mc_instamart=mc_instamart,
             comp_rules=comp_rules,
             gaps=gaps,
             citations_accumulator=citations_accumulator,
@@ -262,8 +244,6 @@ def _build_report_section(
     cred_eternal: Dict,
     cred_swiggy: Dict,
     quant_studies: List[Dict],
-    be_instamart: Dict,
-    mc_instamart: Dict,
     comp_rules: List[Dict],
     gaps: List[Dict],
     citations_accumulator: List[Dict],
@@ -278,7 +258,7 @@ def _build_report_section(
             "content": (
                 "FOODIQ INSTITUTIONAL CORPORATE RESEARCH · INDIA CONSUMER INTERNET DUOPOLY\n"
                 "Comprehensive comparative financial intelligence, unit economics, management credibility, "
-                "econometric validation, and multi-segment scenario simulation for Eternal Limited (Zomato/Blinkit) "
+                "and historical statistical analysis for Eternal Limited (Zomato/Blinkit) "
                 "and Swiggy Limited (Instamart/Food Delivery).\n\n"
                 "Statutory Note: This document is prepared exclusively for professional financial research and competitive analysis. "
                 "All factual observations are derived from primary corporate disclosures filed with the Registrar of Companies "
@@ -303,17 +283,26 @@ def _build_report_section(
     elif sec_id == "exec_summary":
         citations_accumulator.append({"company": "ETERNAL", "doc": "ETERNAL-Q2FY27", "page": "P13", "metric": "eternal_qcomm_nov"})
         citations_accumulator.append({"company": "SWIGGY", "doc": "SWIGGY-Q2FY27", "page": "P07", "metric": "swiggy_gov_cr"})
+        # Instamart AOV / CM range computed from stored observations (no hard-coded figures).
+        im = df[(df['company'] == 'Swiggy') & (df['segment'] == 'QuickCommerce')].dropna(subset=['aov_inr', 'contribution_margin_pct'])
+        im = im.assign(_fy=im['fiscal_year'].str.replace('FY', '').astype(int)).sort_values(['_fy', 'quarter_num'])
+        im_sentence = ""
+        if len(im) >= 2:
+            first, last = im.iloc[0], im.iloc[-1]
+            im_sentence = (
+                f"Swiggy Instamart AOV moved from ₹{first['aov_inr']:,.0f} ({first['quarter']}) to ₹{last['aov_inr']:,.0f} ({last['quarter']}) "
+                f"while reported contribution margin (as % of GOV) moved from {first['contribution_margin_pct']:.1f}% to "
+                f"{last['contribution_margin_pct']:.1f}%. "
+            )
         return {
             "section_id": "exec_summary",
             "title": "Executive Summary",
             "content": (
-                "India's consumer-internet food and delivery ecosystem exhibits strong top-line scale alongside "
-                "divergent operational economics. Eternal's Quick Commerce arm (Blinkit) has pulled decisively ahead "
-                "in store network throughput, generating ₹849,924 / store-day (+22.0% growth since Q1 FY25) across 2,700 stores "
-                "guided for FY27. In contrast, Swiggy Instamart has expanded AOV from ₹498 to ₹708 while contribution margins "
-                "improved from -3.2% to -1.0%. Econometric testing reveals that synchronous quarter-on-quarter AOV jumps "
-                "do not directly drive same-quarter margin turnaround (detrended r_delta = 0.1399, p = 0.72); rather, store vintage "
-                "maturation and network density are the dominant drivers of economic break-even."
+                "This summary covers reported historical disclosures only. "
+                + im_sentence
+                + "Blinkit does not disclose a comparable quick-commerce contribution margin, so the two quick-commerce "
+                "margins are not compared. Historical correlations between AOV and margin are statistical associations over "
+                "a small sample and do not establish which factors caused the margin change."
             )
         }
 
@@ -430,24 +419,12 @@ def _build_report_section(
             "section_id": "quantitative_research",
             "title": "Quantitative Econometric Findings & Hypothesis Testing",
             "content": (
-                "12 econometric studies evaluated across operational and financial time-series. "
+                f"{len(quant_studies)} historical relationship studies evaluated. "
                 "Multiple testing controlled via Benjamini-Hochberg False Discovery Rate at q=0.05. "
-                "Only 5 of 12 studies maintain statistical significance post-FDR correction."
+                f"{sum(1 for s in quant_studies if s.get('is_significant_after_fdr'))} of {len(quant_studies)} studies remain "
+                "significant after FDR correction. Statistical association is not evidence of causation."
             ),
             "data_table": top_studies
-        }
-
-    elif sec_id == "scenario_analysis":
-        return {
-            "section_id": "scenario_analysis",
-            "title": "Multi-Segment Scenario Modelling & Break-Even Solver",
-            "content": (
-                f"Break-even analysis demonstrates that Swiggy Instamart requires an AOV of ₹{be_instamart.get('breakeven_aov_inr', 813.20):.2f} "
-                f"to achieve 0.0% contribution margin at an empirical OLS elasticity of 0.9506 bps/₹1. "
-                f"Starting from the latest Q2 FY27 level of ₹708.00, this requires an additional +₹105.20 in basket size. "
-                f"1,000-draw Monte Carlo simulation indicates a 90% confidence interval for FY28 Instamart CM between -1.8% and +0.4%."
-            ),
-            "monte_carlo_summary": mc_instamart.get("summary")
         }
 
     elif sec_id == "citations_register":

@@ -1,7 +1,8 @@
 """
-FoodIQ Predictive & Lead-Lag Statistical Engine (Audited & Repaired).
+FoodIQ Historical Lead-Lag Association Engine (Audited & Repaired).
+Measures historical association only; it does not forecast future quarters.
 Evaluates the exploratory research hypothesis:
-"Does Average Order Value (AOV) expansion precede Contribution Margin expansion?"
+"In the reported history, did changes in Average Order Value (AOV) precede changes in Contribution Margin?"
 
 Statistical Methodology & Epistemic Guardrails:
 1. Retained strictly as an EXPLORATORY RESEARCH HYPOTHESIS, NOT established causality.
@@ -112,7 +113,12 @@ def test_aov_leading_indicator(
             'pearson_p_value': round(float(p_diff), 4),
             'spearman_rho': round(float(rho_diff), 4),
             'spearman_p_value': round(float(p_rho_diff), 4),
-            'finding': "Correlation drops sharply when detrended (p > 0.10), proving level correlation is heavily influenced by concurrent upward secular trends."
+            'finding': (
+                f"Detrended correlation r = {r_diff:.2f} (p = {p_diff:.2f}, N = {len(diff_aov)}). "
+                + ("Not significant at p < 0.05: the level correlation may largely reflect shared upward trends."
+                   if p_diff >= 0.05 else
+                   "Significant at p < 0.05 after detrending; still an association, not evidence of causation.")
+            )
         }
     else:
         diff_result = None
@@ -123,7 +129,7 @@ def test_aov_leading_indicator(
         'metric_x': 'aov_inr',
         'metric_y': 'contribution_margin_pct',
         'research_status': 'EXPLORATORY_HYPOTHESIS_TESTING',
-        'hypothesis': "Does prior-period Average Order Value (AOV) predict subsequent Contribution Margin expansion?",
+        'hypothesis': "In the reported quarters, is prior-period AOV associated with subsequent Contribution Margin? (historical association, not a forecast)",
         'bonferroni_adjusted_threshold': round(bonferroni_alpha, 4),
         'results': lag_results,
         'robustness_first_differences': diff_result,

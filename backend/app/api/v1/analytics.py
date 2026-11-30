@@ -1,7 +1,8 @@
 """
 FoodIQ FastAPI Analytics Router.
 Exposes REST endpoints for all financial decomposition engines, margin bridges,
-predictive lead-lag statistics, network productivity, scenario models, and guidance scoring.
+historical lead-lag association statistics, network productivity, and guidance scoring.
+Forward-looking scenario models were retired on 1 Dec 2026 (see docs/FORECAST_RETIREMENT_2026-12-01.md).
 """
 
 from fastapi import APIRouter, Query, HTTPException
@@ -21,7 +22,6 @@ from backend.app.analytics.unit_economics import compute_quick_commerce_unit_eco
 from backend.app.analytics.network_productivity import compute_network_productivity, compute_network_comparison
 from backend.app.analytics.competitive_gaps import compute_competitive_gaps
 from backend.app.analytics.leading_indicator import test_aov_leading_indicator
-from backend.app.analytics.scenario_model import run_aov_scenario_model
 from backend.app.analytics.guidance_scorer import score_management_guidance
 
 router = APIRouter(prefix="/analytics", tags=["Financial Analytics & Decomposition Core"])
@@ -146,7 +146,7 @@ def get_competitive_gaps(
     })
 
 
-@router.get("/leading-indicator", summary="AOV Leading Indicator Statistical Hypothesis Test")
+@router.get("/leading-indicator", summary="Historical AOV vs CM Lead-Lag Association Test")
 def get_leading_indicator(
     company: str = Query("Swiggy", description="Company to test"),
     segment: str = Query("QuickCommerce", description="Segment to test")
@@ -159,30 +159,6 @@ def get_leading_indicator(
     return sanitize_for_json({
         "status": "success",
         "analysis": results
-    })
-
-
-@router.get("/scenario-model", summary="Gap-Closing Scenario & Sensitivity Model")
-def get_scenario_model(
-    company: str = Query("Swiggy", description="Company name: 'Swiggy' or 'Eternal'"),
-    segment: str = Query("QuickCommerce", description="Segment name: 'QuickCommerce' or 'Food'"),
-    elasticity_bps_per_inr: Optional[float] = Query(None, description="Custom CM expansion (bps) per ₹1 AOV increase"),
-    tier: Optional[str] = Query("baseline", description="Sensitivity tier: 'conservative', 'baseline', or 'upper'")
-) -> Dict[str, Any]:
-    """
-    Simulates AOV improvement steps (+₹20, +₹40, +₹60, +₹80, +₹100) and calculates
-    projected margins, remaining gap (bps), and estimated quarters to parity.
-    Strictly separates Quick Commerce empirical OLS from Food Delivery assumptions.
-    """
-    results = run_aov_scenario_model(
-        company=company,
-        segment=segment,
-        elasticity_bps_per_inr=elasticity_bps_per_inr,
-        tier=tier
-    )
-    return sanitize_for_json({
-        "status": "success",
-        "model": results
     })
 
 

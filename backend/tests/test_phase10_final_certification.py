@@ -16,7 +16,6 @@ from backend.app.analytics.repository import get_analytical_df
 from backend.app.analytics.competitive_findings import get_finding_by_id
 from backend.app.analytics.credibility_engine import calculate_management_credibility_scorecard
 from backend.app.analytics.statistical_research import get_all_relationship_studies_with_fdr
-from backend.app.analytics.scenario_lab import compute_breakeven_analysis, save_scenario_to_storage, list_saved_scenarios
 from backend.app.analytics.report_engine import generate_institutional_report, get_generated_report_by_id
 from backend.app.analytics.disclosure_intelligence import register_new_disclosure, approve_disclosure_ingestion
 from scripts.backup_db import backup_database
@@ -76,26 +75,11 @@ def test_workflow_c_quantitative_analysis():
     assert s2["is_significant_after_fdr"] is False
 
 
-def test_workflow_d_scenario_modelling():
-    """
-    Workflow D — Scenario modelling:
-    Select business segment -> set assumptions -> run scenarios -> inspect sensitivity -> save & reopen.
-    """
-    be = compute_breakeven_analysis("Swiggy", "QuickCommerce")
-    assert be["breakeven_aov_inr"] == 813.20
-    assert be["calibrated_elasticity_bps"] == 0.9506
-    
-    scen_id = save_scenario_to_storage(
-        scenario_name="Workflow D Certified Scenario",
-        company="Swiggy",
-        segment="QuickCommerce",
-        scenario_type="BASE",
-        assumptions={"aov_target": 813.20},
-        outputs={"cm_pct": 0.0},
-        author="Certification Suite"
-    )
-    saved = list_saved_scenarios()
-    assert any(s["scenario_id"] == scen_id for s in saved)
+def test_workflow_d_scenario_modelling_retired():
+    """Workflow D (scenario modelling, break-even ₹813.20) was retired on 2026-12-01."""
+    import importlib.util
+    assert importlib.util.find_spec("backend.app.analytics.scenario_lab") is None
+    assert importlib.util.find_spec("backend.app.analytics.scenario_model") is None
 
 
 def test_workflow_e_report_production():

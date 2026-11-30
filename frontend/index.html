@@ -100,12 +100,6 @@
           <span>Quantitative Research</span>
         </button>
 
-        <!-- 6. Scenario Lab -->
-        <button class="sidebar-nav-item" data-pane="tab-scenarios" onclick="app.switchTab('tab-scenarios')">
-          <span class="nav-item-icon">🎛️</span>
-          <span>Scenario Lab</span>
-        </button>
-
         <!-- 7. Management Tracker -->
         <button class="sidebar-nav-item" data-pane="tab-credibility" onclick="app.switchTab('tab-credibility')">
           <span class="nav-item-icon">🎯</span>
@@ -328,14 +322,14 @@
                   <div class="quant-quick-list" id="overview-quant-container">
                     <!-- Populated dynamically -->
                   </div>
-                  <a class="quant-view-all" onclick="app.switchTab('tab-quantitative')">View all 12 studies →</a>
+                  <a class="quant-view-all" onclick="app.switchTab('tab-quantitative')">View all studies →</a>
                 </div>
               </div>
 
             </div>
           </div>
 
-          <!-- Section C: Bottom Row (Segment Performance Table + AOV vs CM Scatter Plot + Scenario Lab) -->
+          <!-- Section C: Bottom Row (Segment Performance Table + AOV vs CM Scatter Plot) -->
           <div class="bottom-row-grid">
             
             <!-- Column 1: Segment Performance Table -->
@@ -373,8 +367,8 @@
               <div class="card-header">
                 <div class="card-title">AOV vs Contribution Margin (QC)</div>
                 <div class="card-controls">
-                  <span class="badge badge-r2-blinkit">R² = 0.884</span>
-                  <span class="badge badge-r2-instamart">R² = 0.712</span>
+                  <span class="badge badge-r2-blinkit" id="r2-blinkit">Blinkit: not disclosed</span>
+                  <span class="badge badge-r2-instamart" id="r2-instamart">—</span>
                 </div>
               </div>
               <div class="card-body" style="position:relative; height:240px; padding:0.6rem 0.8rem;">
@@ -382,22 +376,6 @@
               </div>
             </div>
 
-            <!-- Column 3: Scenario Lab -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title" style="display:flex; align-items:center; gap:0.4rem;">
-                  <span>🎛️</span>
-                  <span>Scenario Lab</span>
-                </div>
-              </div>
-              <div class="card-body" style="display:flex; flex-direction:column; justify-content:space-between; padding:1.1rem;">
-                <div class="scenario-quick-desc">Model business outcomes under different assumptions (AOV, take rate, store additions, growth).</div>
-                <button class="btn-primary-action" onclick="app.switchTab('tab-scenarios')">
-                  <span>Open Scenario Lab</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </div>
 
           </div>
 
@@ -612,76 +590,6 @@
           </div>
         </section>
 
-        <!-- =========================================================================
-             7. SCENARIO LAB WORKSPACE
-             ========================================================================= -->
-        <section id="tab-scenarios" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Scenario Lab & Simulation Engine</h1>
-              <div class="workspace-subtitle">Interactive sensitivity testing, margin gap-closing models, and Monte Carlo probability distributions</div>
-            </div>
-            <div class="workspace-toolbar">
-              <button class="btn-primary-action" style="width:auto;" onclick="app.openModal('modal-save-scenario')">💾 Save Scenario</button>
-            </div>
-          </div>
-
-          <div class="middle-row-grid" style="grid-template-columns: 4.5fr 7.5fr;">
-            
-            <!-- Controls Card -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">Scenario Simulation Parameters</div>
-              </div>
-              <div class="card-body">
-                <div class="form-group">
-                  <label>Company Under Test</label>
-                  <select id="scen-company" onchange="app.runScenarioSimulation()">
-                    <option value="Swiggy" selected>Swiggy Limited (Instamart)</option>
-                    <option value="Eternal">Eternal Limited (Blinkit)</option>
-                  </select>
-                </div>
-
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <label>AOV Improvement (₹)</label>
-                    <span class="slider-val" id="scen-aov-val">+₹40</span>
-                  </div>
-                  <input type="range" id="scen-aov-slider" min="0" max="120" step="10" value="40" oninput="app.updateSliderVal('scen-aov-val', '+₹' + this.value); app.runScenarioSimulation();">
-                </div>
-
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <label>Dark Store Expansion Velocity</label>
-                    <span class="slider-val" id="scen-stores-val">+250 Stores</span>
-                  </div>
-                  <input type="range" id="scen-stores-slider" min="0" max="800" step="50" value="250" oninput="app.updateSliderVal('scen-stores-val', '+' + this.value + ' Stores'); app.runScenarioSimulation();">
-                </div>
-
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <label>Take Rate Delta (bps)</label>
-                    <span class="slider-val" id="scen-take-val">+50 bps</span>
-                  </div>
-                  <input type="range" id="scen-take-slider" min="-100" max="150" step="10" value="50" oninput="app.updateSliderVal('scen-take-val', '+' + this.value + ' bps'); app.runScenarioSimulation();">
-                </div>
-
-                <button class="btn-primary-action" onclick="app.runScenarioSimulation()">Calculate Scenario Impact</button>
-              </div>
-            </div>
-
-            <!-- Output Projections Card -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">Modelled Projections & Parity Timeline</div>
-              </div>
-              <div class="card-body" id="scen-output-body">
-                <!-- Dynamically updated by app.js -->
-              </div>
-            </div>
-
-          </div>
-        </section>
 
         <!-- =========================================================================
              8. MANAGEMENT TRACKER WORKSPACE
@@ -812,8 +720,8 @@
         <section id="tab-library" class="workspace-pane">
           <div class="workspace-header">
             <div class="workspace-title-section">
-              <h1 class="workspace-title">Research Library — Saved Scenarios, Evidence Dossiers & Custom Work</h1>
-              <div class="workspace-subtitle">Persistent repository of generated institutional research reports, saved simulations, and citations</div>
+              <h1 class="workspace-title">Research Library — Evidence Dossiers & Generated Reports</h1>
+              <div class="workspace-subtitle">Persistent repository of generated research reports and citations</div>
             </div>
           </div>
           <div class="card">
@@ -821,7 +729,7 @@
               <div class="card-title">Saved Analytical Dossiers</div>
             </div>
             <div class="card-body" id="library-view-container">
-              <p style="color:var(--text-secondary);">Research scenarios, econometric models, and customized valuation simulations are persisted directly to the FoodIQ database.</p>
+              <p style="color:var(--text-secondary);">Generated research reports and their citations are stored in the FoodIQ database.</p>
             </div>
           </div>
         </section>
@@ -872,31 +780,6 @@
           <button class="close-btn" onclick="app.closeModal('modal-evidence')">&times;</button>
         </div>
         <div class="modal-body" id="modal-evidence-body"></div>
-      </div>
-    </div>
-
-    <!-- Modal: Save Scenario -->
-    <div id="modal-save-scenario" class="modal-overlay hidden">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>Save Scenario to Persistent Storage</h3>
-          <button class="close-btn" onclick="app.closeModal('modal-save-scenario')">&times;</button>
-        </div>
-        <div class="modal-body">
-          <div class="form-group">
-            <label>Scenario Title</label>
-            <input type="text" id="save-scen-title" placeholder="e.g. Swiggy Instamart AOV Expansion +₹40">
-          </div>
-          <div class="form-group">
-            <label>Author / Analyst</label>
-            <input type="text" id="save-scen-author" value="Equity Research Analyst">
-          </div>
-          <div class="form-group">
-            <label>Analytical Notes</label>
-            <textarea id="save-scen-notes" placeholder="Catalyst milestones, margin expansion assumptions, risks..."></textarea>
-          </div>
-          <button class="btn-primary-action" onclick="app.confirmSaveScenario()">Save to Database</button>
-        </div>
       </div>
     </div>
 

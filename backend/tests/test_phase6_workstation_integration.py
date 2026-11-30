@@ -54,7 +54,6 @@ def test_all_10_workspace_panes_present():
         "tab-competitive",
         "tab-credibility",
         "tab-quantitative",
-        "tab-scenarios",
         "tab-library",
         "tab-sources",
         "tab-governance"
@@ -136,46 +135,10 @@ def test_e2e_workflow_c_quantitative_research():
     assert "CONFIRMED_ON_LEVELS" in r_q.json()['question']['verdict']
 
 
-def test_e2e_workflow_d_scenario_analysis():
-    """
-    Workflow D — Scenario analysis:
-    Select company and segment -> set assumptions -> run base/bull case
-    -> inspect outputs -> inspect breakeven -> save and reopen scenario.
-    """
-    # 1. Run simulation
-    r_run = client.post("/api/v1/scenarios/run", json={
-        "company": "Swiggy",
-        "segment": "QuickCommerce",
-        "scenario_type": "BULL",
-        "forecast_quarters": 4,
-        "custom_assumptions": {"nov_growth_rate_pct": 30.0, "aov_change_inr": 40.0}
-    })
-    assert r_run.status_code == 200
-    sim_data = r_run.json()
-    assert len(sim_data['projections']) == 4
-    
-    # 2. Inspect breakeven threshold
-    r_be = client.get("/api/v1/scenarios/breakeven?company=Swiggy&segment=QuickCommerce")
-    assert r_be.status_code == 200
-    assert r_be.json()['breakeven_aov_inr'] > 708.0
-    
-    # 3. Save scenario
-    r_save = client.post("/api/v1/scenarios/save", json={
-        "scenario_name": "E2E Test Bull Scenario",
-        "company": "Swiggy",
-        "segment": "QuickCommerce",
-        "scenario_type": "BULL",
-        "assumptions": {"nov_growth_rate_pct": 30.0},
-        "outputs": sim_data,
-        "author": "E2E Test Runner"
-    })
-    assert r_save.status_code == 200
-    scen_id = r_save.json()['scenario_id']
-    
-    # 4. Reopen saved scenario
-    r_reopen = client.get(f"/api/v1/scenarios/saved/{scen_id}")
-    assert r_reopen.status_code == 200
-    assert r_reopen.json()['scenario']['scenario_name'] == "E2E Test Bull Scenario"
+def test_e2e_workflow_d_scenario_endpoints_retired():
+    """Workflow D (scenario analysis) was retired on 2026-12-01; its endpoints must answer 410 Gone."""
+    for path in ("/api/v1/scenarios/breakeven", "/api/v1/scenarios/saved", "/api/v1/analytics/scenario-model"):
+        assert client.get(path).status_code == 410
 
 
 def test_e2e_workflow_e_source_verification():

@@ -21,7 +21,7 @@ FoodIQ addresses a fundamental problem in on-demand platform research: corporate
 - **Structural-Break Analysis:** Event-study framework tracking the quantitative impact of corporate actions (Blinkit 1P-to-3P transition, convenience platform fees, IPO listing).
 - **Management Commitment Tracking:** Objective evaluation of 26 forward-looking executive guidance statements using strict and broad delivery scoring algorithms.
 - **Quantitative Research:** Econometric suite comprising 12 empirical relationship studies with Benjamini-Hochberg FDR control and first-difference detrending.
-- **Scenario Modelling:** Deterministic AOV elasticity calculations and 10,000-run Monte Carlo simulations for quick commerce dark store expansion.
+- **Historical scope only:** Scenario simulation, Monte Carlo, break-even and quarters-to-parity features were retired on 1 Dec 2026 (see `docs/FORECAST_RETIREMENT_2026-12-01.md`). FoodIQ reports historical, disclosed information only.
 - **Source Traceability:** Primary document store indexing 14 statutory filings with vector bounding box coordinates `(x0, y0, x1, y1)` for one-click audit verification.
 - **Research Report Generation:** Automated compilation of institutional equity research briefs with verified citations across HTML, PDF, DOCX, and CSV formats.
 
@@ -31,7 +31,7 @@ FoodIQ addresses a fundamental problem in on-demand platform research: corporate
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn (ASGI)
 - **Database:** SQLite 3 (Write-Ahead Logging enabled), SQLAlchemy, Alembic
-- **Analytics & Statistics:** Pandas, NumPy, SciPy (OLS regressions, FDR step-down, Monte Carlo)
+- **Analytics & Statistics:** Pandas, NumPy, SciPy (OLS regressions, FDR step-down)
 - **Document Processing:** PyMuPDF (fitz) for vector coordinate extraction
 - **Frontend:** HTML5, CSS3, JavaScript (ES6+ modular architecture, Tailwind CSS)
 - **Testing:** Pytest, HTTPX, Coverage

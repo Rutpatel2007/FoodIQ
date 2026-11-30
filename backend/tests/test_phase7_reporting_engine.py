@@ -32,12 +32,13 @@ client = TestClient(app)
 
 
 def test_supported_report_types():
-    """Confirms all 9 mandated report types are defined and accessible."""
-    assert len(REPORT_TYPES) == 9
+    """Confirms the 8 report types are defined (SCENARIOS_AND_SENSITIVITY retired 2026-12-01)."""
+    assert len(REPORT_TYPES) == 8
+    assert "SCENARIOS_AND_SENSITIVITY" not in REPORT_TYPES
     required_types = [
         "COMPREHENSIVE", "COMPANY_SPECIFIC", "BUSINESS_SEGMENT",
         "QUARTERLY_PERFORMANCE", "MANAGEMENT_EXECUTION", "COMPETITIVE_INTELLIGENCE",
-        "QUANTITATIVE_RESEARCH", "SCENARIOS_AND_SENSITIVITY", "EXECUTIVE_BRIEF"
+        "QUANTITATIVE_RESEARCH", "EXECUTIVE_BRIEF"
     ]
     for rt in required_types:
         assert rt in REPORT_TYPES
@@ -64,7 +65,7 @@ def test_generate_comprehensive_report():
     assert "historical_financials" in sec_ids
     assert "management_credibility" in sec_ids
     assert "quantitative_research" in sec_ids
-    assert "scenario_analysis" in sec_ids
+    assert "scenario_analysis" not in sec_ids  # retired 2026-12-01
 
 
 def test_company_and_segment_report_generation():
@@ -146,7 +147,7 @@ def test_api_report_endpoints():
     # 1. Types endpoint
     r_types = client.get("/api/v1/reports/types")
     assert r_types.status_code == 200
-    assert len(r_types.json()["data"]) == 9
+    assert len(r_types.json()["data"]) == 8
     
     # 2. Generate endpoint
     payload = {

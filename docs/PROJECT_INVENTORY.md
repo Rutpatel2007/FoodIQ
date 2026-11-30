@@ -77,7 +77,7 @@ Provenance chain: observation → `source_page_id` (all 570 set) → `source_pag
 | Unit economics, dark stores, throughput | `/analytics/unit-economics`, `/analytics/network-comparison` | unit_economics, network_productivity |
 | Competitive benchmarking | `/competitive/gaps` (+ comparability, metric-matrix, events, structural-breaks, findings) | competitive_gaps, competitive_findings, competitive_attribution, structural_breaks, comparability_engine |
 | Quantitative research | `/quantitative/relationships` (+ growth-trends, workbench) | statistical_research (Pearson/Spearman/OLS, first differences, lag-1, BH-FDR), leading_indicator |
-| Scenario lab | `/analytics/scenario-model` (+ `/scenarios/*`: run, sensitivity, breakeven, monte-carlo, save) | scenario_model, scenario_lab (Monte Carlo, default 1,000 iterations, seed 42) |
+| ~~Scenario lab~~ (retired 1 Dec 2026) | `/scenarios/*`, `/analytics/scenario-model` return 410 Gone | removed; archived in `archive/retired_forecasting_20261201/` |
 | Management tracker | `/credibility/commitments` (+ statements, scorecard, narratives, initiatives) | credibility_engine, guidance_scorer |
 | Evidence explorer | `/documents`, `/observations/{id}/lineage` | lineage_service |
 | Report studio | `POST /reports/generate`, `/reports/{id}/export/{html,pdf,docx,csv}` | report_engine, exporter |

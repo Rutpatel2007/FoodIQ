@@ -123,17 +123,27 @@ def build_and_materialize_analytical_tables(db_path: Optional[str] = None) -> pd
         cm_pct = val_map.get('swiggy_contribution_margin_pct')
         ebitda_margin_pct = val_map.get('swiggy_adjusted_ebitda_margin_pct') or val_map.get('swiggy_b2c_adj_ebitda_margin_pct')
         
+        # Denominator bases are recorded explicitly (2026-12-01): a derived ratio uses NOV when the
+        # company reports NOV for that segment, otherwise GOV, and the basis used is stored alongside
+        # the value so NOV- and GOV-based ratios are never presented as the same measure.
+        has_nov = nov is not None and not np.isnan(nov)
+        has_gov = gov is not None and not np.isnan(gov)
+        ebitda_margin_basis = 'REPORTED_BY_COMPANY' if ebitda_margin_pct is not None else None
+
         # Calculate margins for Eternal if not explicit
         if comp == 'Eternal':
-            base_nov_gov = nov if (nov is not None and not np.isnan(nov)) else gov
+            base_nov_gov = nov if has_nov else gov
             if adj_ebitda is not None and base_nov_gov is not None and base_nov_gov > 0:
                 ebitda_margin_pct = round((adj_ebitda / base_nov_gov) * 100.0, 2)
-                
+                ebitda_margin_basis = 'DERIVED_ADJ_EBITDA_OVER_NOV' if has_nov else 'DERIVED_ADJ_EBITDA_OVER_GOV'
+
         # Take rate
         take_rate = None
-        base_val = nov if (nov is not None and not np.isnan(nov)) else gov
+        take_rate_basis = None
+        base_val = nov if has_nov else gov
         if adj_rev is not None and base_val is not None and base_val > 0:
             take_rate = round((adj_rev / base_val) * 100.0, 2)
+            take_rate_basis = 'DERIVED_ADJ_REVENUE_OVER_NOV' if has_nov else 'DERIVED_ADJ_REVENUE_OVER_GOV'
             
         nov_pct_gov = val_map.get('swiggy_nov_pct_of_gov')
         if nov_pct_gov is None and gov is not None and nov is not None and gov > 0:
@@ -160,9 +170,12 @@ def build_and_materialize_analytical_tables(db_path: Optional[str] = None) -> pd
             'aov_inr': aov,
             'nov_pct_of_gov': nov_pct_gov,
             'take_rate_pct': take_rate,
+            'take_rate_basis': take_rate_basis,
             'contribution_margin_pct': cm_pct,
+            'contribution_margin_basis': 'REPORTED_PCT_OF_GOV' if cm_pct is not None else None,
             'adj_ebitda_cr': adj_ebitda,
             'adj_ebitda_margin_pct': ebitda_margin_pct,
+            'adj_ebitda_margin_basis': ebitda_margin_basis,
             'active_restaurants_k': active_rest,
             'dark_stores': dark_stores,
             'dark_store_area_mn_sqft': dark_store_area,

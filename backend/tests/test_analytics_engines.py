@@ -1,7 +1,7 @@
 """
 Unit and integration tests for FoodIQ Financial Analytics & Decomposition Core (Phase 2.1).
 Verifies exact mathematical additivity, margin bridge reconciliation,
-comparability governance, statistical validity, scenario sensitivity, and API endpoints.
+comparability governance, statistical validity, and API endpoints.
 
 Includes independent hand-calculated test cases:
 1. Pure volume growth (AOV flat)
@@ -28,7 +28,6 @@ from backend.app.analytics.unit_economics import compute_quick_commerce_unit_eco
 from backend.app.analytics.network_productivity import compute_network_productivity, compute_network_comparison
 from backend.app.analytics.competitive_gaps import compute_competitive_gaps
 from backend.app.analytics.leading_indicator import test_aov_leading_indicator as run_aov_leading_test
-from backend.app.analytics.scenario_model import run_aov_scenario_model
 from backend.app.analytics.guidance_scorer import score_management_guidance
 
 client = TestClient(app)
@@ -230,57 +229,8 @@ def test_leading_indicator_statistical_properties():
             assert -1.0 <= lag_res['ci_95_low'] <= lag_res['ci_95_high'] <= 1.0
 
 
-# -----------------------------------------------------------------------------
-# Module F: Scenario Model Sensitivity Tests
-# -----------------------------------------------------------------------------
-def test_scenario_model_monotonicity():
-    """
-    Verifies that increasing AOV increments monotonically increases projected GOV
-    and projected Contribution Margin, narrowing the gap.
-    """
-    model = run_aov_scenario_model(elasticity_bps_per_inr=1.0)
-    scenarios = model['scenarios']
-    assert len(scenarios) == 6
-    
-    for i in range(1, len(scenarios)):
-        prev = scenarios[i - 1]
-        curr = scenarios[i]
-        
-        assert curr['projected_aov_inr'] > prev['projected_aov_inr']
-        assert curr['projected_gov_cr'] > prev['projected_gov_cr']
-        assert curr['projected_contribution_margin_pct'] >= prev['projected_contribution_margin_pct']
-        assert curr['gap_to_breakeven_bps'] >= prev['gap_to_breakeven_bps']
-
-
-def test_scenario_model_multi_tier_matrix():
-    """Verifies that multi-tier sensitivity matrix computes all 3 tiers correctly."""
-    model = run_aov_scenario_model()
-    assert 'multi_tier_sensitivity_matrix' in model
-    matrix = model['multi_tier_sensitivity_matrix']
-    assert len(matrix) == 6
-    
-    for row in matrix:
-        assert 'conservative_cm_pct' in row
-        assert 'baseline_cm_pct' in row
-        assert 'upper_cm_pct' in row
-        if row['aov_improvement_inr'] > 0:
-            assert row['upper_cm_pct'] >= row['baseline_cm_pct'] >= row['conservative_cm_pct']
-
-
-def test_scenario_model_segment_isolation():
-    """
-    Verifies that Instamart empirical elasticity is marked empirical,
-    while Food Delivery is marked ASSUMPTION_NOT_EMPIRICAL_ESTIMATE.
-    """
-    qc_model = run_aov_scenario_model(segment="QuickCommerce")
-    assert qc_model['is_empirical_estimate'] is True
-    assert qc_model['coefficient_nature'] == 'EMPIRICAL_OLS_ESTIMATE'
-    assert qc_model['calibrated_elasticity_bps_per_inr'] == 0.95
-    
-    food_model = run_aov_scenario_model(segment="Food")
-    assert food_model['is_empirical_estimate'] is False
-    assert food_model['coefficient_nature'] == 'ASSUMPTION_NOT_EMPIRICAL_ESTIMATE'
-    assert food_model['econometric_calibration']['status'] == 'EMPIRICAL_ELASTICITY_UNAVAILABLE'
+# (Scenario-model tests removed 2026-12-01 with the retired forecasting features; originals in
+#  archive/retired_forecasting_20261201/code/backend/tests/. Retirement is covered by test_forecast_retirement.py.)
 
 
 # -----------------------------------------------------------------------------
@@ -466,15 +416,6 @@ def test_api_analytics_leading_indicator():
     assert data["status"] == "success"
     assert "analysis" in data
     assert len(data["analysis"]["results"]) == 3
-
-
-def test_api_analytics_scenario_model():
-    res = client.get("/api/v1/analytics/scenario-model?elasticity_bps_per_inr=1.5")
-    assert res.status_code == 200
-    data = res.json()
-    assert data["status"] == "success"
-    assert "model" in data
-    assert len(data["model"]["scenarios"]) == 6
 
 
 def test_api_analytics_guidance_scorecard():
