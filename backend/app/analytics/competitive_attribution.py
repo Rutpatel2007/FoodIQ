@@ -99,7 +99,12 @@ def compute_comprehensive_competitive_gaps(
                     qn = int(q[1])
                     
                     # Rule lookup
-                    rule = get_comparability_rule(seg, m, fy, qn)
+                    from backend.app.analytics.comparability_engine import classify_metric_pair
+                    _bcol = {'take_rate_pct': 'take_rate_basis', 'adj_ebitda_margin_pct': 'adj_ebitda_margin_basis',
+                             'contribution_margin_pct': 'contribution_margin_basis'}.get(m)
+                    rule = classify_metric_pair(seg, m, fy, qn,
+                                                e_df.loc[q, _bcol] if _bcol and _bcol in e_df.columns else None,
+                                                s_df.loc[q, _bcol] if _bcol and _bcol in s_df.columns else None)
                     comp_level = rule['comparability_level']
                     is_blocked = (comp_level == 'LEVEL_4')
                     
@@ -146,6 +151,9 @@ def compute_comprehensive_competitive_gaps(
                         'metric': m,
                         'dimension': classify_competitive_dimension(m),
                         'comparability_level': comp_level,
+                        'comparability_verdict': rule.get('verdict'),
+                        'eternal_basis': e_df.loc[q, _bcol] if _bcol and _bcol in e_df.columns else None,
+                        'swiggy_basis': s_df.loc[q, _bcol] if _bcol and _bcol in s_df.columns else None,
                         'comparability_tier_code': rule.get('tier_code', 'L2'),
                         'is_comparison_blocked': is_blocked,
                         'eternal_value': e_num,

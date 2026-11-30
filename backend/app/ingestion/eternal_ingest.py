@@ -26,6 +26,25 @@ from backend.app.models.governance import DataQualityFlag, CorporateEvent
 from backend.app.models.management import StrategicInitiative
 from backend.app.ingestion.ocr_validator import EternalOCRValidator, OCRValidationResult
 
+SOURCE_EVIDENCE_DIR = Path(__file__).resolve().parents[3] / "data" / "source_evidence"
+
+
+def load_source_evidence() -> Dict[tuple, Dict[str, str]]:
+    """Transcribed Eternal source values: {(quarter, metric_key): row} (see data/source_evidence/)."""
+    fp = SOURCE_EVIDENCE_DIR / "eternal_source_transcription.csv"
+    with open(fp, encoding="utf-8") as f:
+        return {(r["quarter"], r["metric_key"]): r for r in csv.DictReader(f)}
+
+
+def load_lineage_corrections() -> Dict[tuple, Dict[str, str]]:
+    """Source-page / observation-type corrections from the 2026-12-01 register: {(metric_id, quarter): row}."""
+    fp = SOURCE_EVIDENCE_DIR / "eternal_correction_register.csv"
+    if not fp.exists():
+        return {}
+    with open(fp, encoding="utf-8") as f:
+        return {(r["metric_id"], r["quarter"]): r for r in csv.DictReader(f)}
+
+
 def compute_sha256(file_path: Path) -> str:
     """Computes SHA-256 checksum of a file."""
     if not file_path.exists():
@@ -282,15 +301,21 @@ class EternalIngestionPipeline:
             "adj_ebitda_total": ("eternal_consolidated_adj_ebitda", "ETERNAL_CONSOLIDATED", "Consolidated Adjusted EBITDA"),
         }
 
+        lineage_fix = load_lineage_corrections()
+
         # Validate and ingest every cell across the entire matrix
-        for q_code, (p_end, fy, q_num, src_doc, p_num) in quarter_dates.items():
-            page_id = f"{src_doc}-P{p_num:02d}"
+        for q_code, (p_end, fy, q_num, default_doc, default_page) in quarter_dates.items():
             gt_metrics = EternalOCRValidator.COMPARATIVE_GROUND_TRUTH.get(q_code, {})
 
             for m_key, val in gt_metrics.items():
                 if m_key not in metric_seg_map:
                     continue
                 mid, seg_id, canon_name = metric_seg_map[m_key]
+                # Lineage: the page that actually contains this table (register overrides the default annexure page)
+                fix = lineage_fix.get((mid, q_code))
+                src_doc = fix["corrected_source_document_id"] if fix else default_doc
+                page_id = fix["corrected_source_page_id"] if fix else f"{default_doc}-P{default_page:02d}"
+                p_num = int(page_id.rsplit("-P", 1)[1])
 
                 # Run OCR validator reconciliation
                 raw_ocr_sim = str(int(val) if val == int(val) else val)
@@ -355,20 +380,23 @@ class EternalIngestionPipeline:
         """
         Dark store counts for Blinkit disclosed in filings.
         """
-        darkstores_data = [
-            ("Q1FY25", date(2024, 6, 30), "FY25", "Q1", 639, "ETERNAL-Q1FY26", 7),
-            ("Q2FY25", date(2024, 9, 30), "FY25", "Q2", 791, "ETERNAL-Q2FY26", 7),
-            ("Q3FY25", date(2024, 12, 31), "FY25", "Q3", 1004, "ETERNAL-Q3FY25", 7),
-            ("Q4FY25", date(2025, 3, 31), "FY25", "Q4", 1300, "ETERNAL-April2025", 14),
-            ("Q1FY26", date(2025, 6, 30), "FY26", "Q1", 1540, "ETERNAL-Q1FY26", 7),
-            ("Q2FY26", date(2025, 9, 30), "FY26", "Q2", 1750, "ETERNAL-Q2FY26", 7),
-            ("Q3FY26", date(2025, 12, 31), "FY26", "Q3", 1920, "ETERNAL-Q3FY26", 7),
-            ("Q4FY26", date(2026, 3, 31), "FY26", "Q4", 2150, "ETERNAL-Q4FY26", 7),
-            ("Q1FY27", date(2026, 6, 30), "FY27", "Q1", 2410, "ETERNAL-Q1FY27", 7),
-            ("Q2FY27", date(2026, 9, 30), "FY27", "Q2", 2700, "ETERNAL-Q2FY27", 7),
-        ]
+        # Values, pages and evidence type come from the source transcription (2026-12-01 reconciliation).
+        # Counts derived from a reported count minus reported net additions are stored as DERIVED.
+        evidence = load_source_evidence()
+        period_ends = {
+            "Q1FY25": (date(2024, 6, 30), "FY25", "Q1"), "Q2FY25": (date(2024, 9, 30), "FY25", "Q2"),
+            "Q3FY25": (date(2024, 12, 31), "FY25", "Q3"), "Q4FY25": (date(2025, 3, 31), "FY25", "Q4"),
+            "Q1FY26": (date(2025, 6, 30), "FY26", "Q1"), "Q2FY26": (date(2025, 9, 30), "FY26", "Q2"),
+            "Q3FY26": (date(2025, 12, 31), "FY26", "Q3"), "Q4FY26": (date(2026, 3, 31), "FY26", "Q4"),
+            "Q1FY27": (date(2026, 6, 30), "FY27", "Q1"), "Q2FY27": (date(2026, 9, 30), "FY27", "Q2"),
+        }
+        darkstores_data = []
+        for q_code, (p_end, fy, q_num) in period_ends.items():
+            ev = evidence[(q_code, "darkstores")]
+            darkstores_data.append((q_code, p_end, fy, q_num, int(float(ev["value"])), ev["document_id"], int(ev["pdf_page"]),
+                                    "DERIVED" if ev["evidence_type"].startswith("DERIVED") else "REPORTED", ev["note"]))
 
-        for q_code, p_end, fy, q_num, count_val, src_doc, p_num in darkstores_data:
+        for q_code, p_end, fy, q_num, count_val, src_doc, p_num, obs_type, ev_note in darkstores_data:
             obs_id = f"OBS-ETERNAL-{q_code}-ETERNAL_QUICK_COMMERCE-darkstores-v1"
             page_id = f"{src_doc}-P{p_num:02d}"
 
@@ -384,14 +412,14 @@ class EternalIngestionPipeline:
                     value=float(count_val),
                     unit="count",
                     denominator_basis="Period-end active dark stores",
-                    observation_type="REPORTED",
+                    observation_type=obs_type,
                     source_document_id=src_doc,
                     source_page_id=page_id,
                     report_version=1,
                     validation_status="PASSED",
                     raw_source_value=str(count_val),
                     verified_value=float(count_val),
-                    analyst_notes="Extracted from Blinkit store network disclosure in shareholder letter."
+                    analyst_notes=f"Blinkit store count from shareholder letter: {ev_note}"
                 )
                 self.db.add(obs)
                 self.stats["observations"] += 1

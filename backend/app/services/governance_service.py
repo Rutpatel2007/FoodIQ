@@ -32,10 +32,10 @@ class ComparabilityGovernanceEngine:
             "rule_id": "RULE-FOOD-ADJ-REV",
             "metric_a_id": "swiggy_adjusted_revenue_cr",
             "metric_b_id": "eternal_food_adj_rev",
-            "comparability_tier": "DIRECT",
-            "adjustment_formula": "swiggy_adj_rev vs eternal_adj_rev",
-            "prohibited_operations": None,
-            "methodology_caveats": "Both companies define Food Adjusted Revenue as statutory revenue from operations plus net customer delivery charges."
+            "comparability_tier": "DIRECTIONAL",
+            "adjustment_formula": None,
+            "prohibited_operations": "Ranking on absolute level without stating the definitions; computing a precise gap.",
+            "methodology_caveats": "[Reviewed 2026-12-01; was DIRECT] Both are revenue from operations plus delivery charges net of discounts, but the delivery-charge component is scoped differently (Eternal: customer delivery charges in food delivery, ETERNAL-Q2FY27-P03; Swiggy: user delivery charges passed on to delivery partners, SWIGGY-Q2FY27-P25). No reconciliation is disclosed, so trends only."
         },
         {
             "rule_id": "RULE-QCOMM-NOV",
@@ -59,19 +59,28 @@ class ComparabilityGovernanceEngine:
             "rule_id": "RULE-PROFITABILITY-MARGINS",
             "metric_a_id": "swiggy_contribution_margin_pct",
             "metric_b_id": "eternal_food_adj_ebitda",
-            "comparability_tier": "ADJUSTED",
-            "adjustment_formula": "Align denominators to % GOV or compare absolute INR per order.",
-            "prohibited_operations": "Comparing margins with different denominators (% GOV vs % NOV) without explicit conversion.",
-            "methodology_caveats": "Swiggy margins are reported as % of GOV. Eternal reports absolute INR Cr or % of NOV. Converting without identical order volume or AOV introduces distortion."
+            "comparability_tier": "INCOMPARABLE",
+            "adjustment_formula": None,
+            "prohibited_operations": "Any subtraction, ratio or ranking between these two metrics.",
+            "methodology_caveats": "[Reviewed 2026-12-01; was ADJUSTED] Invalid pairing: Swiggy contribution margin is a percentage of GOV, Eternal food Adjusted EBITDA is an absolute amount in INR crore. Different metric (contribution vs EBITDA), different unit (% vs INR crore) and no common denominator. Blocked."
         },
         {
             "rule_id": "RULE-DARK-STORE-PRODUCTIVITY",
             "metric_a_id": "swiggy_orders_per_dark_store_per_day",
             "metric_b_id": "eternal_qcomm_darkstores",
-            "comparability_tier": "ADJUSTED",
-            "adjustment_formula": "Throughput = Total Orders / (Average Active Dark Stores * Days)",
-            "prohibited_operations": "Dividing quarterly orders by period-end closing darkstore count.",
-            "methodology_caveats": "Swiggy reports throughput based on active store-days; period-end store count distorts rapid expansion quarters."
+            "comparability_tier": "INCOMPARABLE",
+            "adjustment_formula": None,
+            "prohibited_operations": "Comparing orders per store per day with a store count.",
+            "methodology_caveats": "[Reviewed 2026-12-01; was ADJUSTED] Invalid pairing: a productivity rate (orders per store per day) against a store count. Blinkit orders are undisclosed, so no Blinkit productivity figure exists. See RULE-QCOMM-DARKSTORE-COUNT for the valid count comparison."
+        },
+        {
+            "rule_id": "RULE-QCOMM-DARKSTORE-COUNT",
+            "metric_a_id": "swiggy_active_dark_stores_exit",
+            "metric_b_id": "eternal_qcomm_darkstores",
+            "comparability_tier": "DIRECT",
+            "adjustment_formula": None,
+            "prohibited_operations": "Inferring productivity or scale-adjusted performance from counts alone (store sizes differ).",
+            "methodology_caveats": "[Added 2026-12-01] Both are period-end dark-store counts (count unit, same quarter end), stated in the shareholder letters (e.g. SWIGGY-Q2FY27-P07, ETERNAL-Q2FY27-P07). Directly comparable as counts."
         }
     ]
 
@@ -103,29 +112,66 @@ class ComparabilityGovernanceEngine:
         """
         Validates if metric_a and metric_b can be compared, returning tier, restrictions, and warnings.
         """
+        a, b = metric_a.lower(), metric_b.lower()
         # Food GOV vs Food NOV
-        if ("gov" in metric_a.lower() and "nov" in metric_b.lower()) or ("nov" in metric_a.lower() and "gov" in metric_b.lower()):
+        if ("gov" in a and "nov" in b) or ("nov" in a and "gov" in b):
             return {
                 "can_compare_directly": False,
                 "tier": "INCOMPARABLE",
+                "verdict": "BLOCKED",
                 "warning": "GOV and NOV are distinct financial metrics. GOV is gross order value before customer discounts; NOV is net order value. Direct numerical comparison or difference calculation is prohibited.",
                 "reconciliation_required": True
             }
 
         # Quick commerce revenue post Q1FY26
-        if "qcomm" in metric_a.lower() or "qcomm" in metric_b.lower() or "quick" in metric_a.lower():
-            if "rev" in metric_a.lower() and "rev" in metric_b.lower():
-                if quarter in ("Q2FY26", "Q3FY26", "Q4FY26", "Q1FY27", "Q2FY27"):
-                    return {
-                        "can_compare_directly": False,
-                        "tier": "INCOMPARABLE",
-                        "warning": "Blinkit 1P inventory ownership transition in Q2FY26 created an accounting structural break. Reported revenues cannot be directly compared. Must use Like-for-Like (LFL) growth.",
-                        "structural_break_event": "CE-ETERNAL-BLINKIT-1P-Q2FY26"
-                    }
+        if ("qcomm" in a or "qcomm" in b or "quick" in a) and "rev" in a and "rev" in b:
+            if quarter in ("Q2FY26", "Q3FY26", "Q4FY26", "Q1FY27", "Q2FY27"):
+                return {
+                    "can_compare_directly": False,
+                    "tier": "INCOMPARABLE",
+                    "verdict": "BLOCKED",
+                    "warning": "Blinkit 1P inventory ownership transition in Q2FY26 created an accounting structural break. Reported revenues cannot be directly compared. Must use Like-for-Like (LFL) growth.",
+                    "structural_break_event": "CE-ETERNAL-BLINKIT-1P-Q2FY26"
+                }
 
+        # Reviewed rule for this exact pair (either order)
+        verdicts = {"DIRECT": "COMPARABLE", "ADJUSTED": "COMPARABLE_AFTER_ADJUSTMENT", "DIRECTIONAL": "DIRECTIONAL_ONLY", "INCOMPARABLE": "BLOCKED"}
+        for r in cls.CORE_RULES:
+            if {r["metric_a_id"].lower(), r["metric_b_id"].lower()} == {a, b}:
+                return {
+                    "can_compare_directly": r["comparability_tier"] == "DIRECT",
+                    "tier": r["comparability_tier"],
+                    "verdict": verdicts[r["comparability_tier"]],
+                    "rule_id": r["rule_id"],
+                    "warning": r["prohibited_operations"],
+                    "explanation": r["methodology_caveats"],
+                    "permitted_adjustment": r["adjustment_formula"],
+                    "reconciliation_required": r["comparability_tier"] == "ADJUSTED"
+                }
+
+        # Unit check against the metric registry; otherwise not assessed (never comparable by default)
+        units = cls._units(a, b)
+        if units and units[0] and units[1] and units[0] != units[1]:
+            return {
+                "can_compare_directly": False, "tier": "INCOMPARABLE", "verdict": "BLOCKED",
+                "warning": f"Different units ({units[0]} vs {units[1]}).", "reconciliation_required": False
+            }
         return {
-            "can_compare_directly": True,
-            "tier": "DIRECT",
-            "warning": None,
-            "reconciliation_required": False
+            "can_compare_directly": False,
+            "tier": "NOT_ASSESSED",
+            "verdict": "BLOCKED",
+            "warning": "No reviewed comparability rule exists for this pair; it is treated as not comparable until reviewed with definition evidence.",
+            "reconciliation_required": True
         }
+
+    @staticmethod
+    def _units(a: str, b: str):
+        try:
+            import sqlite3
+            from backend.app.analytics.repository import _get_sqlite_path
+            with sqlite3.connect(_get_sqlite_path()) as conn:
+                ua = conn.execute("SELECT unit FROM metric_definitions WHERE lower(metric_id)=?", (a,)).fetchone()
+                ub = conn.execute("SELECT unit FROM metric_definitions WHERE lower(metric_id)=?", (b,)).fetchone()
+            return (ua[0] if ua else None, ub[0] if ub else None)
+        except Exception:
+            return None

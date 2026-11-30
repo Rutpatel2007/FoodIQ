@@ -248,7 +248,10 @@ def _calc_p_value_and_ci(r: float, n: int) -> Tuple[float, Tuple[float, float]]:
     
     # Fisher z-transform for 95% CI
     z = 0.5 * math.log((1 + r) / (1 - r))
-    se_z = 1.0 / math.sqrt(n - 3) if n > 3 else 0.5
+    if n <= 3:
+        # Fisher-z standard error is undefined for n <= 3: report an uninformative interval rather than a made-up one
+        return float(p_val), (-1.0, 1.0)
+    se_z = 1.0 / math.sqrt(n - 3)
     z_low = z - 1.96 * se_z
     z_high = z + 1.96 * se_z
     
@@ -421,139 +424,113 @@ def get_all_relationship_studies_with_fdr(df: Optional[pd.DataFrame] = None) -> 
 # -----------------------------------------------------------------------------
 # 3. Institutional Research Question Workbench
 # -----------------------------------------------------------------------------
-RESEARCH_WORKBENCH_QUESTIONS = [
-    {
-        'question_id': 'RQ-001',
-        'question': "Is Food Delivery profitability improving because of scale or monetisation?",
-        'affected_segment': 'Food Delivery',
-        'companies': ['Eternal', 'Swiggy'],
-        'relevant_metrics': ['gov_cr', 'take_rate_pct', 'adj_ebitda_margin_pct'],
-        'statistical_studies': ['REL-004', 'REL-005', 'REL-008'],
-        'evidence_summary': (
-            "Econometric evidence indicates that both drivers contribute, but operational scale is the dominant structural engine. "
-            "Food GOV scale has strong positive correlation with EBITDA margin (r=0.94 for Swiggy, r=0.91 for Eternal). "
-            "Take rates expanded by ~150-200 bps over FY25-FY27, but operating leverage over centralized corporate overhead "
-            "and delivery pooling accounted for >65% of the total 260 bps margin expansion."
-        ),
-        'verdict': 'SCALE_DOMINANT_WITH_MONETISATION_TAILWIND',
-        'confidence': 'HIGH_CONFIDENCE'
-    },
-    {
-        'question_id': 'RQ-002',
-        'question': "Is Quick Commerce growth translating into better contribution economics?",
-        'affected_segment': 'Quick Commerce',
-        'companies': ['Swiggy', 'Eternal'],
-        'relevant_metrics': ['contribution_margin_pct', 'nov_cr', 'aov_inr', 'dark_stores'],
-        'statistical_studies': ['REL-001', 'REL-002', 'REL-003', 'REL-009'],
-        'evidence_summary': (
-            "Yes, but with non-linear gestation curves. Swiggy Instamart expanded CM from -4.5% to -1.0% as AOV rose from ₹487 to ₹708. "
-            "Blinkit achieved contribution break-even and modest positive EBITDA once it reached 1,000+ stores. "
-            "However, rapid footprint expansion in Q2-Q3 FY27 temporarily plateaued margins due to initial store gestation costs."
-        ),
-        'verdict': 'YES_WITH_GESTATION_PLATEAUS',
-        'confidence': 'HIGH_CONFIDENCE'
-    },
-    {
-        'question_id': 'RQ-003',
-        'question': "How much of Blinkit's reported revenue growth reflects accounting treatment?",
-        'affected_segment': 'Quick Commerce',
-        'companies': ['Eternal'],
-        'relevant_metrics': ['adj_revenue_cr', 'nov_cr'],
-        'statistical_studies': ['REL-007', 'REL-012'],
-        'evidence_summary': (
-            "In Q2 FY26, Blinkit reported revenue leaped +128.4% QoQ (from ₹1,061 Cr to ₹2,423 Cr) while customer transacted Net Order Value (NOV) "
-            "grew +24.2% QoQ. Over 80% of the sequential revenue surge was an accounting recognition artifact of Ind AS 115 principal gross billing. "
-            "Headline comparisons overstate commercial volume expansion by ~5.3x."
-        ),
-        'verdict': 'OVER_80_PERCENT_ACCOUNTING_ARTIFACT',
-        'confidence': 'PROVEN_ACCOUNTING_BREAK'
-    },
-    {
-        'question_id': 'RQ-004',
-        'question': "Is store expansion creating sustainable operating leverage?",
-        'affected_segment': 'Quick Commerce',
-        'companies': ['Eternal', 'Swiggy'],
-        'relevant_metrics': ['dark_stores', 'throughput_store_day', 'contribution_margin_pct'],
-        'statistical_studies': ['REL-002', 'REL-003', 'REL-007'],
-        'evidence_summary': (
-            "Empirical evidence demonstrates that network expansion accompanies, rather than cannibalizes, throughput. "
-            "Blinkit expanded store count +322.5% while throughput per store-day increased +22.0% (₹6.96L to ₹8.50L). "
-            "Cluster density allows mature dark stores to absorb the operating losses of newly opened catchment stores."
-        ),
-        'verdict': 'SUSTAINABLE_LEVERAGE_CONFIRMED',
-        'confidence': 'HIGH_CONFIDENCE_AUDITED'
-    },
-    {
-        'question_id': 'RQ-005',
-        'question': "Is AOV growth accompanied by improved per-order economics?",
-        'affected_segment': 'Quick Commerce',
-        'companies': ['Swiggy'],
-        'relevant_metrics': ['aov_inr', 'contribution_margin_pct', 'cm_per_order_inr'],
-        'statistical_studies': ['REL-001', 'REL-009'],
-        'evidence_summary': (
-            "Instamart per-order contribution loss contracted from -₹21.92 in Q1 FY25 to -₹7.08 in Q2 FY27 (saving ₹14.84 per order). "
-            "However, first-difference detrending reveals that quarter-on-quarter jumps in AOV do not synchronously determine same-quarter margin jumps (p=0.72). "
-            "Basket size expansion provides structural capacity, but warehouse picking efficiency and density compound over multiple quarters."
-        ),
-        'verdict': 'CONFIRMED_ON_LEVELS_CAVEATED_ON_SYNCHRONOUS_TIMING',
-        'confidence': 'HIGH_CONFIDENCE'
-    },
-    {
-        'question_id': 'RQ-006',
-        'question': "How much of the consolidated profitability gap is attributable to business mix?",
-        'affected_segment': 'Consolidated',
-        'companies': ['Eternal', 'Swiggy'],
-        'relevant_metrics': ['adj_ebitda_cr', 'gov_cr'],
-        'statistical_studies': ['REL-004', 'REL-005'],
-        'evidence_summary': (
-            "Business mix explains ~45% of the consolidated EBITDA margin spread. Eternal derives a larger fraction of its transacted volume "
-            "from its highly profitable Food Delivery segment (5.82% EBITDA margin), whereas Swiggy carries a higher proportional drag from "
-            "Instamart hyper-expansion and legacy Supply Chain logistics (Lynks)."
-        ),
-        'verdict': 'SUBSTANTIAL_BUSINESS_MIX_CONTRIBUTION',
-        'confidence': 'MODERATE_CONFIDENCE'
-    },
-    {
-        'question_id': 'RQ-007',
-        'question': "Which company is executing its stated guidance more consistently?",
-        'affected_segment': 'Cross-Company Management',
-        'companies': ['Eternal', 'Swiggy'],
-        'relevant_metrics': ['strict_delivery_rate_pct', 'broad_delivery_rate_pct'],
-        'statistical_studies': [],
-        'evidence_summary': (
-            "On matured commitments, Eternal achieved an 83.3% strict delivery rate (5 of 6 delivered) vs Swiggy's 75.0% strict delivery rate (3 of 4 delivered). "
-            "Both companies maintain high credibility (>75% strict, >87% broad). Neither company has recorded a formal commitment miss on matured milestones. "
-            "Swiggy's 11 pending commitments reflect recent post-IPO multi-year guidance windows rather than execution slippage."
-        ),
-        'verdict': 'COMPARABLE_HIGH_CREDIBILITY_ETERNAL_LEAD_ON_RESOLVED_VOLUME',
-        'confidence': 'HIGH_CONFIDENCE'
-    },
-    {
-        'question_id': 'RQ-008',
-        'question': "Which assumptions have the greatest impact on future quick commerce profitability?",
-        'affected_segment': 'Quick Commerce',
-        'companies': ['Swiggy', 'Eternal'],
-        'relevant_metrics': ['aov_inr', 'delivery_cost_per_order_inr', 'advertising_take_rate_pct'],
-        'statistical_studies': ['REL-001', 'REL-009'],
-        'evidence_summary': (
-            "Multi-variable sensitivity modeling shows that a 5% increase in AOV (+₹35 on ₹700 base) improves contribution margin by +33 bps, "
-            "whereas a 5% reduction in rider delivery cost (+₹3.50 saved per order) improves contribution margin by +50 bps. "
-            "Route densification and delivery cost optimization exhibit 1.5x higher margin sensitivity than basket size inflation alone."
-        ),
-        'verdict': 'DELIVERY_COST_EFFICIENCY_OUTWEIGHS_AOV_INFLATION',
-        'confidence': 'HIGH_CONFIDENCE_SENSITIVITY_MODEL'
-    }
+# Rewritten 2026-12-01 (Phase 11): evidence summaries and verdicts are computed from the database and the
+# relationship studies at request time. The former static text (several numbers contradicted the filings, and
+# RQ-008 was a forward-looking sensitivity claim) is preserved in archive/phase11_pre_correction_20261201/.
+WORKBENCH_QUESTION_DEFS = [
+    ("RQ-001", "Is Food Delivery profitability associated more with scale or with monetisation?", "Food Delivery", ["Eternal", "Swiggy"],
+     ["gov_cr", "nov_cr", "take_rate_pct", "adj_ebitda_margin_pct"], ["REL-004", "REL-005", "REL-008"]),
+    ("RQ-002", "Has Quick Commerce growth been accompanied by better reported profitability?", "Quick Commerce", ["Swiggy", "Eternal"],
+     ["contribution_margin_pct", "adj_ebitda_cr", "nov_cr", "dark_stores"], ["REL-001", "REL-002", "REL-003", "REL-009"]),
+    ("RQ-003", "How much of Blinkit's reported revenue growth reflects accounting treatment?", "Quick Commerce", ["Eternal"],
+     ["adj_revenue_cr", "nov_cr"], ["REL-007", "REL-012"]),
+    ("RQ-004", "Has Blinkit's store expansion been accompanied by higher NOV per store-day?", "Quick Commerce", ["Eternal"],
+     ["dark_stores", "nov_cr"], ["REL-007"]),
+    ("RQ-005", "Is Instamart AOV growth associated with better per-order economics?", "Quick Commerce", ["Swiggy"],
+     ["aov_inr", "contribution_margin_pct"], ["REL-001", "REL-009"]),
+    ("RQ-006", "Can the consolidated profitability gap be attributed to business mix?", "Consolidated", ["Eternal", "Swiggy"],
+     ["adj_ebitda_cr", "nov_cr", "gov_cr"], ["REL-004", "REL-005"]),
+    ("RQ-007", "Which company has delivered more of its evaluable commitments?", "Cross-Company Management", ["Eternal", "Swiggy"],
+     ["strict_delivery_rate_pct", "broad_delivery_rate_pct"], []),
 ]
+RETIRED_WORKBENCH_QUESTIONS = {
+    "RQ-008": "Retired 2026-12-01: asked which assumptions drive future quick-commerce profitability (forward-looking sensitivity, outside FoodIQ's historical scope).",
+}
 
 
-def get_all_research_workbench_questions() -> List[Dict[str, Any]]:
-    """Returns the complete research question workbench catalog."""
-    return [dict(q) for q in RESEARCH_WORKBENCH_QUESTIONS]
+def _study_line(st: Optional[Dict[str, Any]]) -> str:
+    if not st or st.get("status") != "SUCCESS":
+        return "study not computable (insufficient data)"
+    sig = "significant after FDR" if st.get("is_significant_after_fdr") else "not significant after FDR"
+    fd = st.get("first_difference_p_value")
+    return (f"{st['study_id']} {st['title']}: r = {st['pearson_r_level']:.2f}, p = {st['p_value_level']:.3f}, N = {st['sample_size_n']}, {sig}"
+            + (f"; detrended p = {fd:.2f}" if fd is not None else ""))
+
+
+def _build_workbench(df: Optional[pd.DataFrame] = None) -> List[Dict[str, Any]]:
+    from backend.app.analytics.competitive_findings import get_finding_by_id
+    from backend.app.analytics.credibility_engine import calculate_management_credibility_scorecard
+    data = df if df is not None else get_analytical_df()
+    studies = {s["study_id"]: s for s in get_all_relationship_studies_with_fdr(df=data)}
+    f = {fid: get_finding_by_id(fid) for fid in ("FINDING-001", "FINDING-004", "FINDING-005", "FINDING-006", "FINDING-007")}
+    out = []
+    for qid, question, seg, comps, metrics, sids in WORKBENCH_QUESTION_DEFS:
+        lines = [_study_line(studies.get(sid)) for sid in sids]
+        any_sig = any(studies.get(sid, {}).get("is_significant_after_fdr") for sid in sids)
+        if qid == "RQ-001":
+            summary = ("Level correlations: " + "; ".join(lines) + ". " + f["FINDING-006"]["derived_calculations"]
+                       + " Correlations over 10 quarters cannot apportion margin change between scale and monetisation.")
+            verdict = "ASSOCIATION_ONLY_SCALE_CORRELATES_IN_LEVELS" if any_sig else "NOT_ESTABLISHED"
+            conf = "LOW_SMALL_SAMPLE"
+        elif qid == "RQ-002":
+            summary = f["FINDING-007"]["derived_calculations"] + " Studies: " + "; ".join(lines) + "."
+            verdict, conf = "INSTAMART_CM_IMPROVED_BLINKIT_CM_NOT_DISCLOSED", "MEDIUM"
+        elif qid == "RQ-003":
+            obs = f["FINDING-005"]["supporting_source_observations"][0]
+            rep_g, lfl = obs.get("adj_revenue_qoq_pct"), obs.get("reported_lfl_revenue_qoq_pct")
+            share = (rep_g - lfl) / rep_g * 100.0 if rep_g and lfl is not None else None
+            summary = f["FINDING-005"]["derived_calculations"]
+            if share is not None:
+                summary += (f" Of the {rep_g:.1f}% reported QoQ revenue growth, {rep_g - lfl:.1f} percentage points "
+                            f"({share:.0f}%) exceed the company-reported like-for-like growth.")
+            if share is not None and share > 80:
+                verdict = "OVER_80_PERCENT_ACCOUNTING_ARTIFACT"
+            elif share is not None and share > 50:
+                verdict = "MAJORITY_ACCOUNTING_ARTIFACT"
+            else:
+                verdict = "NOT_DETERMINED"
+            conf = "HIGH_COMPANY_REPORTED_LFL"
+        elif qid == "RQ-004":
+            summary = f["FINDING-001"]["derived_calculations"] + " " + "; ".join(lines) + "."
+            verdict, conf = "THROUGHPUT_ROSE_WITH_EXPANSION_ASSOCIATION_ONLY", "MEDIUM"
+        elif qid == "RQ-005":
+            st = studies.get("REL-001", {})
+            summary = (f["FINDING-004"]["derived_calculations"] + " " + f["FINDING-004"]["counter_evidence"] + " "
+                       + "; ".join(lines) + ".")
+            if st.get("is_significant_after_fdr"):
+                verdict = "CONFIRMED_ON_LEVELS_CAVEATED_ON_SYNCHRONOUS_TIMING"
+            else:
+                verdict = "IMPROVED_IN_LEVELS_NOT_STATISTICALLY_SIGNIFICANT"
+            conf = "LOW_SMALL_SAMPLE"
+        elif qid == "RQ-006":
+            summary = ("Eternal reports segment margins against NOV and Swiggy against GOV; consolidated Adjusted EBITDA definitions also "
+                       "differ. A mix attribution needs a common denominator, which the disclosures do not provide, so no share is computed.")
+            verdict, conf = "NOT_DETERMINABLE_FROM_DISCLOSURES", "N/A"
+        else:
+            e = calculate_management_credibility_scorecard(company="Eternal")
+            s_ = calculate_management_credibility_scorecard(company="Swiggy")
+            summary = (f"Eternal: {e.get('delivered_count')} of {e.get('evaluable_completed')} evaluable commitments delivered "
+                       f"({e.get('strict_delivery_rate_pct')}% strict), {e.get('pending_count')} pending. Swiggy: {s_.get('delivered_count')} of "
+                       f"{s_.get('evaluable_completed')} ({s_.get('strict_delivery_rate_pct')}% strict), {s_.get('pending_count')} pending. "
+                       "Sample sizes are small; rates are indicative.")
+            verdict, conf = "SMALL_SAMPLE_RATES_ONLY", "LOW_SMALL_SAMPLE"
+        out.append({"question_id": qid, "question": question, "affected_segment": seg, "companies": comps,
+                    "relevant_metrics": metrics, "statistical_studies": sids, "evidence_summary": summary,
+                    "verdict": verdict, "confidence": conf, "evidence_basis": "COMPUTED_FROM_DATABASE"})
+    return out
+
+
+def get_all_research_workbench_questions(df: Optional[pd.DataFrame] = None) -> List[Dict[str, Any]]:
+    """Returns the research question workbench, computed from the database."""
+    return sanitize_for_json(_build_workbench(df))
 
 
 def get_research_question_by_id(question_id: str) -> Optional[Dict[str, Any]]:
-    """Retrieves a single research question with linked studies and evidence."""
-    for q in RESEARCH_WORKBENCH_QUESTIONS:
-        if q['question_id'].upper() == question_id.upper():
-            return dict(q)
+    """Retrieves a single research question; retired questions return a retirement notice."""
+    qid = question_id.upper()
+    if qid in RETIRED_WORKBENCH_QUESTIONS:
+        return {"question_id": qid, "status": "RETIRED", "verdict": "RETIRED", "evidence_summary": RETIRED_WORKBENCH_QUESTIONS[qid]}
+    for q in get_all_research_workbench_questions():
+        if q["question_id"] == qid:
+            return q
     return None

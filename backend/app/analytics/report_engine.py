@@ -147,6 +147,22 @@ def _init_report_storage(db_path: Optional[str] = None):
     conn.close()
 
 
+def _db_count(table: str, db_path: Optional[str] = None) -> int:
+    with sqlite3.connect(_get_sqlite_path(db_path)) as conn:
+        return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+def _lineage_citations(metric_id: str, db_path: Optional[str] = None, latest_and_first: bool = False) -> List[tuple]:
+    """(document_id, 'Pnn') pairs for a metric's observations (first and latest quarter when requested)."""
+    with sqlite3.connect(_get_sqlite_path(db_path)) as conn:
+        rows = conn.execute(
+            "SELECT fiscal_year, fiscal_quarter, source_document_id, source_page_id FROM metric_observations WHERE metric_id=? "
+            "ORDER BY fiscal_year, fiscal_quarter", (metric_id,)).fetchall()
+    if latest_and_first and rows:
+        rows = [rows[0], rows[-1]]
+    return [(r[2], r[3].rsplit("-", 1)[1] if r[3] else None) for r in rows]
+
+
 def generate_institutional_report(
     report_type: str = "COMPREHENSIVE",
     company: Optional[str] = None,
@@ -173,7 +189,7 @@ def generate_institutional_report(
     
     # Context data pulled from DB and analytical engines
     df = get_analytical_df(db_path)
-    findings = get_all_competitive_findings()
+    findings = get_all_competitive_findings(db_path)
     cred_eternal = calculate_management_credibility_scorecard("ETERNAL")
     cred_swiggy = calculate_management_credibility_scorecard("SWIGGY")
     quant_studies = get_all_relationship_studies_with_fdr(df=df)
@@ -275,14 +291,15 @@ def _build_report_section(
                 {"Parameter": "Primary Companies", "Scope": "Eternal Limited, Swiggy Limited"},
                 {"Parameter": "Business Segments", "Scope": "Food Delivery, Quick Commerce, Out-of-Home, B2B Supplies"},
                 {"Parameter": "Reporting Cutoff", "Scope": period_cutoff},
-                {"Parameter": "Database Records", "Scope": "570 verified quarterly metric observations"},
-                {"Parameter": "Filing Archive", "Scope": "14 primary statutory disclosures and shareholder letters"}
+                {"Parameter": "Database Records", "Scope": f"{_db_count('metric_observations', db_path)} quarterly metric observations"},
+                {"Parameter": "Filing Archive", "Scope": f"{_db_count('source_documents', db_path)} source documents ({_db_count('source_pages', db_path)} indexed pages)"}
             ]
         }
         
     elif sec_id == "exec_summary":
-        citations_accumulator.append({"company": "ETERNAL", "doc": "ETERNAL-Q2FY27", "page": "P13", "metric": "eternal_qcomm_nov"})
-        citations_accumulator.append({"company": "SWIGGY", "doc": "SWIGGY-Q2FY27", "page": "P07", "metric": "swiggy_gov_cr"})
+        for _mid, _comp in (("swiggy_aov_inr", "SWIGGY"), ("swiggy_contribution_margin_pct", "SWIGGY")):
+            for _cit in _lineage_citations(_mid, db_path, latest_and_first=True):
+                citations_accumulator.append({"company": _comp, "doc": _cit[0], "page": _cit[1], "metric": _mid})
         # Instamart AOV / CM range computed from stored observations (no hard-coded figures).
         im = df[(df['company'] == 'Swiggy') & (df['segment'] == 'QuickCommerce')].dropna(subset=['aov_inr', 'contribution_margin_pct'])
         im = im.assign(_fy=im['fiscal_year'].str.replace('FY', '').astype(int)).sort_values(['_fy', 'quarter_num'])
@@ -315,16 +332,17 @@ def _build_report_section(
                 "Evidence Tier": f["epistemic_evidence_label"],
                 "Core Insight": f["derived_calculations"]
             })
-            citations_accumulator.append({
-                "company": "CONSOLIDATED",
-                "doc": f["supporting_source_observations"][0] if f["supporting_source_observations"] else "ETERNAL-Q2FY27",
-                "page": f["exact_source_pages"][0] if f["exact_source_pages"] else "P07",
-                "metric": f["finding_id"]
-            })
+            for c in f.get("source_citations", []):
+                citations_accumulator.append({
+                    "company": c["document_id"].split("-")[0],
+                    "doc": c["document_id"],
+                    "page": c["page"],
+                    "metric": f"{f['finding_id']}:{c['metric_id']}"
+                })
         return {
             "section_id": "key_findings",
             "title": "Key Verified Research Findings",
-            "content": "Core findings established and verified through Phase 3 and Phase 3.1 independent audit:",
+            "content": "Findings computed from the canonical database at generation time; every input is cited to a source page:",
             "data_table": items
         }
 
@@ -344,12 +362,17 @@ def _build_report_section(
                         "NOV (INR Cr)": lat.get('nov_cr'),
                         "AOV (INR)": lat.get('aov_inr'),
                         "CM (%)": lat.get('contribution_margin_pct'),
-                        "Adj. EBITDA (%)": lat.get('adj_ebitda_margin_pct')
+                        "CM basis": lat.get('contribution_margin_basis'),
+                        "Adj. EBITDA (%)": lat.get('adj_ebitda_margin_pct'),
+                        "Adj. EBITDA margin basis": lat.get('adj_ebitda_margin_basis'),
+                        "Take rate (%)": lat.get('take_rate_pct'),
+                        "Take-rate basis": lat.get('take_rate_basis')
                     })
+                    pg = lat.get('source_page')
                     citations_accumulator.append({
                         "company": comp.upper(),
-                        "doc": str(lat.get('source_doc', 'FILING')),
-                        "page": f"P0{lat.get('source_page', 7)}",
+                        "doc": str(lat.get('source_doc')) if lat.get('source_doc') else None,
+                        "page": f"P{int(pg):02d}" if pg is not None and str(pg) != 'nan' else None,
                         "metric": f"{comp}_{seg}_metrics"
                     })
         return {
@@ -360,18 +383,22 @@ def _build_report_section(
         }
 
     elif sec_id == "competitive_comparison":
-        f6 = get_finding_by_id("FINDING-006")
+        f3 = get_finding_by_id("FINDING-003", db_path)
+        f6 = get_finding_by_id("FINDING-006", db_path)
+        f8 = get_finding_by_id("FINDING-008", db_path)
+        for f in (f3, f6, f8):
+            for c in (f or {}).get("source_citations", []):
+                citations_accumulator.append({"company": c["document_id"].split("-")[0], "doc": c["document_id"], "page": c["page"], "metric": f"{f['finding_id']}:{c['metric_id']}"})
         return {
             "section_id": "competitive_comparison",
-            "title": "Competitive Positioning & Margin Spread Attribution",
-            "content": (
-                "In Food Delivery, the Adjusted EBITDA margin spread between Eternal and Swiggy stood at 242 bps in Q2 FY27. "
-                "Under the 4-tier comparability framework, Food Delivery Adjusted EBITDA is classified as LEVEL 3 (Directionally Comparable). "
-                "Eternal excludes corporate overhead allocations and share-based payment expenses (ESOP), whereas Swiggy includes shared "
-                "corporate expenses in segment reporting. In Quick Commerce, direct revenue comparison is BLOCKED under LEVEL 4 rules "
-                "following Blinkit's transition to a 1P merchant-of-record model in Q2 FY26."
-            ),
-            "findings_reference": f6.get("title") if f6 else None
+            "title": "Competitive Positioning: What Can and Cannot Be Compared",
+            "content": " ".join(x for x in [
+                (f6 or {}).get("derived_calculations"),
+                (f3 or {}).get("derived_calculations"),
+                (f8 or {}).get("derived_calculations"),
+            ] if x),
+            "comparability_verdicts": {f["finding_id"]: f["comparability_status"] for f in (f3, f6, f8) if f},
+            "findings_reference": [f["title"] for f in (f3, f6, f8) if f]
         }
 
     elif sec_id == "management_credibility":
@@ -397,9 +424,11 @@ def _build_report_section(
             "section_id": "management_credibility",
             "title": "Management Execution & Credibility Scorecards",
             "content": (
-                "Commitments evaluated across 16 categories using a 7-tier delivery taxonomy. "
-                "Pending multi-year commitments (e.g. Swiggy IPO prospectus targets for FY28) are strictly isolated "
-                "in the evaluable denominator, preventing unexpired timelines from biasing historical delivery rates."
+                f"Eternal: {cred_eternal['total_commitments']} tracked commitments, {cred_eternal['evaluable_completed']} evaluable, "
+                f"{cred_eternal['pending_count']} pending. Swiggy: {cred_swiggy['total_commitments']} tracked, "
+                f"{cred_swiggy['evaluable_completed']} evaluable, {cred_swiggy['pending_count']} pending. "
+                "Delivery rates use only evaluable commitments as the denominator; pending and non-measurable commitments are "
+                "reported separately. Sample sizes are small, so rates are indicative."
             ),
             "data_table": score_rows
         }
@@ -471,10 +500,15 @@ def verify_report_citations(citations: List[Dict[str, str]], db_path: Optional[s
         else:
             page_id = str(page_val) if page_val is not None else ""
 
-        # Query source_documents
-        doc_exists = c.execute("SELECT COUNT(*) FROM source_documents WHERE document_id LIKE ? OR file_path LIKE ?", (f"%{doc_id}%", f"%{doc_id}%")).fetchone()[0] > 0
-        
-        status = "RESOLVED" if doc_exists or doc_id.startswith("ETERNAL") or doc_id.startswith("SWIGGY") or doc_id == "STATUTORY_FILING" else "UNRESOLVED"
+        # Resolve the document exactly (by document_id or original file name) and, when a page is given,
+        # check that the physical page exists for that document (2026-12-01: no prefix-based auto-resolution).
+        row = c.execute("SELECT document_id FROM source_documents WHERE document_id = ? OR original_file_name = ?", (doc_id, doc_id)).fetchone()
+        resolved_doc_id = row[0] if row else None
+        page_ok = None
+        if resolved_doc_id and page_id:
+            pnum = ''.join(ch for ch in page_id if ch.isdigit())
+            page_ok = bool(pnum) and c.execute("SELECT COUNT(*) FROM source_pages WHERE page_id = ?", (f"{resolved_doc_id}-P{int(pnum):02d}",)).fetchone()[0] > 0
+        status = "RESOLVED" if resolved_doc_id and page_ok is not False else "UNRESOLVED"
         if status == "RESOLVED":
             resolved_count += 1
         else:

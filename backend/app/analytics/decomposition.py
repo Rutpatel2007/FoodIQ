@@ -215,34 +215,22 @@ def get_company_overview_data(company: str = "Swiggy", quarter: Optional[str] = 
         aov = float(row['aov_inr']) if pd.notna(row.get('aov_inr')) else None
         orders = float(row['total_orders_mn']) if pd.notna(row.get('total_orders_mn')) else None
         
-        # Primary order flow
-        if c_lower == 'eternal' and seg_id == 'QuickCommerce' and nov is not None:
-            flow_label = "NOV"
-            flow_val = nov
-        elif gov is not None:
-            flow_label = "GOV"
-            flow_val = gov
-        elif nov is not None:
-            flow_label = "NOV"
-            flow_val = nov
+        # Primary order flow: each company's own measure, never substituted (Eternal NOV, Swiggy GOV) - 2026-12-01
+        if c_lower == 'eternal':
+            flow_label, flow_val = ("NOV", nov) if nov is not None else ("N/A", None)
         else:
-            flow_label = "N/A"
-            flow_val = None
-            
-        # Mathematical Contribution Margin profit/loss (not conflated with EBITDA)
-        cm_profit_cr = None
-        if cm_pct is not None:
-            basis = gov if gov is not None else nov
-            if basis is not None:
-                cm_profit_cr = round((cm_pct / 100.0) * basis, 1)
-                
-        # Take rate
+            flow_label, flow_val = ("GOV", gov) if gov is not None else ("N/A", None)
+
+        # Contribution profit only where CM% and its own denominator (GOV for Swiggy) are reported
+        cm_basis = row.get('contribution_margin_basis') if pd.notna(row.get('contribution_margin_basis')) else None
+        cm_profit_cr = round((cm_pct / 100.0) * gov, 1) if (cm_pct is not None and gov is not None and cm_basis == 'REPORTED_PCT_OF_GOV') else None
+
+        # Take rate and margin come from the metrics table with their recorded denominators (no recomputation)
         take_rate = float(row['take_rate_pct']) if pd.notna(row.get('take_rate_pct')) else None
-        if take_rate is None and rev is not None and flow_val is not None and flow_val > 0:
-            take_rate = round((rev / flow_val) * 100.0, 2)
-            
-        margin_basis = "GOV" if c_lower == 'swiggy' else "NOV"
-        
+        take_rate_basis = row.get('take_rate_basis') if pd.notna(row.get('take_rate_basis')) else None
+        margin_basis = row.get('adj_ebitda_margin_basis') if pd.notna(row.get('adj_ebitda_margin_basis')) else None
+        reported_rev = float(row['reported_revenue_cr']) if 'reported_revenue_cr' in row and pd.notna(row.get('reported_revenue_cr')) else None
+
         # Notes & accounting flags
         notes = []
         if c_lower == 'eternal' and seg_id == 'QuickCommerce' and selected_quarter in ['Q2FY26', 'Q3FY26', 'Q4FY26', 'Q1FY27', 'Q2FY27']:
@@ -259,8 +247,13 @@ def get_company_overview_data(company: str = "Swiggy", quarter: Optional[str] = 
             'flow_label': flow_label,
             'flow_val_cr': flow_val,
             'reported_revenue_cr': rev,
+            'adjusted_revenue_cr': rev,
+            'statutory_revenue_cr': reported_rev,
+            'revenue_measure': 'Adjusted Revenue' if rev is not None else ('Reported revenue (no adjusted figure)' if reported_rev is not None else None),
             'take_rate_pct': take_rate,
+            'take_rate_basis': take_rate_basis,
             'contribution_margin_pct': cm_pct,
+            'contribution_margin_basis': cm_basis,
             'contribution_profit_cr': cm_profit_cr,
             'adj_ebitda_cr': ebitda_cr,
             'adj_ebitda_margin_pct': ebitda_pct,
@@ -282,7 +275,32 @@ def get_company_overview_data(company: str = "Swiggy", quarter: Optional[str] = 
         'latest_quarter': latest_quarter,
         'is_latest': is_latest,
         'available_quarters': available_quarters,
-        'segments': segments_data
+        'segments': segments_data,
+        'company_totals': _company_totals(df, company, selected_quarter)
+    }
+
+
+def _company_totals(df: pd.DataFrame, company: str, quarter: str) -> Dict[str, Any]:
+    """Company-level totals read from the company-level rows (B2C / consolidated), never summed in the browser."""
+    comp = 'Swiggy' if company.lower() == 'swiggy' else 'Eternal'
+
+    def pick(segment, col):
+        r = df[(df['company'] == comp) & (df['segment'] == segment) & (df['quarter'] == quarter)]
+        if r.empty or pd.isna(r.iloc[0].get(col)):
+            return None, None, None
+        return float(r.iloc[0][col]), r.iloc[0].get('source_doc'), r.iloc[0].get('source_page')
+
+    flow_col, flow_label = ('nov_cr', 'B2C NOV') if comp == 'Eternal' else ('gov_cr', 'B2C GOV')
+    flow, f_doc, f_page = pick('Platform', flow_col)
+    rev, r_doc, r_page = pick('Consolidated', 'adj_revenue_cr')
+    ebitda, e_doc, e_page = pick('Consolidated', 'adj_ebitda_cr') if comp == 'Eternal' else pick('Platform', 'adj_ebitda_cr')
+    return {
+        'flow': {'label': flow_label, 'value_cr': flow, 'source_doc': f_doc, 'source_page': f_page,
+                 'value_type': 'REPORTED' if flow is not None else 'UNAVAILABLE'},
+        'adjusted_revenue': {'label': 'Consolidated Adjusted Revenue', 'value_cr': rev, 'source_doc': r_doc, 'source_page': r_page,
+                             'value_type': 'REPORTED' if rev is not None else 'UNAVAILABLE'},
+        'adj_ebitda': {'label': 'Consolidated Adjusted EBITDA', 'value_cr': ebitda, 'source_doc': e_doc, 'source_page': e_page,
+                       'value_type': 'REPORTED' if ebitda is not None else 'UNAVAILABLE'},
     }
 
 
@@ -324,7 +342,7 @@ def get_executive_kpis(quarter: Optional[str] = None) -> Dict[str, Any]:
             'unit': 'INR_CR',
             'quarter': sel_q,
             'is_latest': is_latest,
-            'delta_text': f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline Period'} · CM: {cm:.1f}% · EBITDA: {ebitda_pct:.1f}%",
+            'delta_text': f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline Period'}" + (f" · CM: {cm:.1f}% of GOV" if cm is not None else "") + (f" · Adj. EBITDA: {ebitda_pct:.1f}% of GOV" if ebitda_pct is not None else ""),
             'trend': 'positive' if yoy_g and yoy_g > 0 else 'neutral',
             'definition': 'Gross Order Value of all food orders placed on Swiggy platform including taxes and delivery fees',
             'source_doc': sf_cur.iloc[0].get('source_doc'),
@@ -334,8 +352,9 @@ def get_executive_kpis(quarter: Optional[str] = None) -> Dict[str, Any]:
         
     # 2. Eternal Food Delivery Order Flow
     ef_cur = q_data[(q_data['company'] == 'Eternal') & (q_data['segment'] == 'Food')]
-    if not ef_cur.empty:
-        nov = float(ef_cur.iloc[0]['nov_cr']) if pd.notna(ef_cur.iloc[0].get('nov_cr')) else float(ef_cur.iloc[0].get('gov_cr', 0.0))
+    if not ef_cur.empty and pd.notna(ef_cur.iloc[0].get('nov_cr')):
+        # NOV only: never substitute GOV when NOV is missing (2026-12-01)
+        nov = float(ef_cur.iloc[0]['nov_cr']) if pd.notna(ef_cur.iloc[0].get('nov_cr')) else None
         ef_prev = yoy_data[(yoy_data['company'] == 'Eternal') & (yoy_data['segment'] == 'Food')] if has_yoy else pd.DataFrame()
         prev_nov = float(ef_prev.iloc[0]['nov_cr']) if not ef_prev.empty and pd.notna(ef_prev.iloc[0].get('nov_cr')) else None
         yoy_g = ((nov - prev_nov) / prev_nov * 100.0) if prev_nov else None
@@ -348,7 +367,7 @@ def get_executive_kpis(quarter: Optional[str] = None) -> Dict[str, Any]:
             'unit': 'INR_CR',
             'quarter': sel_q,
             'is_latest': is_latest,
-            'delta_text': f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline Period'} · EBITDA: {ebitda_pct:.2f}% of NOV",
+            'delta_text': f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline Period'}" + (f" · Adj. EBITDA: {ebitda_pct:.2f}% of NOV (derived)" if ebitda_pct is not None else ""),
             'trend': 'positive',
             'definition': 'Net Order Value of Zomato food delivery operations excluding customer discounts',
             'source_doc': ef_cur.iloc[0].get('source_doc'),
@@ -405,7 +424,7 @@ def get_executive_kpis(quarter: Optional[str] = None) -> Dict[str, Any]:
             'unit': 'INR_CR',
             'quarter': sel_q,
             'is_latest': is_latest,
-            'delta_text': f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline'} · {stores:,} Stores · AOV: ₹{int(aov)} · CM: {cm:.1f}% (-₹{abs(cm_loss):.1f} Cr)",
+            'delta_text': f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline'} · {stores:,} Stores · AOV: ₹{int(aov)} · CM: {cm:.1f}% of GOV (₹{cm_loss:,.1f} Cr derived)" if (aov is not None and cm is not None and stores) else f"{'▲ +' + str(round(yoy_g, 1)) + '% YoY' if yoy_g else 'Baseline'}",
             'trend': 'positive' if yoy_g and yoy_g > 0 else 'neutral',
             'definition': 'Gross Order Value of Swiggy Instamart quick commerce with contribution margin % and monetary contribution loss',
             'source_doc': sqc_cur.iloc[0].get('source_doc'),
@@ -413,45 +432,51 @@ def get_executive_kpis(quarter: Optional[str] = None) -> Dict[str, Any]:
             'nature': 'REPORTED_OPERATIONAL'
         })
         
-    # 5. Food Delivery EBITDA Margin Spread
+    # 5. Food delivery Adjusted EBITDA margins, side by side. No spread is computed: Eternal's margin is derived as
+    #    % of NOV and Swiggy's is reported as % of GOV, so subtracting them is blocked (2026-12-01).
     if not ef_cur.empty and not sf_cur.empty:
-        e_margin = float(ef_cur.iloc[0]['adj_ebitda_margin_pct']) if pd.notna(ef_cur.iloc[0].get('adj_ebitda_margin_pct')) else None
-        s_margin = float(sf_cur.iloc[0]['adj_ebitda_margin_pct']) if pd.notna(sf_cur.iloc[0].get('adj_ebitda_margin_pct')) else None
+        e_row, s_row = ef_cur.iloc[0], sf_cur.iloc[0]
+        e_margin = float(e_row['adj_ebitda_margin_pct']) if pd.notna(e_row.get('adj_ebitda_margin_pct')) else None
+        s_margin = float(s_row['adj_ebitda_margin_pct']) if pd.notna(s_row.get('adj_ebitda_margin_pct')) else None
         if e_margin is not None and s_margin is not None:
-            spread_bps = int(round((e_margin - s_margin) * 100))
             kpis.append({
-                'kpi_id': 'FOOD_EBITDA_SPREAD',
-                'title': f'Food EBITDA Spread ({sel_q})',
-                'value': f'{spread_bps} bps',
-                'raw_value': spread_bps,
-                'unit': 'BPS',
+                'kpi_id': 'FOOD_EBITDA_MARGINS',
+                'title': f'Food Adj. EBITDA margins ({sel_q})',
+                'value': 'Not directly comparable',
+                'raw_value': None,
+                'unit': 'PERCENT',
                 'quarter': sel_q,
                 'is_latest': is_latest,
-                'delta_text': f"Eternal: {e_margin:.2f}% vs. Swiggy: {s_margin:.2f}% (Eternal ahead by {spread_bps} bps)",
+                'delta_text': f"Eternal: {e_margin:.2f}% of NOV ({e_row.get('adj_ebitda_margin_basis')}) · Swiggy: {s_margin:.2f}% of GOV ({s_row.get('adj_ebitda_margin_basis')})",
                 'trend': 'neutral',
-                'definition': 'Adjusted EBITDA margin gap between Eternal Food Delivery and Swiggy Food Delivery in basis points',
-                'source_doc': 'Comparative Derivation',
-                'source_page': 'N/A',
-                'nature': 'DERIVED_COMPETITIVE_GAP'
+                'comparability_verdict': 'BLOCKED',
+                'definition': 'Margins use different denominators (NOV vs GOV) and different segment cost scopes; a basis-point spread is not computed.',
+                'source_doc': 'Comparative view of reported/derived margins',
+                'source_page': None,
+                'nature': 'SIDE_BY_SIDE_NOT_COMPARABLE'
             })
-            
-    # 6. Management Credibility
+
+    # 6. Management commitment delivery, computed from the commitment tracker (no fixed values)
+    from backend.app.analytics.credibility_engine import calculate_management_credibility_scorecard
+    sc_e = calculate_management_credibility_scorecard(company="Eternal")
+    sc_s = calculate_management_credibility_scorecard(company="Swiggy")
     kpis.append({
-        'kpi_id': 'MGMT_CREDIBILITY_RATING',
-        'title': 'Management Guidance Delivery',
-        'value': '80.0% Strict (Avg)',
-        'raw_value': 80.0,
+        'kpi_id': 'MGMT_COMMITMENT_DELIVERY',
+        'title': 'Management commitments delivered (strict)',
+        'value': f"E {sc_e.get('strict_delivery_rate_pct')}% · S {sc_s.get('strict_delivery_rate_pct')}%",
+        'raw_value': None,
         'unit': 'PERCENT',
-        'quarter': 'Consolidated Horizon',
+        'quarter': 'All tracked commitments',
         'is_latest': True,
-        'delta_text': 'Eternal: 83.33% · Swiggy: 75.00% (11 unexpired IPO commitments isolated)',
-        'trend': 'positive',
-        'definition': 'Delivery rate of verifiable management forward-looking guidance with strict isolation of pending multi-year commitments',
-        'source_doc': 'Guidance Tracker Core',
-        'source_page': 'N/A',
-        'nature': 'GOVERNED_AUDIT'
+        'delta_text': (f"Eternal {sc_e.get('delivered_count')}/{sc_e.get('evaluable_completed')} evaluable delivered, {sc_e.get('pending_count')} pending · "
+                       f"Swiggy {sc_s.get('delivered_count')}/{sc_s.get('evaluable_completed')} evaluable delivered, {sc_s.get('pending_count')} pending"),
+        'trend': 'neutral',
+        'definition': 'Share of evaluable (completed-deadline) commitments delivered; pending and non-measurable commitments are excluded from the denominator and shown separately.',
+        'source_doc': 'Commitment tracker (credibility_engine)',
+        'source_page': None,
+        'nature': 'COMPUTED_FROM_TRACKER'
     })
-    
+
     return sanitize_for_json({
         'status': 'success',
         'selected_quarter': sel_q,

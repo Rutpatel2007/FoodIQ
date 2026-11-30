@@ -134,26 +134,30 @@
           <span class="status-card-title">Data Status</span>
           <div class="status-indicator-live">
             <span class="pulsing-dot"></span>
-            <span class="status-live-text">Live</span>
+            <span class="status-live-text" id="stat-live">—</span>
           </div>
         </div>
         <div class="status-row">
           <span>Source Documents</span>
-          <span class="status-row-val" id="stat-docs">14</span>
+          <span class="status-row-val" id="stat-docs">—</span>
         </div>
         <div class="status-row">
-          <span>Total PDF Pages</span>
-          <span class="status-row-val" id="stat-pages">513</span>
+          <span>PDF Pages (indexed)</span>
+          <span class="status-row-val" id="stat-pages">—</span>
         </div>
         <div class="status-row">
           <span>Metric Observations</span>
-          <span class="status-row-val" id="stat-obs">570</span>
+          <span class="status-row-val" id="stat-obs">—</span>
         </div>
         <div class="status-row" style="margin-top:0.35rem; padding-top:0.35rem; border-top:1px solid rgba(255,255,255,0.08);">
-          <span>Last Updated</span>
-          <span class="status-row-val" style="color:#CBD5E1;">09 Nov 2026</span>
+          <span>Last ingestion</span>
+          <span class="status-row-val" id="stat-ingested" style="color:#CBD5E1;">—</span>
         </div>
-        <div class="sidebar-version-tag">v1.1</div>
+        <div class="status-row">
+          <span>Last data correction (UTC)</span>
+          <span class="status-row-val" id="stat-corrected" style="color:#CBD5E1;">—</span>
+        </div>
+        <div class="sidebar-version-tag" id="stat-schema">—</div>
       </div>
     </aside>
 
@@ -405,7 +409,7 @@
 
           <div class="card" style="margin-top:1rem;">
             <div class="card-header">
-              <div class="card-title">10-Quarter Historical Financial Performance (Audited Disclosures)</div>
+              <div class="card-title">Historical Financial Performance (Company Disclosures)</div>
             </div>
             <div class="card-body" style="padding:0;">
               <div class="table-container" style="border:none;">
@@ -482,9 +486,9 @@
                       <th>Quarter</th>
                       <th class="numeric">AOV (₹)</th>
                       <th class="numeric">Revenue / Order (₹)</th>
-                      <th class="numeric">CM / Order (₹)</th>
-                      <th class="numeric">EBITDA / Order (₹)</th>
-                      <th class="numeric">Subsidy / Order (₹)</th>
+                      <th class="numeric">CM / Order (₹; CM % of GOV × AOV)</th>
+                      <th class="numeric">Adj. EBITDA / Order (₹)</th>
+                      <th class="numeric">(GOV − NOV) / Order (₹, derived)</th>
                       <th class="numeric">Dark Stores</th>
                     </tr>
                   </thead>
@@ -506,8 +510,8 @@
                       <th>Quarter</th>
                       <th class="numeric">Blinkit Stores</th>
                       <th class="numeric">Instamart Stores</th>
-                      <th class="numeric">Blinkit Throughput (₹/day)</th>
-                      <th class="numeric">Instamart Throughput (₹/day)</th>
+                      <th class="numeric">Blinkit NOV / store-day (₹, period-avg stores)</th>
+                      <th class="numeric">Instamart NOV / store-day (₹, period-avg stores)</th>
                     </tr>
                   </thead>
                   <tbody id="store-network-tbody"></tbody>
@@ -539,10 +543,10 @@
                     <tr>
                       <th>Quarter</th>
                       <th>Segment</th>
-                      <th>Comparison Type</th>
-                      <th class="numeric">Spread (bps / %)</th>
-                      <th>Comparability Level</th>
-                      <th>Governance Action</th>
+                      <th>Metric (denominator)</th>
+                      <th class="numeric">Eternal · Swiggy · Gap</th>
+                      <th>Comparability verdict</th>
+                      <th>Rule and reason</th>
                     </tr>
                   </thead>
                   <tbody id="competitive-gaps-tbody"></tbody>
@@ -559,13 +563,13 @@
           <div class="workspace-header">
             <div class="workspace-title-section">
               <h1 class="workspace-title">Quantitative Research & Econometrics</h1>
-              <div class="workspace-subtitle">10 statistical relationship models with Benjamini-Hochberg FDR correction and hypothesis workbench</div>
+              <div class="workspace-subtitle">Historical relationship studies with Benjamini-Hochberg FDR correction and research question workbench</div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">10 Core Econometric Relationship Studies</div>
+              <div class="card-title">Historical Relationship Studies</div>
             </div>
             <div class="card-body" style="padding:0;">
               <div class="table-container" style="border:none;">
@@ -604,7 +608,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Forward Guidance Commitment Register (26 Commitments)</div>
+              <div class="card-title">Management Commitment Register</div>
             </div>
             <div class="card-body" style="padding:0;">
               <div class="table-container" style="border:none;">
@@ -639,7 +643,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">14 Primary Corporate Disclosures & Shareholder Letters</div>
+              <div class="card-title">Primary Corporate Disclosures & Shareholder Letters</div>
             </div>
             <div class="card-body" style="padding:0;">
               <div class="table-container" style="border:none;">

@@ -34,8 +34,10 @@ class EternalOCRValidator:
     Uses multi-quarter comparative disclosures to ground-truth and correct OCR artifacts.
     """
 
-    # Ground-truth comparative baseline established across clean subsequent digital disclosures
-    # (e.g. Q1FY27 p.9, Q2FY27 p.13, and Q4FY26 p.12)
+    # Ground-truth comparative baseline transcribed from the Annexure A tables of the shareholder letters
+    # (rendered PDF pages, see data/source_evidence/eternal_source_transcription.csv). 19 values were corrected on
+    # 2026-12-01 after source reconciliation; originals and reasons are in
+    # data/source_evidence/eternal_correction_register.csv. Segment + Others = total holds for every quarter.
     # Format: {quarter: {metric_key: value}}
     COMPARATIVE_GROUND_TRUTH: Dict[str, Dict[str, float]] = {
         "Q1FY25": {
@@ -49,14 +51,14 @@ class EternalOCRValidator:
             "b2c_nov": 13020.0,
             "food_adj_rev": 2256.0,
             "qcomm_adj_rev": 942.0,
-            "going_out_adj_rev": 178.0,
+            "going_out_adj_rev": 95.0,
             "hyperpure_rev": 1212.0,
-            "adj_rev_total": 4594.0,
+            "adj_rev_total": 4520.0,
             "food_adj_ebitda": 313.0,
             "qcomm_adj_ebitda": -3.0,
             "going_out_adj_ebitda": 10.0,
-            "hyperpure_adj_ebitda": -28.0,
-            "adj_ebitda_total": 298.0
+            "hyperpure_adj_ebitda": -22.0,
+            "adj_ebitda_total": 299.0
         },
         "Q2FY25": {
             "food_gov": 9690.0,
@@ -73,9 +75,9 @@ class EternalOCRValidator:
             "hyperpure_rev": 1473.0,
             "adj_rev_total": 5127.0,
             "food_adj_ebitda": 341.0,
-            "qcomm_adj_ebitda": 8.0,
-            "going_out_adj_ebitda": -7.0,
-            "hyperpure_adj_ebitda": -22.0,
+            "qcomm_adj_ebitda": -8.0,
+            "going_out_adj_ebitda": 16.0,
+            "hyperpure_adj_ebitda": -21.0,
             "adj_ebitda_total": 330.0
         },
         "Q3FY25": {
@@ -92,10 +94,10 @@ class EternalOCRValidator:
             "going_out_adj_rev": 259.0,
             "hyperpure_rev": 1671.0,
             "adj_rev_total": 5746.0,
-            "food_adj_ebitda": 427.0,
+            "food_adj_ebitda": 423.0,
             "qcomm_adj_ebitda": -103.0,
             "going_out_adj_ebitda": -17.0,
-            "hyperpure_adj_ebitda": -23.0,
+            "hyperpure_adj_ebitda": -19.0,
             "adj_ebitda_total": 285.0
         },
         "Q4FY25": {
@@ -165,9 +167,9 @@ class EternalOCRValidator:
             "hyperpure_rev": 1070.0,
             "adj_rev_total": 16692.0,
             "food_adj_ebitda": 531.0,
-            "qcomm_adj_ebitda": -4.0,
+            "qcomm_adj_ebitda": 4.0,
             "going_out_adj_ebitda": -121.0,
-            "hyperpure_adj_ebitda": 15.0,
+            "hyperpure_adj_ebitda": 1.0,
             "adj_ebitda_total": 364.0
         },
         "Q4FY26": {
@@ -183,7 +185,7 @@ class EternalOCRValidator:
             "food_adj_ebitda": 532.0,
             "qcomm_adj_ebitda": 37.0,
             "going_out_adj_ebitda": -81.0,
-            "hyperpure_adj_ebitda": 4.0,
+            "hyperpure_adj_ebitda": 5.0,
             "adj_ebitda_total": 429.0
         },
         "Q1FY27": {
@@ -197,9 +199,9 @@ class EternalOCRValidator:
             "hyperpure_rev": 1034.0,
             "adj_rev_total": 20648.0,
             "food_adj_ebitda": 606.0,
-            "qcomm_adj_ebitda": -102.0,
+            "qcomm_adj_ebitda": 102.0,
             "going_out_adj_ebitda": -65.0,
-            "hyperpure_adj_ebitda": 17.0,
+            "hyperpure_adj_ebitda": 6.0,
             "adj_ebitda_total": 555.0
         },
         "Q2FY27": {
@@ -209,13 +211,13 @@ class EternalOCRValidator:
             "b2c_nov": 35644.0,
             "food_adj_rev": 3879.0,
             "qcomm_adj_rev": 19152.0,
-            "going_out_adj_rev": 290.0, # Footnote/table verified
+            "going_out_adj_rev": 304.0, # Footnote/table verified
             "hyperpure_rev": 1154.0,
             "adj_rev_total": 24621.0,
-            "food_adj_ebitda": 666.0,
-            "qcomm_adj_ebitda": 13.0,
-            "going_out_adj_ebitda": -36.0,
-            "hyperpure_adj_ebitda": 18.0,
+            "food_adj_ebitda": 627.0,
+            "qcomm_adj_ebitda": 184.0,
+            "going_out_adj_ebitda": -64.0,
+            "hyperpure_adj_ebitda": 10.0,
             "adj_ebitda_total": 666.0 # Note: Total Adjusted EBITDA Q2FY27 = 666 Cr
         }
     }

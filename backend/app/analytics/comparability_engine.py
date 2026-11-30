@@ -279,6 +279,128 @@ MASTER_COMPARABILITY_REGISTRY = [
 ]
 
 
+# -----------------------------------------------------------------------------
+# Phase 11 comparability audit (2026-12-01). Each rule was re-checked for metric identity, denominator,
+# segment, unit, reporting period and definition evidence. Corrections are applied here so the original
+# rule text above stays visible; the full audit is in docs/PHASE11_INTEGRITY_AUDIT_2026-12-01.md.
+# -----------------------------------------------------------------------------
+_PHASE11_RULE_CORRECTIONS = {
+    'RULE-COMP-002': {
+        'comparability_level': 'LEVEL_2',
+        'explanation': 'Both companies report quick-commerce NOV, but netting conventions are company-defined; compare only with the stated definitions alongside. Same unit (INR crore), same period.',
+        'source_citations': 'ETERNAL-Q2FY27-P13 (Blinkit NOV); SWIGGY-Q2FY27-P07 (Instamart NOV)',
+    },
+    'RULE-COMP-003': {
+        'comparability_level': 'LEVEL_3',
+        'adjustment_formula': 'No reconciling adjustment is disclosed; trends only.',
+        'explanation': 'Before Q2FY26 both are marketplace revenue, but Adjusted Revenue definitions differ in the delivery-charge component (ETERNAL-Q2FY27-P03 vs SWIGGY-Q2FY27-P25). Directional only.',
+        'source_citations': 'ETERNAL-Q2FY27-P03; SWIGGY-Q2FY27-P25',
+    },
+    'RULE-COMP-005': {
+        'comparability_level': 'LEVEL_2',
+        'explanation': 'Both report food GOV in INR crore, but Eternal discloses food GOV only up to Q1FY26 (ETERNAL-Q1FY26-P12); compare only overlapping quarters with definitions shown.',
+        'source_citations': 'ETERNAL-Q1FY26-P12; SWIGGY Q1FY26-Q2FY27 shareholder letters',
+    },
+    'RULE-COMP-007': {
+        'comparability_level': 'LEVEL_4',
+        'native_def_a': 'Adjusted EBITDA / NOV (derived by FoodIQ; Eternal reports margin as % of NOV from FY26)',
+        'denominators_a': 'Food NOV (INR crore)',
+        'adjustment_formula': 'BLOCKED: denominators differ (Eternal NOV vs Swiggy GOV). Within-company trends only.',
+        'explanation': 'The available series use different denominators, and the original rule wrongly stated that both are on GOV. A cross-company margin spread is not computed.',
+        'source_citations': 'ETERNAL-Q2FY27-P07 (margin as % of NOV); SWIGGY food margin as % of GOV',
+    },
+    'RULE-COMP-008': {
+        'comparability_level': 'LEVEL_3',
+        'validation_status': 'NO_ETERNAL_DATA_IN_DATABASE',
+        'explanation': 'Eternal food MTU is not in the database, so this rule cannot be applied. Definitions also differ (transacting customers vs users).',
+    },
+    'RULE-COMP-009': {
+        'comparability_level': 'LEVEL_3',
+        'adjustment_formula': 'No disclosed split isolates the acquired ticketing business; trends only.',
+        'explanation': 'Going-out includes the acquired ticketing business from 27-Aug-2024 (ETERNAL-Q3FY25-P10 note 1) and Eternal gives no Going-out-only like-for-like figure.',
+        'source_citations': 'ETERNAL-Q3FY25-P10 (note 1)',
+    },
+    'RULE-COMP-010': {
+        'comparability_level': 'LEVEL_4',
+        'adjustment_formula': 'BLOCKED: Eternal Hyperpure Adjusted Revenue vs Swiggy Supply Chain reported revenue are different revenue measures; Lynks divestment changes Swiggy scope.',
+        'explanation': 'Different revenue measures (adjusted vs reported) and a scope change; no disclosed reconciliation.',
+    },
+}
+for _r in MASTER_COMPARABILITY_REGISTRY:
+    _fix = _PHASE11_RULE_CORRECTIONS.get(_r['rule_id'])
+    if _fix:
+        _r['phase11_original_level'] = _r['comparability_level']
+        _r.update(_fix)
+        _r['validation_status'] = _fix.get('validation_status', 'REVIEWED_2026_12_01')
+
+MASTER_COMPARABILITY_REGISTRY.extend([
+    {
+        'rule_id': 'RULE-COMP-011', 'segment': 'Food', 'metric_name': 'take_rate_pct',
+        'company_a_metric_id': 'derived: eternal_food_adj_rev / eternal_food_nov', 'company_b_metric_id': 'derived: swiggy_adjusted_revenue_cr / swiggy_gov_cr',
+        'comparability_level': 'LEVEL_4', 'units': 'Percentage (%)',
+        'native_def_a': 'Adjusted Revenue / NOV', 'native_def_b': 'Adjusted Revenue / GOV',
+        'numerators_a': 'Food Adjusted Revenue', 'denominators_a': 'Food NOV', 'numerators_b': 'Food Adjusted Revenue', 'denominators_b': 'Food GOV',
+        'reporting_basis_a': 'Derived', 'reporting_basis_b': 'Derived',
+        'adjustment_formula': 'BLOCKED: different denominators (NOV vs GOV); no common denominator disclosed after Q1FY26.',
+        'adjustment_inputs': None, 'source_citations': 'metrics.take_rate_basis', 'known_limitations': 'Both are percentages but of different bases.',
+        'explanation': 'Percent units alone do not make two ratios comparable.', 'validation_status': 'ADDED_2026_12_01',
+    },
+    {
+        'rule_id': 'RULE-COMP-012', 'segment': 'ALL', 'metric_name': 'adj_ebitda_cr',
+        'company_a_metric_id': 'eternal_*_adj_ebitda', 'company_b_metric_id': 'swiggy_adjusted_ebitda_cr',
+        'comparability_level': 'LEVEL_3', 'units': 'INR crore',
+        'native_def_a': 'Segment Adjusted EBITDA (Eternal definition)', 'native_def_b': 'Segment Adjusted EBITDA (Swiggy definition)',
+        'numerators_a': 'Adjusted EBITDA', 'denominators_a': None, 'numerators_b': 'Adjusted EBITDA', 'denominators_b': None,
+        'reporting_basis_a': 'Company-specific allocation', 'reporting_basis_b': 'Company-specific allocation',
+        'adjustment_formula': 'None disclosed; trends and signs only.', 'adjustment_inputs': None,
+        'source_citations': 'Annexure A tables (Eternal); segment tables (Swiggy)',
+        'known_limitations': 'Corporate cost allocation and ESOP treatment differ.',
+        'explanation': 'Same unit and period, but segment cost allocation differs; directional only.', 'validation_status': 'ADDED_2026_12_01',
+    },
+    {
+        'rule_id': 'RULE-COMP-013', 'segment': 'Food', 'metric_name': 'adj_revenue_cr',
+        'company_a_metric_id': 'eternal_food_adj_rev', 'company_b_metric_id': 'swiggy_adjusted_revenue_cr',
+        'comparability_level': 'LEVEL_3', 'units': 'INR crore',
+        'native_def_a': 'Revenue from operations + customer delivery charges in food delivery, net of discounts (ETERNAL-Q2FY27-P03)',
+        'native_def_b': 'Revenue from operations + user delivery charges passed on to delivery partners, net of discounts (SWIGGY-Q2FY27-P25)',
+        'numerators_a': 'Adjusted Revenue', 'denominators_a': None, 'numerators_b': 'Adjusted Revenue', 'denominators_b': None,
+        'reporting_basis_a': 'Non-GAAP, company-defined', 'reporting_basis_b': 'Non-GAAP, company-defined',
+        'adjustment_formula': 'None disclosed; trends only.', 'adjustment_inputs': None,
+        'source_citations': 'ETERNAL-Q2FY27-P03; SWIGGY-Q2FY27-P25',
+        'known_limitations': 'Delivery-charge component is scoped differently.',
+        'explanation': 'Definitions are similar in construction but not identical; matches DB rule RULE-FOOD-ADJ-REV (DIRECTIONAL).',
+        'validation_status': 'ADDED_2026_12_01',
+    },
+])
+
+_LEVEL_TO_VERDICT = {'LEVEL_1': 'COMPARABLE', 'LEVEL_2': 'COMPARABLE_AFTER_ADJUSTMENT', 'LEVEL_3': 'DIRECTIONAL_ONLY', 'LEVEL_4': 'BLOCKED'}
+
+
+def _norm_basis(b: Optional[str]) -> Optional[str]:
+    if not b:
+        return None
+    b = str(b).upper()
+    for key in ('B2C_GOV', 'ADJUSTED_REVENUE', 'GOV', 'NOV', 'REVENUE'):
+        if b == key or b.endswith('_' + key):
+            return key
+    return b
+
+
+def classify_metric_pair(segment: str, metric: str, fiscal_year: Optional[str] = None, quarter_num: Optional[int] = None,
+                         basis_a: Optional[str] = None, basis_b: Optional[str] = None) -> Dict[str, Any]:
+    """Single comparability decision used by gaps, attribution and reports.
+    A ratio pair whose recorded denominators differ is always BLOCKED; a pair without a reviewed rule is
+    NOT_ASSESSED and treated as BLOCKED (never comparable by default)."""
+    if basis_a and basis_b and _norm_basis(basis_a) != _norm_basis(basis_b):
+        return {'rule_id': 'RULE-DENOMINATOR-MISMATCH', 'segment': segment, 'metric_name': metric, 'comparability_level': 'LEVEL_4',
+                'verdict': 'BLOCKED', 'is_blocked': True,
+                'explanation': f'Denominators differ ({basis_a} vs {basis_b}); ratio comparison blocked.', 'validation_status': 'AUTOMATIC'}
+    rule = get_comparability_rule(segment, metric, fiscal_year, quarter_num)
+    rule['verdict'] = _LEVEL_TO_VERDICT.get(rule['comparability_level'], 'BLOCKED')
+    rule['is_blocked'] = rule['comparability_level'] == 'LEVEL_4'
+    return rule
+
+
 def get_comparability_rule(segment: str, metric: str, fiscal_year: Optional[str] = None, quarter_num: Optional[int] = None) -> Dict[str, Any]:
     """
     Evaluates comparability level for any segment and metric pair, incorporating temporal structural breaks.
@@ -299,34 +421,28 @@ def get_comparability_rule(segment: str, metric: str, fiscal_year: Optional[str]
         rule = next(r for r in MASTER_COMPARABILITY_REGISTRY if r['rule_id'] == 'RULE-COMP-006')
         return dict(rule)
         
-    # Match by segment and metric
+    # Match by segment and metric (segment 'ALL' rules apply to every segment)
     for r in MASTER_COMPARABILITY_REGISTRY:
         if r['segment'] == segment and r['metric_name'] == metric:
             return dict(r)
-            
-    # Default fallback for unlisted pairs
+    for r in MASTER_COMPARABILITY_REGISTRY:
+        if r['segment'] == 'ALL' and r['metric_name'] == metric:
+            return dict(r)
+
+    # No reviewed rule: never comparable by default (2026-12-01; previously defaulted to LEVEL_2 'VERIFIED')
     return {
-        'rule_id': 'RULE-COMP-GENERIC',
+        'rule_id': 'RULE-COMP-NOT-ASSESSED',
         'segment': segment,
         'metric_name': metric,
-        'company_a_metric_id': f'eternal_{segment.lower()}_{metric}',
-        'company_b_metric_id': f'swiggy_{segment.lower()}_{metric}',
-        'comparability_level': 'LEVEL_2',
-        'units': 'Disclosed units',
-        'native_def_a': 'Eternal reported series',
-        'native_def_b': 'Swiggy reported series',
-        'numerators_a': 'Disclosed',
-        'denominators_a': 'Disclosed',
-        'numerators_b': 'Disclosed',
-        'denominators_b': 'Disclosed',
-        'reporting_basis_a': 'Ind AS corporate disclosures',
-        'reporting_basis_b': 'Ind AS corporate disclosures',
-        'adjustment_formula': 'Inspect segment boundaries and accounting presentation before comparison',
-        'adjustment_inputs': None,
-        'source_citations': 'Corporate Filings',
-        'known_limitations': 'Granular accounting policies and overhead allocations may differ.',
-        'explanation': 'Standard segment financial metric subject to company-specific cost apportionment.',
-        'validation_status': 'VERIFIED'
+        'company_a_metric_id': None,
+        'company_b_metric_id': None,
+        'comparability_level': 'LEVEL_4',
+        'units': None,
+        'adjustment_formula': 'BLOCKED until a rule is reviewed with definition evidence.',
+        'source_citations': None,
+        'known_limitations': 'No comparability rule has been reviewed for this metric pair.',
+        'explanation': 'Not assessed; treated as blocked.',
+        'validation_status': 'NOT_ASSESSED'
     }
 
 

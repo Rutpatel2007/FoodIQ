@@ -134,8 +134,8 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
             "yoy_trend": _trend(e_flow_g, s_flow_g),
             "calculation": "YoY % = (value in selected quarter / value four quarters earlier) - 1, per company",
             "metrics": [
-                {"label": "Eternal (NOV)", "value": _fmt_cr(e_flow), "raw_value": e_flow, "company": "Eternal", "basis": "NOV", "value_type": "REPORTED" if e_flow is not None else "UNAVAILABLE"},
-                {"label": "Swiggy (GOV)", "value": _fmt_cr(s_flow), "raw_value": s_flow, "company": "Swiggy", "basis": "GOV", "value_type": "REPORTED" if s_flow is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Eternal", "Platform", sel_q), "label": "Eternal (NOV)", "value": _fmt_cr(e_flow), "raw_value": e_flow, "company": "Eternal", "basis": "NOV", "value_type": "REPORTED" if e_flow is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Swiggy", "Platform", sel_q), "label": "Swiggy (GOV)", "value": _fmt_cr(s_flow), "raw_value": s_flow, "company": "Swiggy", "basis": "GOV", "value_type": "REPORTED" if s_flow is not None else "UNAVAILABLE"},
             ],
         },
         {
@@ -145,8 +145,8 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
             "yoy_delta": f"YoY: {g('E', e_rev_g)}",
             "yoy_trend": _trend(e_rev_g),
             "metrics": [
-                {"label": "Eternal", "value": _fmt_cr(e_rev), "raw_value": e_rev, "company": "Eternal", "value_type": "REPORTED" if e_rev is not None else "UNAVAILABLE"},
-                {"label": "Swiggy", "value": _fmt_cr(s_rev), "raw_value": s_rev, "company": "Swiggy", "value_type": "REPORTED" if s_rev is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Eternal", "Consolidated", sel_q), "label": "Eternal", "value": _fmt_cr(e_rev), "raw_value": e_rev, "company": "Eternal", "value_type": "REPORTED" if e_rev is not None else "UNAVAILABLE"},
+                {"source": None, "label": "Swiggy", "value": _fmt_cr(s_rev), "raw_value": s_rev, "company": "Swiggy", "value_type": "REPORTED" if s_rev is not None else "UNAVAILABLE"},
             ],
         },
         {
@@ -159,8 +159,8 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
             ),
             "yoy_trend": _trend(e_ebitda_d, s_ebitda_d),
             "metrics": [
-                {"label": "Eternal", "value": _fmt_cr(e_ebitda), "raw_value": e_ebitda, "company": "Eternal", "is_negative": (e_ebitda or 0) < 0, "value_type": "REPORTED" if e_ebitda is not None else "UNAVAILABLE"},
-                {"label": "Swiggy", "value": _fmt_cr(s_ebitda), "raw_value": s_ebitda, "company": "Swiggy", "is_negative": (s_ebitda or 0) < 0, "value_type": "REPORTED" if s_ebitda is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Eternal", "Consolidated", sel_q), "label": "Eternal", "value": _fmt_cr(e_ebitda), "raw_value": e_ebitda, "company": "Eternal", "is_negative": (e_ebitda or 0) < 0, "value_type": "REPORTED" if e_ebitda is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Swiggy", "Platform", sel_q), "label": "Swiggy", "value": _fmt_cr(s_ebitda), "raw_value": s_ebitda, "company": "Swiggy", "is_negative": (s_ebitda or 0) < 0, "value_type": "REPORTED" if s_ebitda is not None else "UNAVAILABLE"},
             ],
         },
         {
@@ -170,8 +170,8 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
             "yoy_delta": f"Instamart {im_cm_d:+d} bps YoY" if im_cm_d is not None else "YoY n/a",
             "yoy_trend": _trend(im_cm_d),
             "metrics": [
-                {"label": "Blinkit", "value": _fmt_pct(blinkit_cm) if blinkit_cm is not None else NOT_DISCLOSED, "raw_value": blinkit_cm, "company": "Eternal", "value_type": "REPORTED" if blinkit_cm is not None else "UNAVAILABLE"},
-                {"label": "Instamart (% of GOV)", "value": _fmt_pct(im_cm), "raw_value": im_cm, "company": "Swiggy", "is_negative": (im_cm or 0) < 0, "value_type": "REPORTED" if im_cm is not None else "UNAVAILABLE"},
+                {"source": None, "label": "Blinkit", "value": _fmt_pct(blinkit_cm) if blinkit_cm is not None else NOT_DISCLOSED, "raw_value": blinkit_cm, "company": "Eternal", "value_type": "REPORTED" if blinkit_cm is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Swiggy", "QuickCommerce", sel_q), "basis": "GOV (reported)", "label": "Instamart (% of GOV)", "value": _fmt_pct(im_cm), "raw_value": im_cm, "company": "Swiggy", "is_negative": (im_cm or 0) < 0, "value_type": "REPORTED" if im_cm is not None else "UNAVAILABLE"},
             ],
         },
     ]
@@ -265,12 +265,14 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
         for seg_id, seg_label in segs:
             flow, flow_prev = v(comp, seg_id, flow_col), v(comp, seg_id, flow_col, yoy_q)
             rev, cm, ebitda = v(comp, seg_id, "adj_revenue_cr"), v(comp, seg_id, "contribution_margin_pct"), v(comp, seg_id, "adj_ebitda_cr")
+            stat_rev = v(comp, seg_id, "reported_revenue_cr") if "reported_revenue_cr" in df.columns else None
             yg = _pct_change(flow, flow_prev)
             rows.append({
                 "segment": seg_label, "flow_basis": basis,
                 "flow_val": flow, "flow_formatted": _fmt_num(flow),
-                "revenue": rev, "revenue_formatted": _fmt_num(rev),
-                "cm_pct": cm, "cm_formatted": _fmt_pct(cm) if cm is not None else ("n/d" if comp == "Eternal" else "—"),
+                "revenue": rev, "revenue_formatted": _fmt_num(rev) if rev is not None else (_fmt_num(stat_rev) + " (reported)" if stat_rev is not None else "—"),
+                "revenue_measure": "Adjusted Revenue" if rev is not None else ("Reported revenue" if stat_rev is not None else None),
+                "cm_pct": cm, "cm_formatted": (_fmt_pct(cm) + " of GOV") if cm is not None else ("n/d" if comp == "Eternal" else "—"),
                 "adj_ebitda": ebitda, "adj_ebitda_formatted": _fmt_num(ebitda),
                 "yoy_growth": _fmt_pct(yg, signed=True),
                 "is_cm_negative": (cm or 0) < 0, "is_ebitda_negative": (ebitda or 0) < 0,
@@ -316,6 +318,10 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
             "total_pdf_pages": conn.execute("SELECT COALESCE(SUM(total_pages), 0) FROM source_documents").fetchone()[0],
             "source_pages_indexed": conn.execute("SELECT COUNT(*) FROM source_pages").fetchone()[0],
             "metric_observations": conn.execute("SELECT COUNT(*) FROM metric_observations").fetchone()[0],
+            "last_ingestion_run": (conn.execute("SELECT MAX(completed_at) FROM ingestion_runs").fetchone()[0] or "")[:10] or None,
+            "last_data_correction": (conn.execute("SELECT MAX(created_at) FROM data_quality_flags WHERE flag_id LIKE 'DQ-CORR-%'").fetchone()[0] or "")[:10] or None,
+            "latest_source_publication": conn.execute("SELECT MAX(publication_date) FROM source_documents").fetchone()[0],
+            "schema_revision": conn.execute("SELECT version_num FROM alembic_version").fetchone()[0],
         }
 
     return sanitize_for_json({

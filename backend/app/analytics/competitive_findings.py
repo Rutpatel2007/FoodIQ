@@ -1,321 +1,385 @@
 """
-FoodIQ Competitive Intelligence Findings Engine (Phase 3).
-Answers the 8 core research questions with evidence-backed findings,
-rigorously categorized under 6 epistemic evidence tiers:
-1. REPORTED FACT
-2. DERIVED FACT
-3. MANAGEMENT EXPLANATION
-4. ANALYST INTERPRETATION
-5. HYPOTHESIS
-6. UNVERIFIED / INSUFFICIENT EVIDENCE
+FoodIQ Competitive Intelligence Findings Engine.
+
+Rewritten 2026-12-01 (Phase 11). Every number in a finding is computed at request time from the canonical
+database (`metrics` table materialised from metric_observations) and every input carries its source document
+and physical PDF page. Statements that are not calculations are labelled [ANALYST INTERPRETATION] or
+[HYPOTHESIS]. The previous static version (hard-coded values, several of which contradicted the filings) is
+preserved in archive/phase11_pre_correction_20261201/competitive_findings.py.
+
+Evidence tiers: REPORTED FACT, DERIVED FACT, MANAGEMENT EXPLANATION, ANALYST INTERPRETATION, HYPOTHESIS,
+UNVERIFIED / INSUFFICIENT EVIDENCE.
 """
 
+import sqlite3
 from typing import Dict, List, Optional, Any
-import pandas as pd
+
 import numpy as np
-from backend.app.analytics.repository import get_analytical_df, sanitize_for_json
+import pandas as pd
+from scipy import stats
+
+from backend.app.analytics.repository import get_analytical_df, sanitize_for_json, _get_sqlite_path
+
+DAYS_PER_QUARTER = 91.25  # stated convention (365 / 4) for per-store-day averages
 
 
-MASTER_COMPETITIVE_FINDINGS = [
-    {
-        'finding_id': 'FINDING-001',
-        'title': "Blinkit Store Expansion vs. Store-Level Throughput Maturation",
-        'research_question': "Is Blinkit's scale expansion accompanied by improved store-level throughput?",
-        'company_or_segment_affected': 'Eternal / Quick Commerce (Blinkit)',
-        'epistemic_evidence_label': 'DERIVED FACT',
-        'supporting_metrics': ['dark_stores', 'nov_cr', 'nov_per_store_day_inr'],
-        'supporting_source_observations': [
-            {'quarter': 'Q1FY25', 'stores': 639, 'nov_cr': 4061.0, 'derived_throughput_store_day': 696465.0},
-            {'quarter': 'Q2FY27', 'stores': 2700, 'nov_cr': 20940.0, 'derived_throughput_store_day': 849924.0}
+def _q_key(q: str):
+    return (int(q[4:]), int(q[1]))
+
+
+class _Data:
+    def __init__(self, db_path: Optional[str] = None):
+        self.df = get_analytical_df(db_path)
+        self.quarters = sorted(self.df["quarter"].unique().tolist(), key=_q_key)
+        self.first, self.latest = self.quarters[0], self.quarters[-1]
+        with sqlite3.connect(_get_sqlite_path(db_path)) as conn:
+            self.lineage = {
+                (m, fq + fy): (doc, page)
+                for m, fy, fq, doc, page in conn.execute(
+                    "SELECT metric_id, fiscal_year, fiscal_quarter, source_document_id, source_page_id FROM metric_observations")
+            }
+
+    def v(self, company: str, segment: str, quarter: str, col: str) -> Optional[float]:
+        sub = self.df[(self.df.company == company) & (self.df.segment == segment) & (self.df.quarter == quarter)]
+        if sub.empty or pd.isna(sub.iloc[0][col]):
+            return None
+        return float(sub.iloc[0][col])
+
+    def cite(self, metric_id: str, quarter: str) -> Optional[Dict[str, str]]:
+        hit = self.lineage.get((metric_id, quarter))
+        if not hit:
+            return None
+        doc, page = hit
+        return {"document_id": doc, "page": page.rsplit("-", 1)[1] if page else None, "page_id": page, "metric_id": metric_id, "quarter": quarter}
+
+
+def _pct(a: Optional[float], b: Optional[float]) -> Optional[float]:
+    return None if a is None or b in (None, 0) else (a - b) / b * 100.0
+
+
+def _fmt(x: Optional[float], nd: int = 0, prefix: str = "", suffix: str = "") -> str:
+    return "n/a" if x is None else f"{prefix}{x:,.{nd}f}{suffix}"
+
+
+def _pages_text(cites: List[Optional[Dict[str, str]]]) -> str:
+    seen = []
+    for c in cites:
+        if c and c["page_id"] not in seen:
+            seen.append(c["page_id"])
+    return "; ".join(seen) if seen else "n/a"
+
+
+def _f1(d: _Data) -> Dict[str, Any]:
+    q0, q1 = d.first, d.latest
+    n0, n1 = d.v("Eternal", "QuickCommerce", q0, "nov_cr"), d.v("Eternal", "QuickCommerce", q1, "nov_cr")
+    s0, s1 = d.v("Eternal", "QuickCommerce", q0, "dark_stores"), d.v("Eternal", "QuickCommerce", q1, "dark_stores")
+    tp = lambda n, s: (n * 1e7) / (s * DAYS_PER_QUARTER) if n is not None and s else None
+    t0, t1 = tp(n0, s0), tp(n1, s1)
+    cites = [d.cite("eternal_qcomm_nov", q0), d.cite("eternal_qcomm_darkstores", q0), d.cite("eternal_qcomm_nov", q1), d.cite("eternal_qcomm_darkstores", q1)]
+    return {
+        "finding_id": "FINDING-001",
+        "title": "Blinkit Store Expansion vs. Store-Level Throughput Maturation",
+        "research_question": "Is Blinkit's store expansion accompanied by higher NOV per store-day?",
+        "company_or_segment_affected": "Eternal / Quick Commerce (Blinkit)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["dark_stores", "nov_cr", "nov_per_store_day_inr"],
+        "supporting_source_observations": [
+            {"quarter": q0, "stores": s0, "nov_cr": n0, "derived_throughput_store_day": round(t0) if t0 else None},
+            {"quarter": q1, "stores": s1, "nov_cr": n1, "derived_throughput_store_day": round(t1) if t1 else None},
         ],
-        'exact_source_pages': 'Eternal Q1FY25 Shareholder Letter p.12; Q2FY27 Shareholder Letter p.13',
-        'derived_calculations': (
-            "Throughput per store-day = NOV * 10^7 / (Period-End Stores * 91.25). "
-            "In Q1 FY25, Blinkit Net Order Value (NOV) was ₹4,061.0 Cr across 639 period-end dark stores, "
-            "yielding an average throughput of ₹696,465 (~₹6.96 lakh) per store-day. "
-            "By Q2 FY27, dark stores quadrupled (+322.5% to 2,700 stores) while NOV expanded to ₹20,940.0 Cr (+415.6%), "
-            "driving average throughput up to ₹849,924 (~₹8.50 lakh) per store-day (+22.0% throughput expansion). "
-            "[AUDIT NOTE: Prior preliminary drafts erroneously plugged in Swiggy Instamart's GOV of ₹2,724 Cr and ₹9,230 Cr "
-            "into Blinkit's throughput formula, generating a spurious -20% contraction. Using Blinkit's true disclosed NOV "
-            "demonstrates robust +22.0% throughput expansion despite massive store footprint scaling]."
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            f"NOV per store-day = NOV x 10^7 / (period-end stores x {DAYS_PER_QUARTER} days). "
+            f"{q0}: NOV {_fmt(n0, 1, '₹', ' Cr')} over {_fmt(s0)} stores = {_fmt(t0, 0, '₹')} per store-day. "
+            f"{q1}: NOV {_fmt(n1, 1, '₹', ' Cr')} over {_fmt(s1)} stores = {_fmt(t1, 0, '₹')} per store-day "
+            f"({_fmt(_pct(t1, t0), 1, '', '%')} change; stores {_fmt(_pct(s1, s0), 1, '', '%')}, NOV {_fmt(_pct(n1, n0), 1, '', '%')}). "
+            "Period-end store counts overstate the stores open for the whole quarter, so this is a lower-bound average."
         ),
-        'comparability_status': 'LEVEL_1_DIRECTLY_COMPARABLE (Within Blinkit time-series)',
-        'supporting_evidence': (
-            "[REPORTED FACT] Store count increased from 639 to 2,700 (+2,061 stores, +322.5%). "
-            "[REPORTED FACT] Disclosed NOV expanded from ₹4,061.0 Cr to ₹20,940.0 Cr (+415.6%). "
-            "[DERIVED FACT] Average throughput per store-day expanded by +22.0% (from ₹6.96 lakh to ₹8.50 lakh / store-day) "
-            "as aggregate NOV growth significantly outpaced aggressive physical network rollout."
-        ),
-        'counter_evidence': (
-            "[MANAGEMENT EXPLANATION] Management notes that newer stores in emerging clusters and Tier-2 cities operate below "
-            "network average throughput during their initial 6–9 month gestation phase, meaning mature core metro stores operate "
-            "at significantly higher throughput (>₹10 lakh / store-day) than the blended ₹8.50 lakh network average."
-        ),
-        'management_explanation': (
-            "Management explains that dark store expansion is cluster-based; mature stores continue to increase throughput and density, "
-            "comfortably absorbing the temporary dilutive drag of early-stage gestation stores in new micro-markets."
-        ),
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Unlike classical retail where aggressive footprint expansion cannibalizes same-store sales, "
-            "Blinkit achieved simultaneous footprint quadrupling (+323%) and store throughput expansion (+22.1%). "
-            "This confirms strong category tailwinds, expanding SKU density per store, and rapid cohort ramp-up."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE_AUDITED',
-        'limitations': 'Eternal discloses period-end dark stores rather than active operating store-days; intra-quarter openings mean effective active store-days are lower and actual operational throughput is higher.',
-        'follow_up_questions': 'What is the throughput dispersion between mature top-10 metro stores and newly commissioned Tier-2 stores?'
-    },
-    {
-        'finding_id': 'FINDING-002',
-        'title': "Instamart vs. Blinkit Network Productivity & Denominator Distortion",
-        'research_question': "How does Instamart's network productivity compare with Blinkit's when denominator methodologies are considered?",
-        'company_or_segment_affected': 'Quick Commerce (Blinkit vs Instamart)',
-        'epistemic_evidence_label': 'DERIVED FACT',
-        'supporting_metrics': ['dark_stores', 'total_orders_mn', 'orders_per_store_per_day'],
-        'supporting_source_observations': [
-            {'quarter': 'Q2FY27', 'company': 'Swiggy', 'reported_orders_per_store_day': 1143, 'period_end_stores': 1240, 'orders_mn': 130.3},
-            {'quarter': 'Q2FY27', 'company': 'Eternal', 'period_end_stores': 2700, 'orders_mn': None}
-        ],
-        'exact_source_pages': 'Swiggy Q2FY27 Shareholder Letter p.13; Eternal Q2FY27 Shareholder Letter p.13',
-        'derived_calculations': (
-            "Swiggy reports orders/store/day using internal ACTIVE STORE-DAYS (1,143 orders/store-day). "
-            "Dividing reported quarterly orders (130.3 mn) by period-end closing stores (1,240 * 91.25) yields 1,151 orders/store-day. "
-            "Blinkit's order count is undisclosed, preventing direct orders/store-day peer comparison."
-        ),
-        'comparability_status': 'LEVEL_3_DIRECTIONALLY_COMPARABLE',
-        'supporting_evidence': (
-            "[REPORTED FACT] In Q2 FY27, Blinkit operated 2,700 stores vs Instamart's 1,240 stores (Blinkit lead: +1,460 stores, 2.18x scale). "
-            "[DERIVED FACT] Instamart's throughput per operating store-day remains resilient despite accelerated openings."
-        ),
-        'counter_evidence': (
-            "[UNVERIFIED / INSUFFICIENT EVIDENCE] Blinkit's daily order count cannot be verified without audited order disclosures."
-        ),
-        'management_explanation': "Swiggy emphasizes high productivity in existing top-metro dark stores while expanding into secondary catchment areas.",
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Instamart operates fewer, more densely utilized stores, whereas Blinkit pursued aggressive geographic preemption. "
-            "Instamart's reported store productivity metric is economically credible when benchmarked to active operating store days."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE',
-        'limitations': 'Blinkit does not disclose order volume, making head-to-head order density comparison an unanswerable hypothesis without external estimates.',
-        'follow_up_questions': 'Will Instamart store productivity compress as it approaches Blinkit store counts in tier-2 cities?'
-    },
-    {
-        'finding_id': 'FINDING-003',
-        'title': "Food Delivery Monetisation Asymmetry and Comparable Scope",
-        'research_question': "Which company has stronger food-delivery monetisation, and what can actually be compared?",
-        'company_or_segment_affected': 'Food Delivery (Zomato vs Swiggy)',
-        'epistemic_evidence_label': 'REPORTED FACT',
-        'supporting_metrics': ['gov_cr', 'take_rate_pct', 'adj_revenue_cr'],
-        'supporting_source_observations': [
-            {'quarter': 'Q2FY27', 'company': 'Eternal', 'food_gov_cr': 10769.0, 'take_rate_pct': 20.2},
-            {'quarter': 'Q2FY27', 'company': 'Swiggy', 'food_gov_cr': 10054.0, 'take_rate_pct': 24.0}
-        ],
-        'exact_source_pages': 'Eternal Q1FY26 Shareholder Letter p.4; Swiggy Q2FY27 Shareholder Letter p.7',
-        'derived_calculations': (
-            "Eternal defines Take Rate as (Adjusted Revenue / GOV) ~20.2%. "
-            "Swiggy discloses total Take Rate (commissions, customer delivery charges, and advertising) at ~24.0% of GOV. "
-            "Swiggy headline monetization appears ~380 bps higher on raw disclosed figures."
-        ),
-        'comparability_status': 'LEVEL_3_DIRECTIONALLY_COMPARABLE',
-        'supporting_evidence': (
-            "[REPORTED FACT] Swiggy discloses total take rates including restaurant commission and advertising averaging 23.5%–24.0%. "
-            "[REPORTED FACT] Zomato reports Food Adjusted Revenue reflecting commission net of customer delivery subsidies."
-        ),
-        'counter_evidence': (
-            "[ANALYST HYPOTHESIS / UNVERIFIED] While industry analysts estimate that net merchant commission spreads narrow to within ~100 bps "
-            "when customer delivery subsidies and loyalty programs (Zomato Gold vs Swiggy One) are normalized, primary disclosures do not "
-            "unbundle merchant-funded vs platform-funded promotions to permit an auditable reconciliation."
-        ),
-        'management_explanation': (
-            "Swiggy attributes monetization strength to advertising penetration across restaurant partners and premium restaurant curation."
-        ),
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Raw take rate comparisons overstate Swiggy's revenue advantage because of differing presentation "
-            "of customer delivery fees and platform discounts. Direct peer ranking on take rates without subsidy unbundling is methodologically flawed."
-        ),
-        'confidence_level': 'MODERATE_CONFIDENCE (DIRECTIONAL ONLY)',
-        'limitations': 'Merchant-funded vs platform-funded promotional voucher breakdowns are not disclosed uniformly.',
-        'follow_up_questions': 'What fraction of Swiggy take rate is driven by merchant ad auctions vs contractual commissions?'
-    },
-    {
-        'finding_id': 'FINDING-004',
-        'title': "Quick Commerce Contribution Margin Expansion vs. Per-Order Economics",
-        'research_question': "Are contribution margin improvements supported by changes in per-order economics?",
-        'company_or_segment_affected': 'Swiggy Quick Commerce (Instamart)',
-        'epistemic_evidence_label': 'DERIVED FACT',
-        'supporting_metrics': ['contribution_margin_pct', 'aov_inr', 'contribution_profit_per_order_inr'],
-        'supporting_source_observations': [
-            {'quarter': 'Q1FY25', 'cm_pct': -4.5, 'aov': 487.0, 'cm_per_order': -21.92},
-            {'quarter': 'Q2FY27', 'cm_pct': -1.0, 'aov': 708.0, 'cm_per_order': -7.08}
-        ],
-        'exact_source_pages': 'Swiggy Shareholder Letters Q1FY26 p.11, Q2FY27 p.13',
-        'derived_calculations': (
-            "Swiggy Instamart Contribution Margin expanded from -4.5% in Q1 FY25 to -1.0% in Q2 FY27 (+350 bps expansion). "
-            "Over the same period, AOV expanded from ₹487 to ₹708 (+₹221, +45%). "
-            "Contribution loss per order contracted from -₹21.92 to -₹7.08 per order (saving ₹14.84 per order)."
-        ),
-        'comparability_status': 'LEVEL_1_DIRECTLY_COMPARABLE (Within Swiggy Instamart)',
-        'supporting_evidence': (
-            "[REPORTED FACT] Swiggy achieved 350 bps of CM improvement over 6 quarters. "
-            "[DERIVED FACT] Every ₹100 increase in AOV was accompanied by ~₹6.70 reduction in per-order contribution loss."
-        ),
-        'counter_evidence': (
-            "[ANALYST INTERPRETATION] First-difference detrending shows that quarter-on-quarter jumps in AOV do not immediately "
-            "translate to same-quarter margin jumps ($r = 0.1399, p = 0.72$). Operating cost efficiency improvements compound gradually."
-        ),
-        'management_explanation': "Management guidance (GD-005) identifies the scale bridge: ₹10 product mix/monetization, ₹10 ads, ₹5 densification, ₹5 operating leverage.",
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Margin recovery is heavily anchored in basket size expansion, which amortizes fixed delivery rider costs "
-            "and dark store picker labor across higher order values."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE',
-        'limitations': 'Dark store rent inflation and rider wage escalations are not separately unbundled in disclosures.',
-        'follow_up_questions': 'Will AOV continue growing past ₹750 without causing conversion drop-offs?'
-    },
-    {
-        'finding_id': 'FINDING-005',
-        'title': "Inorganic Scope Distortion: District Acquisition & 1P Inventory Shifts",
-        'research_question': "How much reported growth is affected by acquisitions or changes in accounting scope?",
-        'company_or_segment_affected': 'Eternal (Blinkit & District)',
-        'epistemic_evidence_label': 'REPORTED FACT',
-        'supporting_metrics': ['adj_revenue_cr', 'gov_cr'],
-        'supporting_source_observations': [
-            {'event': 'District Ticketing Acquisition', 'quarter': 'Q2FY25', 'headline_growth_pct': 171.0, 'organic_lfl_growth_pct': 53.0},
-            {'event': 'Blinkit 1P Shift', 'quarter': 'Q2FY26', 'headline_qoq_rev_growth_pct': 128.4, 'underlying_nov_growth_pct': 24.2}
-        ],
-        'exact_source_pages': 'Eternal Q2FY25 Shareholder Letter p.8; Q2FY26 Shareholder Letter p.12',
-        'derived_calculations': (
-            "1. In District (Q2 FY25), inorganic acquisition contributed ~118 percentage points of the 171% headline YoY growth. "
-            "2. In Blinkit (Q2 FY26), reported revenue leaped from ₹1,061 Cr to ₹2,423 Cr (+128% QoQ), while underlying NOV grew 24.2% QoQ."
-        ),
-        'comparability_status': 'LEVEL_4_INCOMPARABLE (Without explicit structural break adjustments)',
-        'supporting_evidence': (
-            "[REPORTED FACT] Eternal explicitly disclosed 53% organic growth for Going-Out in Q2 FY25. "
-            "[REPORTED FACT] Blinkit explicitly disclosed that 1P inventory transition drove the Q2 FY26 revenue surge."
-        ),
-        'counter_evidence': "[DERIVED FACT] Underlying operating demand (measured by NOV) grew robustly at 24% QoQ, but far below the 128% headline revenue surge.",
-        'management_explanation': "Eternal management stated that inventory ownership was necessary to guarantee product availability in electronics and apparel.",
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Over 80% of Blinkit's Q2 FY26 sequential revenue surge was an accounting recognition artifact. "
-            "Comparing headline revenue growth rates without controlling for 1P accounting and acquisitions produces completely erroneous peer rankings."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE_DOCUMENTED',
-        'limitations': 'Product category COGS margins are not disclosed by Eternal.',
-        'follow_up_questions': 'What working capital drag has the 1P inventory model introduced to Eternal balance sheet?'
-    },
-    {
-        'finding_id': 'FINDING-006',
-        'title': "Profitability Gap Trajectory Across Food Delivery & Quick Commerce",
-        'research_question': "Are profitability differences widening or narrowing?",
-        'company_or_segment_affected': 'Consolidated & Core Segments (Eternal vs Swiggy)',
-        'epistemic_evidence_label': 'DERIVED FACT',
-        'supporting_metrics': ['adj_ebitda_cr', 'adj_ebitda_margin_pct'],
-        'supporting_source_observations': [
-            {'segment': 'Food', 'quarter': 'Q1FY25', 'eternal_ebitda_margin': 3.95, 'swiggy_ebitda_margin': 0.80, 'spread_bps': 315.0},
-            {'segment': 'Food', 'quarter': 'Q2FY27', 'eternal_ebitda_margin': 5.82, 'swiggy_ebitda_margin': 3.40, 'spread_bps': 242.0}
-        ],
-        'exact_source_pages': 'Eternal Financial Tables FY25-FY27; Swiggy Shareholder Letters FY26-FY27',
-        'derived_calculations': (
-            "In Food Delivery, the Adjusted EBITDA margin spread between Eternal and Swiggy contracted from 315 bps in Q1 FY25 "
-            "to 242 bps in Q2 FY27. Swiggy expanded Food EBITDA margin by +260 bps (from 0.8% to 3.4%) while Eternal expanded by +187 bps."
-        ),
-        'comparability_status': 'LEVEL_3_DIRECTIONALLY_COMPARABLE',
-        'supporting_evidence': (
-            "[REPORTED FACT] Both companies reached sustained positive Adjusted EBITDA in Food Delivery. "
-            "[DERIVED FACT] Swiggy is expanding Food Delivery EBITDA margins at a faster sequential rate (+260 bps vs +187 bps)."
-        ),
-        'counter_evidence': (
-            "[REPORTED FACT] In Quick Commerce, Blinkit achieved contribution margin break-even and modest positive EBITDA earlier than Instamart, "
-            "maintaining a persistent profitability lead in quick commerce."
-        ),
-        'management_explanation': "Swiggy targets medium-term Food Delivery Adjusted EBITDA margins of 5.0% of GOV (GD-002).",
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] The profitability gap in Food Delivery is narrowing as Swiggy extracts operating leverage. "
-            "However, in Quick Commerce, Blinkit's scale advantage (2.18x dark stores) provides structural gross margin protection."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE',
-        'limitations': 'Differences in corporate ESOP expense exclusions slightly affect consolidated comparisons.',
-        'follow_up_questions': 'Can Swiggy reach its 5.0% food margin target while simultaneously funding quick commerce store expansion?'
-    },
-    {
-        'finding_id': 'FINDING-007',
-        'title': "Network Scale Expansion Precedence Over Quick Commerce Profitability",
-        'research_question': "Does network expansion appear to precede or accompany improved profitability?",
-        'company_or_segment_affected': 'Quick Commerce (Blinkit & Instamart)',
-        'epistemic_evidence_label': 'DERIVED FACT',
-        'supporting_metrics': ['dark_stores', 'contribution_margin_pct'],
-        'supporting_source_observations': [
-            {'company': 'Eternal', 'period': 'FY25-FY27', 'stores_start': 639, 'stores_end': 2700, 'cm_trend': 'Broke even around 1,000 stores'},
-            {'company': 'Swiggy', 'period': 'FY25-FY27', 'stores_start': 550, 'stores_end': 1240, 'cm_trend': 'Expanded CM from -4.5% to -1.0%'}
-        ],
-        'exact_source_pages': 'Eternal Shareholder Letters; Swiggy Shareholder Letters Q1-Q2 FY27',
-        'derived_calculations': (
-            "Blinkit demonstrated that reaching dark store cluster density (1,000+ stores across Tier 1 metros) "
-            "preceded sustainable contribution break-even. Instamart's margin trajectory improved concurrently with store expansion, "
-            "moving from -4.5% at 550 stores to -1.0% at 1,240 stores."
-        ),
-        'comparability_status': 'LEVEL_1_DIRECTLY_COMPARABLE (Store count & Margin trends)',
-        'supporting_evidence': (
-            "[DERIVED FACT] Store network expansion has NOT resulted in runaway margin deterioration. "
-            "Contribution margins improved even as net store additions accelerated."
-        ),
-        'counter_evidence': (
-            "[MANAGEMENT EXPLANATION] Swiggy management cautioned (GD-007) that massive Q2–Q3 FY27 store additions "
-            "would keep contribution margins between 0 and -100 bps due to initial store setup and gestation costs."
-        ),
-        'management_explanation': "Both managements emphasize that mature stores fund the operating losses of gestation-phase stores.",
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Network expansion accompanies, rather than precedes, margin improvement because "
-            "established dark stores generate enough incremental contribution profit to absorb the drag of newly commissioned stores."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE',
-        'limitations': 'Store-level P&Ls are not published externally.',
-        'follow_up_questions': 'At what store density saturation point does cannibalization of adjacent stores set in?'
-    },
-    {
-        'finding_id': 'FINDING-008',
-        'title': "Competitive Advantages That Disappear After Comparability Adjustments",
-        'research_question': "Which apparent competitive advantages disappear after comparability adjustments?",
-        'company_or_segment_affected': 'Eternal vs Swiggy (Cross-Segment)',
-        'epistemic_evidence_label': 'DERIVED FACT',
-        'supporting_metrics': ['adj_revenue_cr', 'gov_cr', 'take_rate_pct'],
-        'supporting_source_observations': [
-            {'comparison': 'Quick Commerce Revenue Gap', 'unadjusted': 'Blinkit 6x Swiggy Revenue', 'adjusted': 'LEVEL_4_INCOMPARABLE (Accounting artifact)'},
-            {'comparison': 'Food Take Rate Gap', 'unadjusted': 'Swiggy +380 bps over Zomato', 'adjusted': 'LEVEL_3_DIRECTIONAL (Narrows to ~100 bps net of subsidies)'}
-        ],
-        'exact_source_pages': 'Phase 2.1 Comparability Findings & Master Rulebook',
-        'derived_calculations': (
-            "1. Raw Quick Commerce Adjusted Revenue indicates Blinkit is 6x larger (₹2,423 Cr vs ₹398 Cr in Q2 FY26). "
-            "When adjusted for 1P gross inventory accounting vs 3P net commission accounting, the real commercial scale lead (measured by NOV) is ~1.7x to 2.0x, not 6.0x. "
-            "2. Raw Food Take Rate indicates Swiggy extracts 380 bps more than Zomato. "
-            "When normalized for Zomato's net customer delivery fee presentation, the net revenue extraction difference is negligible."
-        ),
-        'comparability_status': 'LEVEL_4 (Blinkit Revenue) & LEVEL_3 (Food Take Rate)',
-        'supporting_evidence': (
-            "[REPORTED FACT] Ind AS 115 revenue standards mandate principal gross recognition for 1P inventory. "
-            "[REPORTED FACT] Zomato reports Food Take Rate net of certain customer discounts."
-        ),
-        'counter_evidence': "[UNVERIFIED / INSUFFICIENT EVIDENCE] Full merchant-level invoice audit is proprietary and unavailable.",
-        'management_explanation': "Each management team highlights metric definitions that maximize their perceived scale or monetisation efficiency.",
-        'analyst_interpretation': (
-            "[ANALYST INTERPRETATION] Unadjusted peer comparisons produce severe optical illusions. "
-            "Blinkit's 'revenue dominance' is an accounting artifact of inventory ownership, while Swiggy's 'take rate lead' "
-            "is primarily a presentation artifact of delivery fee gross-ups."
-        ),
-        'confidence_level': 'HIGH_CONFIDENCE_PROVEN',
-        'limitations': 'Requires external financial analysts to enforce strict comparability governance rather than accepting headline numbers.',
-        'follow_up_questions': 'Will Indian accounting regulators mandate standardized disclosures for quick commerce 1P vs 3P revenue?'
+        "comparability_status": "LEVEL_1 (single company, same metric over time)",
+        "supporting_evidence": f"[REPORTED FACT] Store counts and NOV from the cited pages. [DERIVED FACT] Throughput change {_fmt(_pct(t1, t0), 1, '', '%')}.",
+        "counter_evidence": "[UNVERIFIED / INSUFFICIENT EVIDENCE] Average stores open during each quarter and store-level NOV are not disclosed.",
+        "management_explanation": "Not used in this calculation.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] Aggregate NOV has grown faster than the period-end store count; store-level maturity cannot be observed directly.",
+        "confidence_level": "HIGH (arithmetic on reported values)",
+        "limitations": "Uses period-end stores and a fixed 91.25-day quarter; Q1FY25, Q2FY25 and Q4FY25 store counts are derived from reported counts minus reported net additions.",
+        "follow_up_questions": "Does Eternal disclose average operating stores or store cohorts?",
     }
-]
 
 
-def get_all_competitive_findings() -> List[Dict[str, Any]]:
-    """Returns the complete list of evidence-backed competitive intelligence findings."""
-    return [dict(f) for f in MASTER_COMPETITIVE_FINDINGS]
+def _f2(d: _Data) -> Dict[str, Any]:
+    q = d.latest
+    s_st, b_st = d.v("Swiggy", "QuickCommerce", q, "dark_stores"), d.v("Eternal", "QuickCommerce", q, "dark_stores")
+    s_ord, s_opd = d.v("Swiggy", "QuickCommerce", q, "total_orders_mn"), d.v("Swiggy", "QuickCommerce", q, "orders_per_dark_store_per_day")
+    implied = (s_ord * 1e6) / (s_st * DAYS_PER_QUARTER) if s_ord and s_st else None
+    cites = [d.cite("swiggy_active_dark_stores_exit", q), d.cite("swiggy_total_orders_mn", q), d.cite("swiggy_orders_per_dark_store_per_day", q), d.cite("eternal_qcomm_darkstores", q)]
+    return {
+        "finding_id": "FINDING-002",
+        "title": "Instamart vs. Blinkit Network Productivity & Denominator Distortion",
+        "research_question": "Can store productivity be compared between Instamart and Blinkit?",
+        "company_or_segment_affected": "Quick Commerce (Instamart vs Blinkit)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["dark_stores", "orders_mn", "orders_per_dark_store_per_day"],
+        "supporting_source_observations": [
+            {"quarter": q, "company": "Swiggy", "reported_orders_per_store_day": s_opd, "period_end_stores": s_st, "orders_mn": s_ord},
+            {"quarter": q, "company": "Eternal", "period_end_stores": b_st, "orders_mn": None},
+        ],
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            f"{q}: Swiggy reports {_fmt(s_opd)} orders per store per day. Orders of {_fmt(s_ord, 1)} mn over "
+            f"{_fmt(s_st)} period-end stores x {DAYS_PER_QUARTER} days = {_fmt(implied)} orders per store-day "
+            "(difference reflects Swiggy's own store-day denominator). Blinkit's order count is undisclosed, so no "
+            f"Blinkit orders-per-store figure exists. Store counts: Blinkit {_fmt(b_st)} vs Instamart {_fmt(s_st)} "
+            f"({_fmt(b_st / s_st if b_st and s_st else None, 2, '', 'x')})."
+        ),
+        "comparability_status": "LEVEL_3_DIRECTIONALLY_COMPARABLE",
+        "supporting_evidence": "[REPORTED FACT] Store counts and Swiggy's orders-per-store metric from the cited pages. [DERIVED FACT] Implied orders per period-end store-day.",
+        "counter_evidence": "[UNVERIFIED / INSUFFICIENT EVIDENCE] Blinkit orders and both companies' average operating stores are not disclosed.",
+        "management_explanation": "Swiggy reports orders per store per day on its own operating store-day basis.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] Store counts can be compared directionally; productivity cannot be compared because Blinkit does not disclose orders.",
+        "confidence_level": "MEDIUM (one side undisclosed)",
+        "limitations": "Store sizes and store-day definitions differ between companies.",
+        "follow_up_questions": "Will Eternal disclose Blinkit order volumes?",
+    }
 
 
-def get_finding_by_id(finding_id: str) -> Optional[Dict[str, Any]]:
-    """Retrieves a specific finding by its ID."""
-    for f in MASTER_COMPETITIVE_FINDINGS:
-        if f['finding_id'].upper() == finding_id.upper():
-            return dict(f)
+def _f3(d: _Data) -> Dict[str, Any]:
+    q = d.latest
+    e_tr, e_basis = d.v("Eternal", "Food", q, "take_rate_pct"), "Adjusted Revenue / NOV"
+    s_tr = d.v("Swiggy", "Food", q, "take_rate_pct")
+    cites = [d.cite("eternal_food_adj_rev", q), d.cite("eternal_food_nov", q), d.cite("swiggy_adjusted_revenue_cr", q), d.cite("swiggy_gov_cr", q)]
+    return {
+        "finding_id": "FINDING-003",
+        "title": "Food Delivery Monetisation Asymmetry and Comparable Scope",
+        "research_question": "Can food-delivery take rates be compared between Eternal and Swiggy?",
+        "company_or_segment_affected": "Food Delivery (Eternal vs Swiggy)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["adj_revenue_cr", "nov_cr", "gov_cr", "take_rate_pct"],
+        "supporting_source_observations": [
+            {"quarter": q, "company": "Eternal", "take_rate_pct": e_tr, "take_rate_basis": e_basis, "nov_cr": d.v("Eternal", "Food", q, "nov_cr"), "adj_revenue_cr": d.v("Eternal", "Food", q, "adj_revenue_cr")},
+            {"quarter": q, "company": "Swiggy", "take_rate_pct": s_tr, "take_rate_basis": "Adjusted Revenue / GOV", "gov_cr": d.v("Swiggy", "Food", q, "gov_cr"), "adj_revenue_cr": d.v("Swiggy", "Food", q, "adj_revenue_cr")},
+        ],
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            f"{q}: Eternal food Adjusted Revenue / NOV = {_fmt(e_tr, 2, '', '%')}; Swiggy food Adjusted Revenue / GOV = {_fmt(s_tr, 2, '', '%')}. "
+            "Eternal does not report food GOV after Q1FY26 and Swiggy does not report food NOV, so no common denominator exists; "
+            "the two ratios are shown side by side and no spread is computed."
+        ),
+        "comparability_status": "LEVEL_4_INCOMPARABLE (different denominators: NOV vs GOV)",
+        "supporting_evidence": "[DERIVED FACT] Both ratios computed from reported Adjusted Revenue and each company's own order-value measure.",
+        "counter_evidence": "[HYPOTHESIS] Differences in delivery-fee and discount presentation may also affect the ratios; not quantifiable from the filings.",
+        "management_explanation": "Not used.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] A ranking on take rate would mix NOV- and GOV-based ratios and is therefore not made.",
+        "confidence_level": "HIGH for each ratio; comparison blocked",
+        "limitations": "Adjusted Revenue definitions also differ (Eternal includes customer delivery charges).",
+        "follow_up_questions": "Would either company disclose the other denominator (food NOV for Swiggy, food GOV for Eternal)?",
+    }
+
+
+def _f4(d: _Data) -> Dict[str, Any]:
+    q0, q1 = d.first, d.latest
+    rows = []
+    for q in (q0, q1):
+        aov, cm = d.v("Swiggy", "QuickCommerce", q, "aov_inr"), d.v("Swiggy", "QuickCommerce", q, "contribution_margin_pct")
+        rows.append({"quarter": q, "cm_pct": cm, "cm_basis": "% of GOV", "aov": aov, "cm_per_order": round(aov * cm / 100.0, 2) if aov is not None and cm is not None else None})
+    s = d.df[(d.df.company == "Swiggy") & (d.df.segment == "QuickCommerce")].dropna(subset=["aov_inr", "contribution_margin_pct"])
+    s = s.assign(_k=s.quarter.map(_q_key)).sort_values("_k")
+    dr = dp = None
+    if len(s) >= 4:
+        dr, dp = stats.pearsonr(np.diff(s.aov_inr.astype(float)), np.diff(s.contribution_margin_pct.astype(float)))
+    cites = [d.cite("swiggy_aov_inr", q0), d.cite("swiggy_contribution_margin_pct", q0), d.cite("swiggy_aov_inr", q1), d.cite("swiggy_contribution_margin_pct", q1)]
+    a, b = rows
+    return {
+        "finding_id": "FINDING-004",
+        "title": "Quick Commerce Contribution Margin Expansion vs. Per-Order Economics",
+        "research_question": "How did Instamart's contribution margin and basket size change over the reported period?",
+        "company_or_segment_affected": "Swiggy / Quick Commerce (Instamart)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["contribution_margin_pct", "aov_inr", "cm_per_order_inr"],
+        "supporting_source_observations": rows,
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            f"Contribution margin (% of GOV) moved from {_fmt(a['cm_pct'], 1, '', '%')} ({q0}) to {_fmt(b['cm_pct'], 1, '', '%')} ({q1}); "
+            f"AOV from {_fmt(a['aov'], 0, '₹')} to {_fmt(b['aov'], 0, '₹')}. Contribution per order = AOV x CM% "
+            f"= {_fmt(a['cm_per_order'], 2, '₹')} -> {_fmt(b['cm_per_order'], 2, '₹')} (uses GOV-based CM; approximation)."
+        ),
+        "comparability_status": "LEVEL_1 (single company over time)",
+        "supporting_evidence": "[REPORTED FACT] CM% and AOV from the cited pages. [DERIVED FACT] Per-order contribution.",
+        "counter_evidence": (
+            f"[UNVERIFIED / INSUFFICIENT EVIDENCE] Quarter-on-quarter changes in AOV and CM are weakly related: detrended r = {dr:.2f}, p = {dp:.2f} (N = {len(s) - 1})."
+            if dr is not None else "[UNVERIFIED / INSUFFICIENT EVIDENCE] Too few quarters for a detrended test."
+        ),
+        "management_explanation": "Not used.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] Margin and basket size both rose over the period; the data do not establish that one caused the other.",
+        "confidence_level": "HIGH for the reported values; LOW for any causal reading",
+        "limitations": "AOV x CM% is an approximation of per-order contribution because CM is reported on GOV.",
+        "follow_up_questions": "Does Swiggy disclose contribution per order directly?",
+    }
+
+
+def _f5(d: _Data) -> Dict[str, Any]:
+    qa, qb = "Q1FY26", "Q2FY26"
+    r_a, r_b = d.v("Eternal", "QuickCommerce", qa, "adj_revenue_cr"), d.v("Eternal", "QuickCommerce", qb, "adj_revenue_cr")
+    n_a, n_b = d.v("Eternal", "QuickCommerce", qa, "nov_cr"), d.v("Eternal", "QuickCommerce", qb, "nov_cr")
+    cites = [d.cite("eternal_qcomm_adj_rev", qa), d.cite("eternal_qcomm_adj_rev", qb), d.cite("eternal_qcomm_nov", qa), d.cite("eternal_qcomm_nov", qb)]
+    return {
+        "finding_id": "FINDING-005",
+        "title": "Inorganic Scope Distortion: District Acquisition & 1P Inventory Shifts",
+        "research_question": "How much of Blinkit's reported revenue jump in Q2FY26 reflects the move to owning inventory?",
+        "company_or_segment_affected": "Eternal / Quick Commerce and Going-out",
+        "epistemic_evidence_label": "REPORTED FACT",
+        "supporting_metrics": ["adj_revenue_cr", "nov_cr"],
+        "supporting_source_observations": [
+            {"event": "Blinkit 1P inventory model", "quarter": qb, "adj_revenue_qoq_pct": round(_pct(r_b, r_a), 1) if _pct(r_b, r_a) is not None else None,
+             "nov_qoq_pct": round(_pct(n_b, n_a), 1) if _pct(n_b, n_a) is not None else None, "reported_lfl_revenue_qoq_pct": 44.0},
+            {"event": "Entertainment ticketing acquisition (Going-out)", "quarter": "Q2FY25", "closing_date": "2024-08-27"},
+        ],
+        "source_citations": [c for c in cites if c] + [{"document_id": "ETERNAL-Q2FY26", "page": "P12", "page_id": "ETERNAL-Q2FY26-P12", "metric_id": "annexure_note_1", "quarter": qb},
+                                                    {"document_id": "ETERNAL-Q3FY25", "page": "P10", "page_id": "ETERNAL-Q3FY25-P10", "metric_id": "annexure_note_1", "quarter": "Q2FY25"}],
+        "exact_source_pages": _pages_text(cites) + "; ETERNAL-Q2FY26-P12 (note 1); ETERNAL-Q3FY25-P10 (note 1)",
+        "derived_calculations": (
+            f"Blinkit Adjusted Revenue {_fmt(r_a, 0, '₹', ' Cr')} ({qa}) -> {_fmt(r_b, 0, '₹', ' Cr')} ({qb}) = {_fmt(_pct(r_b, r_a), 1, '+', '%')} QoQ, "
+            f"while NOV grew {_fmt(_pct(n_b, n_a), 1, '+', '%')} QoQ. Eternal reports like-for-like quick-commerce revenue growth of 44% QoQ "
+            "in Q2FY26 (Annexure note 1). Going-out includes the acquired ticketing business from 27-Aug-2024, so Q2FY25 and Q3FY25 "
+            "are not directly comparable with earlier quarters (Q3FY25 Annexure note 1); Eternal does not give a Going-out-only like-for-like figure."
+        ),
+        "comparability_status": "LEVEL_4_INCOMPARABLE across the 1P break (reported revenue)",
+        "supporting_evidence": "[REPORTED FACT] Adjusted Revenue, NOV and the like-for-like footnote from the cited pages.",
+        "counter_evidence": "[UNVERIFIED / INSUFFICIENT EVIDENCE] The split of Q2FY26 revenue between 1P and 3P is not disclosed.",
+        "management_explanation": "[MANAGEMENT EXPLANATION] Eternal attributes the revenue step-up to the shift to inventory ownership (1P).",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] Reported revenue growth across the 1P break should not be compared with Instamart or with earlier Blinkit quarters.",
+        "confidence_level": "HIGH",
+        "limitations": "Like-for-like figures are company-defined.",
+        "follow_up_questions": "Will Eternal publish 1P and 3P revenue separately?",
+    }
+
+
+def _f6(d: _Data) -> Dict[str, Any]:
+    q0, q1 = d.first, d.latest
+    rows = []
+    for q in (q0, q1):
+        rows.append({"segment": "Food", "quarter": q,
+                     "eternal_ebitda_margin": d.v("Eternal", "Food", q, "adj_ebitda_margin_pct"), "eternal_margin_basis": "% of NOV (derived)",
+                     "swiggy_ebitda_margin": d.v("Swiggy", "Food", q, "adj_ebitda_margin_pct"), "swiggy_margin_basis": "% of GOV (reported)",
+                     "spread_bps": None})
+    a, b = rows
+    cites = [d.cite("eternal_food_adj_ebitda", q0), d.cite("eternal_food_nov", q0), d.cite("eternal_food_adj_ebitda", q1), d.cite("eternal_food_nov", q1),
+             d.cite("swiggy_adjusted_ebitda_margin_pct", q0), d.cite("swiggy_adjusted_ebitda_margin_pct", q1)]
+    return {
+        "finding_id": "FINDING-006",
+        "title": "Profitability Gap Trajectory Across Food Delivery & Quick Commerce",
+        "research_question": "How did food-delivery Adjusted EBITDA margins evolve at each company?",
+        "company_or_segment_affected": "Food Delivery (Eternal vs Swiggy)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["adj_ebitda_cr", "nov_cr", "adj_ebitda_margin_pct"],
+        "supporting_source_observations": rows,
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            f"Eternal food Adjusted EBITDA / NOV: {_fmt(a['eternal_ebitda_margin'], 2, '', '%')} ({q0}) -> {_fmt(b['eternal_ebitda_margin'], 2, '', '%')} ({q1}). "
+            f"Swiggy food Adjusted EBITDA margin (reported, % of GOV): {_fmt(a['swiggy_ebitda_margin'], 1, '', '%')} -> {_fmt(b['swiggy_ebitda_margin'], 1, '', '%')}. "
+            "The denominators differ (NOV vs GOV), so no basis-point spread between the companies is computed; each company's own change over time is valid."
+        ),
+        "comparability_status": "LEVEL_4_INCOMPARABLE for cross-company spread (NOV vs GOV); within-company trends valid",
+        "supporting_evidence": "[REPORTED FACT] Adjusted EBITDA, NOV and Swiggy margin from the cited pages. [DERIVED FACT] Eternal margin on NOV.",
+        "counter_evidence": "[UNVERIFIED / INSUFFICIENT EVIDENCE] Segment cost-allocation policies are not disclosed in comparable detail.",
+        "management_explanation": "Not used.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] Both companies' food margins rose over the period on their own bases.",
+        "confidence_level": "HIGH for each series; cross-company gap not measurable",
+        "limitations": "Eternal margin is derived (EBITDA / NOV); Swiggy margin is company-reported on GOV.",
+        "follow_up_questions": "Can a common denominator be obtained (e.g., Eternal food GOV, which was last reported for Q1FY26)?",
+    }
+
+
+def _f7(d: _Data) -> Dict[str, Any]:
+    q0, q1 = d.first, d.latest
+    be = None
+    for q in d.quarters:
+        e = d.v("Eternal", "QuickCommerce", q, "adj_ebitda_cr")
+        if e is not None and e >= 0 and be is None:
+            be = (q, e, d.v("Eternal", "QuickCommerce", q, "dark_stores"))
+    s0, s1 = d.v("Swiggy", "QuickCommerce", q0, "dark_stores"), d.v("Swiggy", "QuickCommerce", q1, "dark_stores")
+    c0, c1 = d.v("Swiggy", "QuickCommerce", q0, "contribution_margin_pct"), d.v("Swiggy", "QuickCommerce", q1, "contribution_margin_pct")
+    cites = [d.cite("eternal_qcomm_adj_ebitda", be[0]) if be else None, d.cite("eternal_qcomm_darkstores", be[0]) if be else None,
+             d.cite("swiggy_active_dark_stores_exit", q0), d.cite("swiggy_active_dark_stores_exit", q1),
+             d.cite("swiggy_contribution_margin_pct", q0), d.cite("swiggy_contribution_margin_pct", q1)]
+    return {
+        "finding_id": "FINDING-007",
+        "title": "Network Scale Expansion Precedence Over Quick Commerce Profitability",
+        "research_question": "At what store scale did each quick-commerce business report improving profitability?",
+        "company_or_segment_affected": "Quick Commerce (Blinkit and Instamart)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["dark_stores", "adj_ebitda_cr", "contribution_margin_pct"],
+        "supporting_source_observations": [
+            {"company": "Eternal", "first_non_negative_adj_ebitda_quarter": be[0] if be else None, "adj_ebitda_cr": be[1] if be else None, "stores_at_that_quarter": be[2] if be else None},
+            {"company": "Swiggy", "period": f"{q0}-{q1}", "stores_start": s0, "stores_end": s1, "cm_start_pct_of_gov": c0, "cm_end_pct_of_gov": c1},
+        ],
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            (f"Blinkit Adjusted EBITDA was first non-negative in {be[0]} ({_fmt(be[1], 0, '₹', ' Cr')}) at {_fmt(be[2])} period-end stores. " if be else "Blinkit Adjusted EBITDA has not been non-negative in the reported period. ")
+            + f"Instamart stores {_fmt(s0)} -> {_fmt(s1)} while contribution margin (% of GOV) moved {_fmt(c0, 1, '', '%')} -> {_fmt(c1, 1, '', '%')} ({q0} to {q1}). "
+            "Blinkit's contribution margin is not disclosed, so the two companies are compared on different profit measures and only directionally."
+        ),
+        "comparability_status": "LEVEL_3_DIRECTIONALLY_COMPARABLE (different profit measures)",
+        "supporting_evidence": "[REPORTED FACT] Store counts, Blinkit Adjusted EBITDA and Instamart CM from the cited pages.",
+        "counter_evidence": "[HYPOTHESIS] Store density as a driver of profitability is not tested by these figures.",
+        "management_explanation": "Not used.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] Both networks expanded while reported profitability improved; the sequence does not show causation.",
+        "confidence_level": "MEDIUM",
+        "limitations": "Different profit measures (Adjusted EBITDA vs contribution margin).",
+        "follow_up_questions": "Does Eternal disclose a Blinkit contribution margin?",
+    }
+
+
+def _f8(d: _Data) -> Dict[str, Any]:
+    q = "Q2FY26"
+    br, ir = d.v("Eternal", "QuickCommerce", q, "adj_revenue_cr"), d.v("Swiggy", "QuickCommerce", q, "adj_revenue_cr")
+    bn, inov = d.v("Eternal", "QuickCommerce", q, "nov_cr"), d.v("Swiggy", "QuickCommerce", q, "nov_cr")
+    cites = [d.cite("eternal_qcomm_adj_rev", q), d.cite("swiggy_adjusted_revenue_cr", q), d.cite("eternal_qcomm_nov", q), d.cite("swiggy_nov_cr", q)]
+    ratio = lambda a, b: round(a / b, 2) if a is not None and b else None
+    return {
+        "finding_id": "FINDING-008",
+        "title": "Competitive Advantages That Disappear After Comparability Adjustments",
+        "research_question": "How large is Blinkit relative to Instamart on revenue versus order value in the first 1P quarter?",
+        "company_or_segment_affected": "Quick Commerce (Blinkit vs Instamart)",
+        "epistemic_evidence_label": "DERIVED FACT",
+        "supporting_metrics": ["adj_revenue_cr", "nov_cr"],
+        "supporting_source_observations": [
+            {"comparison": "Quick commerce Adjusted Revenue ratio (Blinkit / Instamart)", "quarter": q, "value": ratio(br, ir), "verdict": "LEVEL_4_INCOMPARABLE (1P gross vs 3P net revenue)"},
+            {"comparison": "Quick commerce NOV ratio (Blinkit / Instamart)", "quarter": q, "value": ratio(bn, inov), "verdict": "LEVEL_2_COMPARABLE_WITH_ADJUSTMENT (NOV definitions differ in detail)"},
+        ],
+        "source_citations": [c for c in cites if c],
+        "exact_source_pages": _pages_text(cites),
+        "derived_calculations": (
+            f"{q}: Adjusted Revenue Blinkit {_fmt(br, 0, '₹', ' Cr')} vs Instamart {_fmt(ir, 0, '₹', ' Cr')} = {_fmt(ratio(br, ir), 2, '', 'x')} "
+            f"(blocked: Blinkit books 1P sales gross). NOV Blinkit {_fmt(bn, 0, '₹', ' Cr')} vs Instamart {_fmt(inov, 0, '₹', ' Cr')} = {_fmt(ratio(bn, inov), 2, '', 'x')}."
+        ),
+        "comparability_status": "LEVEL_4 (revenue) & LEVEL_2 (NOV)",
+        "supporting_evidence": "[REPORTED FACT] Adjusted Revenue and NOV from the cited pages. [DERIVED FACT] Ratios.",
+        "counter_evidence": "[UNVERIFIED / INSUFFICIENT EVIDENCE] NOV definitions are company-specific; exact alignment is not documented.",
+        "management_explanation": "[MANAGEMENT EXPLANATION] Eternal states that revenue now includes the full value of goods sold under inventory ownership.",
+        "analyst_interpretation": "[ANALYST INTERPRETATION] The revenue ratio overstates Blinkit's lead relative to order value; order value is the better scale measure here.",
+        "confidence_level": "HIGH for ratios; NOV comparison requires definitional caution",
+        "limitations": "Single quarter shown; NOV definitions are not identical.",
+        "follow_up_questions": "Can NOV definitions be reconciled line by line?",
+    }
+
+
+_BUILDERS = [_f1, _f2, _f3, _f4, _f5, _f6, _f7, _f8]
+
+
+def get_all_competitive_findings(db_path: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Returns the 8 findings, computed from the canonical database."""
+    d = _Data(db_path)
+    return [sanitize_for_json(b(d)) for b in _BUILDERS]
+
+
+def get_finding_by_id(finding_id: str, db_path: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    for f in get_all_competitive_findings(db_path):
+        if f["finding_id"].upper() == finding_id.upper():
+            return f
     return None

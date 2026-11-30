@@ -36,84 +36,37 @@ COMPARABILITY_TIERS = {
 }
 
 
-def classify_comparability(segment: str, metric: str, fiscal_year: str, quarter_num: int) -> Dict[str, Any]:
+_FULL_LEVEL = {
+    'LEVEL_1': 'LEVEL_1_DIRECTLY_COMPARABLE',
+    'LEVEL_2': 'LEVEL_2_COMPARABLE_WITH_ADJUSTMENT',
+    'LEVEL_3': 'LEVEL_3_DIRECTIONALLY_COMPARABLE',
+    'LEVEL_4': 'LEVEL_4_INCOMPARABLE_BLOCKED',
+}
+
+# Which basis column describes the denominator of each ratio metric in the metrics table
+RATIO_BASIS_COLUMN = {
+    'take_rate_pct': 'take_rate_basis',
+    'adj_ebitda_margin_pct': 'adj_ebitda_margin_basis',
+    'contribution_margin_pct': 'contribution_margin_basis',
+}
+
+
+def classify_comparability(segment: str, metric: str, fiscal_year: str, quarter_num: int,
+                           basis_eternal: Optional[str] = None, basis_swiggy: Optional[str] = None) -> Dict[str, Any]:
     """
-    Classifies peer metric comparisons into the 4-tier comparability framework.
+    Classifies a peer comparison using the single rulebook in comparability_engine (2026-12-01).
+    Ratios whose denominators differ are blocked; pairs without a reviewed rule are blocked.
     """
-    fy_int = int(fiscal_year.replace('FY', ''))
-    
-    # Structural Break: Blinkit 1P Inventory Transition in Q2 FY26
-    if segment == 'QuickCommerce' and metric == 'adj_revenue_cr':
-        if (fy_int == 26 and quarter_num >= 2) or fy_int > 26:
-            return {
-                'level': 'LEVEL_4_INCOMPARABLE_BLOCKED',
-                'rule_id': 'RULE-COMP-004',
-                'is_flagged': True,
-                'note': (
-                    "STRUCTURAL BREAK: Blinkit transitioned to 1P inventory recognition in Q2 FY26 "
-                    "(gross merchandise sales recorded as revenue). Swiggy Instamart operates on 3P marketplace "
-                    "commission accounting. Direct comparison of reported revenue is economically invalid."
-                )
-            }
-        else:
-            return {
-                'level': 'LEVEL_2_COMPARABLE_WITH_ADJUSTMENT',
-                'rule_id': 'RULE-COMP-002',
-                'is_flagged': False,
-                'note': "Pre-Q2FY26 both platforms recognized quick commerce revenue primarily under 3P agency commission model."
-            }
-
-    # Physical counts
-    if metric == 'dark_stores':
-        return {
-            'level': 'LEVEL_1_DIRECTLY_COMPARABLE',
-            'rule_id': 'RULE-COMP-001',
-            'is_flagged': False,
-            'note': "Directly comparable physical operating dark store counts at period-end."
-        }
-        
-    # Food Delivery Adjusted EBITDA & Margins
-    if segment == 'Food' and metric in ['adj_ebitda_cr', 'adj_ebitda_margin_pct']:
-        return {
-            'level': 'LEVEL_3_DIRECTIONALLY_COMPARABLE',
-            'rule_id': 'RULE-COMP-003',
-            'is_flagged': False,
-            'note': "Directionally comparable. Note differences in corporate ESOP adjustments and shared overhead allocation methodologies."
-        }
-        
-    # Take rates
-    if metric == 'take_rate_pct':
-        return {
-            'level': 'LEVEL_3_DIRECTIONALLY_COMPARABLE',
-            'rule_id': 'RULE-COMP-003',
-            'is_flagged': False,
-            'note': "Directionally comparable. Eternal defines take rate on GOV; Swiggy disclosures track take rate on both GOV and NOV."
-        }
-        
-    # MTU (Monthly Transacting Users)
-    if metric == 'mtu_mn':
-        return {
-            'level': 'LEVEL_2_COMPARABLE_WITH_ADJUSTMENT',
-            'rule_id': 'RULE-COMP-002',
-            'is_flagged': False,
-            'note': "Comparable with adjustment. Zomato reports average monthly transacting customers; Swiggy reports average monthly transacting users."
-        }
-
-    # Order values (GOV vs NOV protection)
-    if metric in ['gov_cr', 'nov_cr']:
-        return {
-            'level': 'LEVEL_1_DIRECTLY_COMPARABLE',
-            'rule_id': 'RULE-COMP-001',
-            'is_flagged': False,
-            'note': f"Direct comparison of matched {metric.upper()} metric."
-        }
-
-    # General financial metrics
+    from backend.app.analytics.comparability_engine import classify_metric_pair
+    rule = classify_metric_pair(segment, metric, fiscal_year, quarter_num, basis_eternal, basis_swiggy)
+    level = _FULL_LEVEL[rule['comparability_level']]
+    is_break = rule.get('rule_id') == 'RULE-COMP-004'
     return {
-        'level': 'LEVEL_2_COMPARABLE_WITH_ADJUSTMENT',
-        'rule_id': 'RULE-COMP-002',
-        'is_flagged': False,
-        'note': "Segment financial comparison subject to company-specific cost apportionment and disclosure granularity."
+        'level': level,
+        'rule_id': rule.get('rule_id'),
+        'is_flagged': level == 'LEVEL_4_INCOMPARABLE_BLOCKED' and is_break,
+        'verdict': rule.get('verdict'),
+        'note': (("STRUCTURAL BREAK: " if is_break else "") + (rule.get('explanation') or rule.get('adjustment_formula') or '')).strip(),
     }
 
 
@@ -174,8 +127,10 @@ def compute_competitive_gaps(
                     
                     if pd.notna(e_val) and pd.notna(s_val):
                         # Governance classification
+                        bcol = RATIO_BASIS_COLUMN.get(m)
                         governance = classify_comparability(
-                            seg, m, e_row['fiscal_year'], int(e_row['quarter_num'])
+                            seg, m, e_row['fiscal_year'], int(e_row['quarter_num']),
+                            e_row.get(bcol) if bcol else None, s_row.get(bcol) if bcol else None
                         )
                         
                         comp_level = governance['level']
@@ -208,10 +163,13 @@ def compute_competitive_gaps(
                             'gap_percentage': gap_pct if not is_blocked else None,
                             'gap_absolute_unadjusted_raw': gap_abs,
                             'gap_percentage_unadjusted_raw': gap_pct,
-                            'gap_direction': direction if not is_blocked else 'INCOMPARABLE_ACCOUNTING_BREAK',
+                            'gap_direction': direction if not is_blocked else ('INCOMPARABLE_ACCOUNTING_BREAK' if governance['is_flagged'] else 'BLOCKED_NOT_COMPARABLE'),
                             'is_flagged': governance['is_flagged'],
                             'comparability_rule_id': governance['rule_id'],
-                            'comparability_note': governance['note']
+                            'comparability_note': governance['note'],
+                            'comparability_verdict': governance.get('verdict'),
+                            'eternal_basis': e_row.get(bcol) if bcol else None,
+                            'swiggy_basis': s_row.get(bcol) if bcol else None
                         })
                         gap_id += 1
                         

@@ -313,6 +313,17 @@ class FoodIQApp {
       `).join('');
     }
 
+    // Sidebar Data Status: every value comes from the database via the API
+    const ds = data.data_status || {};
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = (v === null || v === undefined || v === '') ? '—' : v; };
+    setText('stat-live', ds.status);
+    setText('stat-docs', ds.source_documents);
+    setText('stat-pages', ds.total_pdf_pages !== undefined ? `${ds.total_pdf_pages} (${ds.source_pages_indexed})` : null);
+    setText('stat-obs', ds.metric_observations);
+    setText('stat-ingested', ds.last_ingestion_run);
+    setText('stat-corrected', ds.last_data_correction);
+    setText('stat-schema', ds.schema_revision ? `schema ${ds.schema_revision}` : null);
+
     // 2. Render Revenue Trend Combo Chart
     this.renderRevenueTrendChart(data.revenue_trend);
 
@@ -770,61 +781,28 @@ class FoodIQApp {
     if (btnEternal) btnEternal.classList.toggle('active', company === 'Eternal');
     if (btnSwiggy) btnSwiggy.classList.toggle('active', company === 'Swiggy');
 
-    // Populate Company Profile Summary
+    // Populate Company Profile Summary from company-level rows returned by the API (no client-side sums)
     const profileSummary = document.getElementById('company-profile-summary');
-    if (profileSummary && data.segments) {
-      const totFlow = data.segments.reduce((acc, s) => acc + (s.flow_val_cr || 0), 0);
-      const totRev = data.segments.reduce((acc, s) => acc + (s.reported_revenue_cr || 0), 0);
-      const totEbitda = data.segments.reduce((acc, s) => acc + (s.adj_ebitda_cr || 0), 0);
-      const doc = data.segments[0]?.source_doc || 'Audited Disclosure Filing';
-      const page = data.segments[0]?.source_page || 1;
-
+    if (profileSummary && data.company_totals) {
+      const t = data.company_totals;
+      const fmtCr = v => (v === null || v === undefined) ? 'Not in database' : `${v < 0 ? '(' : ''}₹${Math.round(Math.abs(v)).toLocaleString()} Cr${v < 0 ? ')' : ''}`;
+      const src = x => x.source_doc ? `${x.source_doc} p.${x.source_page}` : 'No source (value unavailable)';
+      const card = (x, extraClass) => `
+          <div class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-title">${x.label}</span>
+              <span class="badge ${x.value_type === 'REPORTED' ? 'badge-level-1' : 'badge-level-4'}">${x.value_type}</span>
+            </div>
+            <div class="kpi-card-metric ${extraClass || ''}">${fmtCr(x.value_cr)}</div>
+            <div class="kpi-card-footer">
+              ${x.source_doc ? `<a style="color:var(--color-primary); cursor:pointer; font-size:0.75rem;" onclick="app.showEvidenceModal('${x.source_doc}', 'Page ${x.source_page}')">📄 ${src(x)}</a>` : `<span class="kpi-footer-note">${src(x)}</span>`}
+            </div>
+          </div>`;
       profileSummary.innerHTML = `
         <div class="kpi-row-grid" style="margin-bottom:1rem;">
-          <div class="kpi-card">
-            <div class="kpi-card-header">
-              <span class="kpi-title">Consolidated Flow (${data.company_id === 'ETERNAL' ? 'NOV' : 'GOV'})</span>
-              <span class="badge badge-level-1">AUDITED</span>
-            </div>
-            <div class="kpi-card-metric">₹${Math.round(totFlow).toLocaleString()} Cr</div>
-            <div class="kpi-card-footer">
-              <span class="kpi-footer-note">${data.selected_quarter} Total Order Flow</span>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-card-header">
-              <span class="kpi-title">Reported Revenue</span>
-              <span class="badge badge-level-1">Ind AS 115</span>
-            </div>
-            <div class="kpi-card-metric">₹${Math.round(totRev).toLocaleString()} Cr</div>
-            <div class="kpi-card-footer">
-              <span class="kpi-footer-note">Net Operating Revenue</span>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-card-header">
-              <span class="kpi-title">Consolidated Adj. EBITDA</span>
-              <span class="badge ${totEbitda >= 0 ? 'badge-level-1' : 'badge-level-4'}">${totEbitda >= 0 ? 'PROFIT' : 'LOSS'}</span>
-            </div>
-            <div class="kpi-card-metric ${totEbitda < 0 ? 'negative' : ''}">₹${Math.round(totEbitda).toLocaleString()} Cr</div>
-            <div class="kpi-card-footer">
-              <span class="kpi-footer-note">Excludes ESOP & One-Offs</span>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-card-header">
-              <span class="kpi-title">Primary Filing Provenance</span>
-              <span class="badge badge-level-2">100% VERIFIED</span>
-            </div>
-            <div class="kpi-card-metric" style="font-size:0.95rem; font-family:var(--font-mono); color:var(--text-primary); word-break:break-all;">
-              p. ${page}
-            </div>
-            <div class="kpi-card-footer">
-              <a style="color:var(--color-primary); cursor:pointer; font-size:0.75rem;" onclick="app.showEvidenceModal('${doc}', 'Page ${page}')">
-                📄 ${doc.slice(0, 30)}...
-              </a>
-            </div>
-          </div>
+          ${card(t.flow)}
+          ${card(t.adjusted_revenue)}
+          ${card(t.adj_ebitda, (t.adj_ebitda.value_cr || 0) < 0 ? 'negative' : '')}
         </div>
       `;
     }
@@ -839,9 +817,10 @@ class FoodIQApp {
           <th>Flow Label</th>
           <th class="numeric">Flow (₹ Cr)</th>
           <th class="numeric">Revenue (₹ Cr)</th>
-          <th class="numeric">Take Rate %</th>
-          <th class="numeric">CM %</th>
+          <th class="numeric">Take Rate % (basis)</th>
+          <th class="numeric">CM % (basis)</th>
           <th class="numeric">Adj. EBITDA (₹ Cr)</th>
+          <th class="numeric">Adj. EBITDA margin (basis)</th>
           <th>Source Disclosure</th>
         </tr>
       `;
@@ -850,14 +829,15 @@ class FoodIQApp {
           <td><strong>${s.segment_name}</strong></td>
           <td><span class="badge ${s.flow_label === 'GOV' ? 'badge-level-2' : 'badge-level-1'}">${s.flow_label}</span></td>
           <td class="numeric num">${s.flow_val_cr ? s.flow_val_cr.toLocaleString() : '—'}</td>
-          <td class="numeric num">${s.reported_revenue_cr ? s.reported_revenue_cr.toLocaleString() : '—'}</td>
-          <td class="numeric num">${s.take_rate_pct ? s.take_rate_pct.toFixed(2) + '%' : '—'}</td>
+          <td class="numeric num">${s.adjusted_revenue_cr !== null && s.adjusted_revenue_cr !== undefined ? s.adjusted_revenue_cr.toLocaleString() : (s.statutory_revenue_cr !== null && s.statutory_revenue_cr !== undefined ? s.statutory_revenue_cr.toLocaleString() + ' (reported)' : '—')}</td>
+          <td class="numeric num">${s.take_rate_pct !== null && s.take_rate_pct !== undefined ? s.take_rate_pct.toFixed(2) + '% ' + app.basisLabel(s.take_rate_basis) : '—'}</td>
           <td class="numeric num ${s.contribution_margin_pct < 0 ? 'negative' : (s.contribution_margin_pct > 0 ? 'positive' : '')}">
-            ${s.contribution_margin_pct !== null && s.contribution_margin_pct !== undefined ? s.contribution_margin_pct.toFixed(1) + '%' : '—'}
+            ${s.contribution_margin_pct !== null && s.contribution_margin_pct !== undefined ? s.contribution_margin_pct.toFixed(1) + '% ' + app.basisLabel(s.contribution_margin_basis) : 'n/d'}
           </td>
           <td class="numeric num ${s.adj_ebitda_cr < 0 ? 'negative' : (s.adj_ebitda_cr > 0 ? 'positive' : '')}">
-            ${s.adj_ebitda_cr ? s.adj_ebitda_cr.toLocaleString() : '—'}
+            ${s.adj_ebitda_cr !== null && s.adj_ebitda_cr !== undefined ? s.adj_ebitda_cr.toLocaleString() : '—'}
           </td>
+          <td class="numeric num">${s.adj_ebitda_margin_pct !== null && s.adj_ebitda_margin_pct !== undefined ? s.adj_ebitda_margin_pct.toFixed(2) + '% ' + app.basisLabel(s.margin_basis) : '—'}</td>
           <td>
             <a style="color:var(--color-primary); cursor:pointer;" onclick="app.showEvidenceModal('${s.source_doc}', 'Page ${s.source_page}')">
               📄 ${s.source_doc} (p. ${s.source_page})
@@ -918,21 +898,25 @@ class FoodIQApp {
             <th>Company</th>
             <th>Segment</th>
             <th>Quarter Pair</th>
-            <th class="numeric">Take Rate Delta (bps)</th>
-            <th class="numeric">Volume Operating Leverage (bps)</th>
-            <th class="numeric">Cost Structure Shift (bps)</th>
-            <th class="numeric">Total Margin Delta (bps)</th>
+            <th>Margin (denominator)</th>
+            <th class="numeric">Margin from → to (%)</th>
+            <th class="numeric">Take-rate effect (bps)</th>
+            <th class="numeric">Unallocated cost effect (bps)</th>
+            <th class="numeric">Residual (bps)</th>
+            <th class="numeric">Total margin change (bps)</th>
           </tr>
         `;
         tbody.innerHTML = data.data.map(b => `
           <tr>
             <td><strong>${b.company}</strong></td>
             <td>${b.segment}</td>
-            <td>${b.from_quarter} → ${b.to_quarter}</td>
-            <td class="numeric num ${b.take_rate_delta_bps < 0 ? 'negative' : 'positive'}">${b.take_rate_delta_bps > 0 ? '+' : ''}${b.take_rate_delta_bps}</td>
-            <td class="numeric num ${b.volume_leverage_bps < 0 ? 'negative' : 'positive'}">${b.volume_leverage_bps > 0 ? '+' : ''}${b.volume_leverage_bps}</td>
-            <td class="numeric num ${b.cost_efficiency_bps < 0 ? 'negative' : 'positive'}">${b.cost_efficiency_bps > 0 ? '+' : ''}${b.cost_efficiency_bps}</td>
-            <td class="numeric num" style="font-weight:700;">${b.total_margin_delta_bps > 0 ? '+' : ''}${b.total_margin_delta_bps} bps</td>
+            <td>${b.quarter} vs prior quarter</td>
+            <td>${b.margin_metric === 'contribution_margin_pct' ? 'Contribution margin' : 'Adj. EBITDA margin'} <span class="badge badge-level-3">of ${String(b.topline_metric || '').replace('_cr', '').toUpperCase()}${b.company === 'Eternal' ? ', derived' : ''}</span></td>
+            <td class="numeric num">${b.previous_margin_pct ?? '—'} → ${b.current_margin_pct ?? '—'}</td>
+            <td class="numeric num ${b.take_rate_effect_bps < 0 ? 'negative' : 'positive'}">${b.take_rate_effect_bps ?? '—'}</td>
+            <td class="numeric num ${b.unallocated_cost_efficiency_bps < 0 ? 'negative' : 'positive'}">${b.unallocated_cost_efficiency_bps ?? '—'}</td>
+            <td class="numeric num">${b.bridge_residual_bps ?? '—'}</td>
+            <td class="numeric num" style="font-weight:700;">${b.delta_margin_bps ?? '—'} bps</td>
           </tr>
         `).join('');
       }
@@ -987,18 +971,19 @@ class FoodIQApp {
     const data = await this.apiGet('/competitive/gaps');
     const tbody = document.getElementById('competitive-gaps-tbody');
     if (tbody && data && data.gaps) {
+      const fmtv = v => (v === null || v === undefined) ? '—' : Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
       tbody.innerHTML = data.gaps.map(g => `
         <tr>
           <td><strong>${g.quarter}</strong></td>
           <td>${g.segment}</td>
-          <td>${g.comparison_metric}</td>
-          <td class="numeric num">${g.spread_value !== null ? g.spread_value : 'BLOCKED'}</td>
+          <td>${g.metric}${g.eternal_basis || g.swiggy_basis ? `<br><span style="font-size:0.7rem;color:var(--text-secondary);">E ${app.basisLabel(g.eternal_basis)} · S ${app.basisLabel(g.swiggy_basis)}</span>` : ''}</td>
+          <td class="numeric num">E ${fmtv(g.eternal_value)} · S ${fmtv(g.swiggy_value)}<br>${g.is_comparison_blocked ? '<strong>Gap blocked</strong>' : 'Gap ' + fmtv(g.gap_absolute)}</td>
           <td>
             <span class="badge ${g.comparability_level === 'LEVEL_1' ? 'badge-level-1' : (g.comparability_level === 'LEVEL_4' ? 'badge-level-4' : 'badge-level-3')}">
-              ${g.comparability_level}
+              ${g.comparability_verdict || g.comparability_level}
             </span>
           </td>
-          <td style="font-size:0.75rem; color:var(--text-secondary);">${g.governance_rule}</td>
+          <td style="font-size:0.75rem; color:var(--text-secondary);">${g.comparability_rule_id || ''}: ${g.comparability_note || ''}</td>
         </tr>
       `).join('');
     }
@@ -1192,20 +1177,29 @@ class FoodIQApp {
     document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
   }
 
+  basisLabel(basis) {
+    // Turns a recorded denominator code into a short label, e.g. 'of NOV (derived)'
+    if (!basis) return '';
+    const b = String(basis).toUpperCase();
+    const den = b.endsWith('B2C_GOV') ? 'B2C GOV' : b.endsWith('ADJUSTED_REVENUE') ? 'Adj. Revenue' : b.endsWith('GOV') ? 'GOV' : b.endsWith('NOV') ? 'NOV' : b.endsWith('REVENUE') ? 'Revenue' : b;
+    return `<span class="badge badge-level-3" title="${basis}">of ${den}${b.startsWith('DERIVED') ? ', derived' : ''}</span>`;
+  }
+
   showKpiModal(kpiId, title) {
     const modal = document.getElementById('modal-drilldown');
     const titleEl = document.getElementById('drilldown-title');
     const bodyEl = document.getElementById('drilldown-body');
+    const kpi = (this.cache.overviewData?.executive_kpis || []).find(k => k.id === kpiId);
     if (modal && titleEl && bodyEl) {
-      titleEl.textContent = `${title} — Metric Lineage & Provenance`;
+      titleEl.textContent = `${title} — Values and Sources`;
+      const rows = (kpi?.metrics || []).map(m => `
+        <tr><td>${m.label}</td><td class="numeric num">${m.value}</td><td>${m.value_type || '—'}</td><td>${m.basis || '—'}</td><td>${m.source || '—'}</td></tr>`).join('');
       bodyEl.innerHTML = `
         <div style="font-size:0.85rem; line-height:1.6;">
           <p><strong>Metric Code:</strong> <code>${kpiId}</code></p>
-          <p><strong>Accounting Treatment:</strong> Audited Indian Accounting Standards (Ind AS 115) with structural break annotations.</p>
-          <p><strong>Data Provenance:</strong> Extracted directly from company shareholder disclosures with 100% verified checksums.</p>
-          <div style="margin-top:1rem; padding:0.75rem; background:var(--bg-card-subtle); border-radius:4px; border:1px solid var(--border-color);">
-            Lineage chain verified against SQLite repository <code>foodiq.db</code> (Observation table).
-          </div>
+          <p>${kpi?.tooltip || ''}</p>
+          ${kpi?.calculation ? `<p><strong>Calculation:</strong> ${kpi.calculation}</p>` : ''}
+          <table class="data-table"><thead><tr><th>Item</th><th class="numeric">Value</th><th>Type</th><th>Basis</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table>
         </div>
       `;
       modal.classList.remove('hidden');
