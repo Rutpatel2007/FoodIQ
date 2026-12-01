@@ -1,0 +1,35 @@
+# FoodIQ CI: a failed critical step blocks the release. Tests run on a disposable copy of the database.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt pip-audit
+      - name: Dependency vulnerability audit
+        run: pip-audit -r requirements.txt
+      - name: Static checks (syntax and imports)
+        run: python -m compileall -q backend && python -c "import backend.app.main"
+      - name: Source archive present
+        run: test -d archive/FoodIQ_Eternal_Compact && test -d archive/FoodIQ_Swiggy_Compact || (echo "The CI runner needs the source archive (not in git); provide it as a cached artifact" && exit 1)
+      - name: Migrations on a copy, integrity, tests
+        env: { FOODIQ_ENV: test }
+        run: |
+          cp data/foodiq.db /tmp/ci.db
+          export DATABASE_URL=sqlite:////tmp/ci.db
+          python -m alembic -c backend/alembic.ini upgrade head
+          python -c "import sqlite3; assert sqlite3.connect('/tmp/ci.db').execute('PRAGMA integrity_check').fetchone()[0]=='ok'"
+          python -m pytest backend/tests -q -p no:cacheprovider
+      - name: Forecasting must stay retired
+        run: "! grep -rniE 'monte.?carlo|quarters.?to.?parity' backend/app --include=*.py | grep -v -e retired -e research_reports/core.py"
+  image:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production image
+        run: docker build -t foodiq:ci .
