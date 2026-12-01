@@ -151,21 +151,22 @@ def build_and_materialize_analytical_tables(db_path: Optional[str] = None) -> pd
         has_gov = gov is not None and not np.isnan(gov)
         ebitda_margin_basis = _pct_basis(ebitda_margin_src) if ebitda_margin_pct is not None else None
 
-        # Calculate margins for Eternal if not explicit
+        # Derived ratios follow the registry's derived contracts exactly (2026-12-02, Milestone 5): one basis per
+        # company, never a fallback to another measure. Eternal: % of NOV (DERIVED.ETERNAL.*_NOV); Swiggy: % of GOV
+        # (DERIVED.SWIGGY.TAKE_RATE_GOV). Blinkit revenue / NOV is not a take rate after the 1P switch (Q2FY26).
+        post_1p = comp == 'Eternal' and seg == 'QuickCommerce' and (int(fy[2:]), int(qn)) >= (26, 2)
         if comp == 'Eternal':
-            base_nov_gov = nov if has_nov else gov
-            if adj_ebitda is not None and base_nov_gov is not None and base_nov_gov > 0:
-                ebitda_margin_pct = round((adj_ebitda / base_nov_gov) * 100.0, 2)
-                ebitda_margin_basis = 'DERIVED_ADJ_EBITDA_OVER_NOV' if has_nov else 'DERIVED_ADJ_EBITDA_OVER_GOV'
-
-        # Take rate
-        take_rate = None
-        take_rate_basis = None
-        base_val = nov if has_nov else gov
-        if adj_rev is not None and base_val is not None and base_val > 0:
+            ebitda_margin_pct, ebitda_margin_basis = None, None
+            if adj_ebitda is not None and has_nov and nov > 0:
+                ebitda_margin_pct = round((adj_ebitda / nov) * 100.0, 2)
+                ebitda_margin_basis = 'DERIVED_ADJ_EBITDA_OVER_NOV'
+        take_rate, take_rate_basis = None, None
+        base_val, basis_name = (nov, 'NOV') if comp == 'Eternal' else (gov, 'GOV')
+        base_ok = has_nov if comp == 'Eternal' else has_gov
+        if adj_rev is not None and base_ok and base_val > 0 and not post_1p:
             take_rate = round((adj_rev / base_val) * 100.0, 2)
-            take_rate_basis = 'DERIVED_ADJ_REVENUE_OVER_NOV' if has_nov else 'DERIVED_ADJ_REVENUE_OVER_GOV'
-            
+            take_rate_basis = f'DERIVED_ADJ_REVENUE_OVER_{basis_name}'
+
         nov_pct_gov, _ = _first_reported(val_map, ['swiggy_nov_pct_of_gov'])
         if nov_pct_gov is None and has_gov and has_nov and gov > 0:
             nov_pct_gov = round((nov / gov) * 100.0, 1)

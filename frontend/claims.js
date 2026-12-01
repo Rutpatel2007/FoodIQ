@@ -4,6 +4,11 @@
  * /api/v1/claims. The browser computes nothing financial. Final verdicts are set only by a named reviewer.
  */
 Object.assign(research, {
+  canRole(role) {
+    const order = ['viewer', 'analyst', 'reviewer', 'admin'];
+    const u = window.foodiqAuth && window.foodiqAuth.user;
+    return !!u && order.indexOf(u.role) >= order.indexOf(role);
+  },
   claimVerdictBadge(v, final) {
     if (!v) return '<span class="badge badge-level-3">not evaluated</span>';
     const cls = { CORRECT: 'badge-level-1', CORRECT_WITH_QUALIFICATION: 'badge-level-2', MISLEADING: 'badge-level-3', UNSUPPORTED: 'badge-level-3',
@@ -93,8 +98,9 @@ Object.assign(research, {
       <h4 style="margin:0.8rem 0 0.3rem;">Checks (${(ev.checks || []).length}) · engine ${this.esc(ev.engine_version || '')} · ${this.esc(ev.evaluated_at || '')}</h4>
       <table class="data-table" style="width:100%; font-size:0.8rem;"><tbody>${(ev.checks || []).map(r => this.checkRow(r)).join('') || '<tr><td>No structured checks yet.</td></tr>'}</tbody></table>
       <h4 style="margin:0.8rem 0 0.3rem;">Review</h4>
+      ${this.canRole('reviewer') ? '' : '<div style="color:var(--text-secondary)">Reviewing needs the reviewer role; your account can read the audit only.</div><div style="display:none">'}
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:0.4rem;">
-        <input id="rv-name" placeholder="Your name (required)" class="form-input">
+        <span style="align-self:center;">Reviewer: <strong>${this.esc((window.foodiqAuth && foodiqAuth.user && foodiqAuth.user.display_name) || '')}</strong></span>
         <select id="rv-action" class="form-input" onchange="document.getElementById('rv-verdict').style.display=this.value==='OVERRIDE'?'':'none'">
           <option value="APPROVE">Approve the proposed verdict</option><option value="OVERRIDE">Override the verdict</option>
           <option value="RETURN_FOR_EVIDENCE">Return for evidence</option><option value="REOPEN">Reopen</option></select>
@@ -103,7 +109,7 @@ Object.assign(research, {
       <textarea id="rv-reason" class="form-input" rows="2" style="width:100%; margin-top:0.4rem;" placeholder="Reason (required to override or return for evidence)"></textarea>
       <textarea id="rv-correction" class="form-input" rows="2" style="width:100%; margin-top:0.3rem;" placeholder="Correction or qualification to publish with the verdict (optional)"></textarea>
       <button class="btn-primary-action" style="width:auto; margin-top:0.3rem;" onclick="research.submitReview('${this.esc(c.claim_id)}')">Record review</button>
-      <span id="rv-msg" style="margin-left:0.6rem;"></span>
+      <span id="rv-msg" style="margin-left:0.6rem;"></span>${this.canRole('reviewer') ? '' : '</div>'}
       <h4 style="margin:0.8rem 0 0.3rem;">History (append-only)</h4>
       <table class="data-table" style="width:100%; font-size:0.76rem;"><thead><tr><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Status</th><th>Proposed → final</th><th>Reason / change</th></tr></thead><tbody>
       ${(c.history || []).map(h => `<tr><td>${this.esc(h.created_at)}</td><td>${this.esc(h.actor)} <span style="color:var(--text-muted)">(${this.esc(h.actor_type)})</span></td><td>${this.esc(h.action)}</td>
@@ -118,7 +124,7 @@ Object.assign(research, {
   },
 
   async submitReview(id) {
-    const body = { reviewer: document.getElementById('rv-name').value.trim(), action: document.getElementById('rv-action').value,
+    const body = { action: document.getElementById('rv-action').value,
                    reason: document.getElementById('rv-reason').value.trim() || null, correction: document.getElementById('rv-correction').value.trim() || null };
     if (body.action === 'OVERRIDE') body.final_verdict = document.getElementById('rv-verdict').value;
     const r = await this.post('/claims/' + encodeURIComponent(id) + '/review', body);
@@ -133,7 +139,7 @@ Object.assign(research, {
     if (!open) return;
     document.getElementById('claims-form').innerHTML = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0.4rem;">
-        <input id="cf-by" class="form-input" placeholder="Your name (required)">
+
         <input id="cf-source" class="form-input" placeholder="Publication / source (required)">
         <input id="cf-author" class="form-input" placeholder="Author or publisher">
         <input id="cf-date" class="form-input" type="date" title="Publication date">
@@ -158,7 +164,7 @@ Object.assign(research, {
     if (v('cf-checks')) {
       try { checks = JSON.parse(v('cf-checks')); } catch (e) { document.getElementById('cf-msg').innerHTML = '<span style="color:var(--color-negative)">Checks are not valid JSON.</span>'; return; }
     }
-    const body = { submitted_by: v('cf-by'), claim_text: document.getElementById('cf-text').value, claim_source: v('cf-source'),
+    const body = { claim_text: document.getElementById('cf-text').value, claim_source: v('cf-source'),
                    claim_source_type: v('cf-srctype'), claim_author: v('cf-author') || null, publication_date: v('cf-date') || null,
                    company: v('cf-company'), claim_type: v('cf-type'), reporting_period: v('cf-period') || null, claim_source_ref: v('cf-ref') || null,
                    checks_json: checks };

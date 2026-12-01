@@ -4,12 +4,13 @@ be marked VERIFIED, stored with versions and a data fingerprint, and exported as
 """
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from backend.app.research_reports import service
 from backend.app.research_reports.builders import ReportInputError
+from backend.app.security.auth import audit
 
 router = APIRouter()
 
@@ -21,7 +22,7 @@ def _ok(data):
 class GenerateIn(BaseModel):
     report_type: str = Field(..., max_length=40)
     params: Dict[str, Any] = Field(default_factory=dict)
-    actor: str = Field(..., min_length=2, max_length=96)
+    actor: Optional[str] = Field(None, max_length=96, description="Ignored: the signed-in user is recorded")
 
 
 @router.get("/research-reports/types", summary="Report types and their parameters")
@@ -35,9 +36,12 @@ def list_reports(report_type: Optional[str] = None):
 
 
 @router.post("/research-reports", summary="Generate, validate and store a report")
-def generate(body: GenerateIn):
+def generate(body: GenerateIn, request: Request):
+    u = request.state.user
     try:
-        return _ok(service.generate(body.report_type, body.params, body.actor))
+        out = service.generate(body.report_type, body.params, f"{u['display_name']} ({u['username']})")
+        audit(u["username"], "REPORT_GENERATED", out["report_id"], after={"type": body.report_type, "validation": out["validation_status"]})
+        return _ok(out)
     except ReportInputError as e:
         raise HTTPException(status_code=422, detail=str(e))
 

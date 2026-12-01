@@ -9,7 +9,8 @@ Exposes REST endpoints for:
 - Research Impact Analysis
 """
 
-from fastapi import APIRouter, Query, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, Query, HTTPException, UploadFile, File, Form, Request
+from backend.app.security.auth import audit
 from pydantic import BaseModel, Field
 from typing import Dict, List, Optional, Any
 
@@ -54,6 +55,7 @@ def get_disclosure_register() -> Dict[str, Any]:
 
 @router.post("/upload", summary="Controlled Disclosure Upload & Ingestion")
 async def upload_disclosure(
+    request: Request,
     company_id: str = Form(..., description="'ETERNAL' or 'SWIGGY'"),
     document_title: str = Form(..., description="Filing title"),
     document_category: str = Form("Shareholder Letter", description="Category: Shareholder Letter, Results, etc."),
@@ -75,24 +77,31 @@ async def upload_disclosure(
         file_name=file.filename or "uploaded_filing.pdf",
         source_url=source_url
     )
+    audit(request.state.user["username"], "DISCLOSURE_UPLOADED", res.get("disclosure_id"), detail=res.get("status"))
+    if res.get("status") == "REJECTED":
+        raise HTTPException(status_code=422, detail=res["message"])
     if res.get("status") == "DUPLICATE_REJECTED":
         raise HTTPException(status_code=409, detail=res["message"])
     return sanitize_for_json(res)
 
 
 @router.post("/{disclosure_id}/approve", summary="Analyst Approval & Database Promotion")
-def approve_disclosure(disclosure_id: str, req: ApproveRequest) -> Dict[str, Any]:
-    """Promotes an uploaded disclosure to APPROVED status."""
-    res = approve_disclosure_ingestion(disclosure_id, analyst=req.analyst)
+def approve_disclosure(disclosure_id: str, req: ApproveRequest, request: Request) -> Dict[str, Any]:
+    """Promotes an uploaded disclosure to APPROVED status (the signed-in administrator is recorded)."""
+    u = request.state.user
+    res = approve_disclosure_ingestion(disclosure_id, analyst=f"{u['display_name']} ({u['username']})")
+    audit(u["username"], "DISCLOSURE_APPROVED", disclosure_id, after={"status": res.get("status")})
     if res.get("status") == "ERROR":
         raise HTTPException(status_code=404, detail=res["message"])
     return sanitize_for_json(res)
 
 
 @router.post("/{disclosure_id}/rollback", summary="Rollback Unapproved Ingestion")
-def rollback_disclosure(disclosure_id: str, req: RollbackRequest) -> Dict[str, Any]:
-    """Rolls back an unapproved or erroneous disclosure."""
-    res = rollback_disclosure_ingestion(disclosure_id, reason=req.reason, analyst=req.analyst)
+def rollback_disclosure(disclosure_id: str, req: RollbackRequest, request: Request) -> Dict[str, Any]:
+    """Rolls back an unapproved or erroneous disclosure (the signed-in administrator is recorded)."""
+    u = request.state.user
+    res = rollback_disclosure_ingestion(disclosure_id, reason=req.reason, analyst=f"{u['display_name']} ({u['username']})")
+    audit(u["username"], "DISCLOSURE_ROLLED_BACK", disclosure_id, detail=req.reason)
     if res.get("status") == "ERROR":
         raise HTTPException(status_code=404, detail=res["message"])
     return sanitize_for_json(res)

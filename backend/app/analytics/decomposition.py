@@ -83,10 +83,10 @@ def compute_waterfall_decomposition(
             residual = round(delta_val - sum_model, 2)
             
             # Percentage attributions
-            vol_pct = round((vol_eff / delta_val) * 100.0, 1) if delta_val != 0 else 0.0
-            basket_pct = round((basket_eff / delta_val) * 100.0, 1) if delta_val != 0 else 0.0
-            interaction_pct = round((interaction_eff / delta_val) * 100.0, 1) if delta_val != 0 else 0.0
-            residual_pct = round((residual / delta_val) * 100.0, 1) if delta_val != 0 else 0.0
+            vol_pct = round((vol_eff / delta_val) * 100.0, 1) if delta_val != 0 else None  # share of a zero change is undefined, not 0
+            basket_pct = round((basket_eff / delta_val) * 100.0, 1) if delta_val != 0 else None  # share of a zero change is undefined, not 0
+            interaction_pct = round((interaction_eff / delta_val) * 100.0, 1) if delta_val != 0 else None  # share of a zero change is undefined, not 0
+            residual_pct = round((residual / delta_val) * 100.0, 1) if delta_val != 0 else None  # share of a zero change is undefined, not 0
             
             # Dominant driver logic
             if abs(vol_eff) > max(abs(basket_eff), abs(interaction_eff)):

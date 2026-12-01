@@ -8,6 +8,7 @@ Rules enforced here:
 * If a re-evaluation changes the proposed verdict of a reviewed claim, the claim returns to AWAITING_REVIEW.
 """
 import json
+import re
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -122,7 +123,8 @@ def create_claim(data: Dict[str, Any], created_by: str, db_path: Optional[str] =
 def review(claim_id: str, reviewer: str, action: str, final_verdict: Optional[str] = None, reason: Optional[str] = None,
            correction: Optional[str] = None, db_path: Optional[str] = None) -> Dict[str, Any]:
     reviewer = (reviewer or "").strip()
-    if not reviewer or reviewer.lower().startswith(("foodiq claim engine", "system", "ai", "claude")):
+    first = re.split(r"[\s(]", reviewer.lower(), 1)[0] if reviewer else ""
+    if not reviewer or reviewer.lower().startswith("foodiq claim engine") or first in ("system", "ai", "claude", "assistant", "bot"):
         raise ClaimError("A named human reviewer is required; system and AI actors cannot finalise a verdict")
     if action not in ("APPROVE", "OVERRIDE", "RETURN_FOR_EVIDENCE", "REOPEN"):
         raise ClaimError("action must be APPROVE, OVERRIDE, RETURN_FOR_EVIDENCE or REOPEN")

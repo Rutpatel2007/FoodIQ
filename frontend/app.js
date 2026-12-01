@@ -1270,5 +1270,6 @@ class FoodIQApp {
 // Global App Instance Initialization
 const app = new FoodIQApp();
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.FOODIQ_SIGNED_IN === false) return;  // auth.js shows the sign-in form instead
   app.init();
 });

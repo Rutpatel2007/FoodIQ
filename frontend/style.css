@@ -1285,3 +1285,15 @@ html, body {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* ---------------- Sign-in (Productisation 3) ---------------- */
+#foodiq-login { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: var(--bg-main, #F4F6F9); padding: 16px; }
+.login-card { width: 100%; max-width: 380px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 28px 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 12px; }
+.login-card h1 { margin: 0; font-size: 1.4rem; color: var(--text-primary); }
+.login-card label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text-secondary); }
+.login-card input { padding: 0.55rem 0.6rem; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem; }
+.login-sub, .login-foot { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+.login-msg { margin: 0; font-size: 0.8rem; color: var(--color-warning, #b45309); }
+.login-error { margin: 0; min-height: 1em; font-size: 0.8rem; color: var(--color-negative, #b91c1c); }
+.sidebar-user { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.75rem; color: #CBD5E1; }
+.sidebar-signout { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #E2E8F0; border-radius: 4px; padding: 2px 8px; font-size: 0.72rem; cursor: pointer; }

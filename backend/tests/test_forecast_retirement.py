@@ -195,8 +195,8 @@ def test_derived_ratios_expose_their_basis_and_reproduce():
     assert tr.take_rate_basis.notna().all()
     for _, r in tr.iterrows():
         denom = r["nov_cr"] if r["take_rate_basis"].endswith("_NOV") else r["gov_cr"]
-        if r["take_rate_basis"].endswith("_GOV"):
-            assert pd.isna(r["nov_cr"]), "GOV basis used although NOV was available"
+        # one basis per company, matching the registry's derived contracts (2026-12-02): Eternal NOV, Swiggy GOV
+        assert r["take_rate_basis"].endswith("_NOV" if r["company"] == "Eternal" else "_GOV")
         assert r["take_rate_pct"] == pytest.approx(round(r["adj_revenue_cr"] / denom * 100, 2), abs=0.01)
 
 
@@ -248,3 +248,10 @@ def test_observation_lineage_still_resolves(obs):
         oid = conn.execute("SELECT observation_id FROM metric_observations LIMIT 1").fetchone()[0]
     res = client.get(f"/api/v1/observations/{oid}/lineage")
     assert res.status_code == 200
+
+
+def test_blinkit_take_rate_is_not_shown_after_the_1p_switch():
+    df = get_analytical_df()
+    qc = df[(df.company == "Eternal") & (df.segment == "QuickCommerce")]
+    post = qc[qc.apply(lambda r: (int(r.fiscal_year[2:]), int(r.quarter_num)) >= (26, 2), axis=1)]
+    assert len(post) and post.take_rate_pct.isna().all()

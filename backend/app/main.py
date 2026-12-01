@@ -1,6 +1,7 @@
 """
 FoodIQ Competitive Intelligence Engine - FastAPI Application
 """
+import logging
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,25 +32,39 @@ from backend.app.api.v1 import (
     retired
 )
 
+from backend.app.security.middleware import SecurityMiddleware
+from backend.app.security.startup import check_or_exit, environment
+from backend.app.api.v1 import auth as auth_api
+
+FOODIQ_VERSION = "2.0.0-rc1"
+logging.basicConfig(level=os.getenv("FOODIQ_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+_DOCS = environment() != "production" or os.getenv("FOODIQ_DOCS_PUBLIC", "false").lower() == "true"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description="Research-grade financial and competitive intelligence engine for Eternal Limited and Swiggy Limited disclosures.",
-    version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc"
+    description="Evidence-backed financial intelligence and comparability platform for Eternal Limited and Swiggy Limited disclosures.",
+    version=FOODIQ_VERSION,
+    docs_url="/docs" if _DOCS else None,
+    redoc_url="/redoc" if _DOCS else None,
+    openapi_url="/openapi.json" if _DOCS else None,
 )
 
-# CORS middleware for Next.js frontend integration
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Same-origin application: cross-origin access is off unless FOODIQ_CORS_ORIGINS lists trusted origins
+_origins = [o.strip() for o in os.getenv("FOODIQ_CORS_ORIGINS", "").split(",") if o.strip()]
+if _origins:
+    app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_credentials=True, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type", "X-FoodIQ-CSRF"])
+app.add_middleware(SecurityMiddleware, docs_public=environment() != "production")
+
+
+@app.on_event("startup")
+def _validate_configuration():
+    check_or_exit()
+
 
 # Register v1 API routes
 app.include_router(health.router, prefix=settings.API_V1_PREFIX, tags=["System Health"])
+app.include_router(auth_api.router, prefix=settings.API_V1_PREFIX, tags=["Accounts, Sessions & Audit"])
 app.include_router(companies.router, prefix=settings.API_V1_PREFIX, tags=["Companies"])
 app.include_router(documents.router, prefix=settings.API_V1_PREFIX, tags=["Source Documents"])
 app.include_router(segments.router, prefix=settings.API_V1_PREFIX, tags=["Business Segments"])

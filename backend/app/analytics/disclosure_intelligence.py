@@ -19,6 +19,8 @@ Implements:
 """
 
 import os
+import re
+from pathlib import Path
 import sys
 import json
 import sqlite3
@@ -172,6 +174,9 @@ def get_disclosure_monitoring_overview(db_path: Optional[str] = None) -> Dict[st
     })
 
 
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+
+
 def register_new_disclosure(
     company_id: str,
     document_title: str,
@@ -206,11 +211,23 @@ def register_new_disclosure(
             "sha256_checksum": checksum
         }
         
-    disc_id = f"DISC-{company_id.upper()}-{reporting_period.replace(' ', '')}-{uuid.uuid4().hex[:4]}"
-    saved_rel_path = f"data/uploads/{file_name}"
-    os.makedirs(os.path.dirname(os.path.abspath(saved_rel_path)), exist_ok=True)
-    with open(saved_rel_path, "wb") as f:
+    # Security (2026-12-02): the client-supplied file name is never used as a path. Files are stored under
+    # data/uploads/<disclosure id>.pdf, only PDFs up to MAX_UPLOAD_BYTES are accepted, and the stored location is
+    # relative to the project (no absolute paths are returned to clients).
+    if company_id.upper() not in ("ETERNAL", "SWIGGY"):
+        conn.close()
+        return {"status": "REJECTED", "message": "company_id must be ETERNAL or SWIGGY"}
+    if not file_content_bytes.startswith(b"%PDF-") or len(file_content_bytes) > MAX_UPLOAD_BYTES:
+        conn.close()
+        return {"status": "REJECTED", "message": f"Only PDF files up to {MAX_UPLOAD_BYTES // (1024 * 1024)} MB are accepted"}
+    safe_period = re.sub(r"[^A-Za-z0-9]", "", reporting_period)[:16]
+    disc_id = f"DISC-{company_id.upper()}-{safe_period}-{uuid.uuid4().hex[:8]}"
+    upload_dir = Path(_get_sqlite_path(db_path)).resolve().parent / "uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    stored = upload_dir / f"{disc_id}.pdf"
+    with open(stored, "wb") as f:
         f.write(file_content_bytes)
+    saved_rel_path = f"uploads/{stored.name}"
         
     # Analyze research impact of new filing
     research_impact = analyze_research_impact(company_id, reporting_period)

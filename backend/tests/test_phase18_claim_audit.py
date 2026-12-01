@@ -115,13 +115,15 @@ def test_api_lists_filters_and_summarises_with_denominators():
 
 def test_review_requires_a_named_human_and_a_reason_to_override():
     cid = "CLM-SW-003"
-    assert client.post(f"/api/v1/claims/{cid}/review", json={"reviewer": "AI assistant", "action": "APPROVE"}).status_code == 422
-    assert client.post(f"/api/v1/claims/{cid}/review", json={"reviewer": "Analyst One", "action": "OVERRIDE", "final_verdict": "INCORRECT"}).status_code == 422
+    with pytest.raises(store.ClaimError):  # system and AI actors can never finalise a verdict
+        store.review(cid, "AI assistant", "APPROVE")
+    assert client.post(f"/api/v1/claims/{cid}/review", json={"action": "OVERRIDE", "final_verdict": "INCORRECT"}).status_code == 422
     before = len(claim(cid)["history"])
-    r = client.post(f"/api/v1/claims/{cid}/review", json={"reviewer": "Analyst One", "action": "APPROVE", "reason": "Checked both pages"}).json()["data"]
+    # the reviewer named in the body is ignored: the signed-in user is recorded (2026-12-02)
+    r = client.post(f"/api/v1/claims/{cid}/review", json={"reviewer": "AI assistant", "action": "APPROVE", "reason": "Checked both pages"}).json()["data"]
     assert r["reviewer_status"] == "REVIEWED" and r["final_verdict"] == r["proposed_verdict"]
     h = r["history"][-1]
-    assert len(r["history"]) == before + 1 and h["actor"] == "Analyst One" and h["actor_type"] == "HUMAN" and h["action"] == "APPROVE"
+    assert len(r["history"]) == before + 1 and h["actor"] == "Test Administrator (test-admin)" and h["actor_type"] == "HUMAN" and h["action"] == "APPROVE"
     assert h["evidence_refs"]  # evidence references recorded with the decision
 
 
@@ -130,6 +132,7 @@ def test_override_and_history_are_retained():
     r = client.post(f"/api/v1/claims/{cid}/review", json={"reviewer": "Analyst Two", "action": "OVERRIDE", "final_verdict": "CORRECT_WITH_QUALIFICATION",
                                                          "reason": "Store-day measure uses period-end stores", "correction": "Derived with period-end stores."}).json()["data"]
     assert r["final_verdict"] == "CORRECT_WITH_QUALIFICATION" and r["correction"] == "Derived with period-end stores."
+    assert r["history"][-1]["actor"] == "Test Administrator (test-admin)"
     assert r["history"][-1]["changes"].startswith("Verdict changed from proposed CORRECT")
     r2 = client.post(f"/api/v1/claims/{cid}/evaluate").json()["data"]  # same evidence: the reviewed verdict stands
     assert r2["reviewer_status"] == "REVIEWED" and r2["history"][-1]["actor_type"] == "SYSTEM"

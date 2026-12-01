@@ -6,11 +6,12 @@ POST /claims/{id}/review; every action is appended to the claim's history.
 """
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backend.app.claims import store
 from backend.app.claims.engine import CHECKS, VERDICTS
+from backend.app.security.auth import audit
 
 router = APIRouter()
 
@@ -37,11 +38,11 @@ class ClaimIn(BaseModel):
     source_references: Optional[List[str]] = None
     evaluation_method: Optional[str] = Field(None, max_length=2000)
     limitations: Optional[str] = Field(None, max_length=2000)
-    submitted_by: str = Field(..., min_length=2, max_length=96)
+    submitted_by: Optional[str] = Field(None, max_length=96, description="Ignored when signed in: the session user is recorded")
 
 
 class ReviewIn(BaseModel):
-    reviewer: str = Field(..., min_length=2, max_length=96)
+    reviewer: Optional[str] = Field(None, max_length=96, description="Ignored: the signed-in user is the reviewer")
     action: str = Field(..., pattern="^(APPROVE|OVERRIDE|RETURN_FOR_EVIDENCE|REOPEN)$")
     final_verdict: Optional[str] = None
     reason: Optional[str] = Field(None, max_length=4000)
@@ -74,11 +75,14 @@ def get_claim(claim_id: str):
 
 
 @router.post("/claims", summary="Enter a claim with its exact wording (evaluated immediately, left awaiting review)")
-def create_claim(body: ClaimIn):
+def create_claim(body: ClaimIn, request: Request):
     data = body.model_dump()
-    who = data.pop("submitted_by")
+    data.pop("submitted_by")
+    u = request.state.user
     try:
-        return _ok(store.create_claim(data, created_by=who))
+        out = store.create_claim(data, created_by=f"{u['display_name']} ({u['username']})")
+        audit(u["username"], "CLAIM_CREATED", out["claim_id"], after={"proposed_verdict": out["proposed_verdict"]})
+        return _ok(out)
     except store.ClaimError as e:
         raise HTTPException(status_code=422, detail=str(e))
 
@@ -92,9 +96,14 @@ def evaluate_claim(claim_id: str):
 
 
 @router.post("/claims/{claim_id}/review", summary="Human review: approve, override (with reason), return for evidence or reopen")
-def review_claim(claim_id: str, body: ReviewIn):
+def review_claim(claim_id: str, body: ReviewIn, request: Request):
+    u = request.state.user
+    before = store.get_claim(claim_id)
     try:
-        return _ok(store.review(claim_id, body.reviewer, body.action, body.final_verdict, body.reason, body.correction))
+        out = store.review(claim_id, f"{u['display_name']} ({u['username']})", body.action, body.final_verdict, body.reason, body.correction)
+        audit(u["username"], "CLAIM_REVIEWED", claim_id, before={"status": before["reviewer_status"], "final": before["final_verdict"]} if before else None,
+              after={"status": out["reviewer_status"], "final": out["final_verdict"], "action": body.action}, detail=body.reason)
+        return _ok(out)
     except store.ClaimError as e:
         code = 404 if str(e) == "Unknown claim" else 422
         raise HTTPException(status_code=code, detail=str(e))

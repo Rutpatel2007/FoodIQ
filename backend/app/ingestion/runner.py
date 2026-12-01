@@ -33,6 +33,11 @@ from backend.app.services.governance_service import ComparabilityGovernanceEngin
 def run_full_ingestion() -> Dict[str, Any]:
     # Ensure database schema is created
     Base.metadata.create_all(bind=engine)
+    # audit_events is append-only at the database level (also created by alembic p21a)
+    with engine.begin() as _c:
+        from sqlalchemy import text as _text
+        _c.execute(_text("CREATE TRIGGER IF NOT EXISTS audit_events_no_update BEFORE UPDATE ON audit_events BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END"))
+        _c.execute(_text("CREATE TRIGGER IF NOT EXISTS audit_events_no_delete BEFORE DELETE ON audit_events BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END"))
     db = SessionLocal()
 
     run_id = f"RUN-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}"
@@ -73,6 +78,14 @@ def run_full_ingestion() -> Dict[str, Any]:
             print("Registry seed:", seed_all(_conn))
     except Exception as exc:  # never fail ingestion because of reference seeding; report it
         print("Registry seed skipped:", exc)
+
+    # Materialised analytical tables (metrics, competitive_gaps, guidance_log) are derived from the observations;
+    # rebuild them so a fresh or migrated database never serves stale derived values
+    try:
+        from backend.app.analytics.repository import build_and_materialize_analytical_tables
+        build_and_materialize_analytical_tables()
+    except Exception as exc:
+        print("Analytical tables not rebuilt:", exc)
 
     # Phase 18: curated published-claim sample (new claims only; reviewed claims and their history are never touched)
     try:

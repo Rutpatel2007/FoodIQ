@@ -6,6 +6,7 @@ from backend.app.models.management import ManagementGuidance, GuidanceOutcome, M
 from backend.app.models.registry import MetricContract, MetricContractVersion, StructuralBreak, ComparabilityEvaluation, Commitment
 from backend.app.models.claims import PublishedClaim, ClaimReview
 from backend.app.models.research_reports import ResearchReport
+from backend.app.models.security import User, Session, AuditEvent
 
 __all__ = [
     "Base",
@@ -32,5 +33,8 @@ __all__ = [
     "Commitment",
     "PublishedClaim",
     "ClaimReview",
-    "ResearchReport"
+    "ResearchReport",
+    "User",
+    "Session",
+    "AuditEvent"
 ]

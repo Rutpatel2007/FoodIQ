@@ -680,7 +680,6 @@
               <label style="display:block;margin-bottom:0.3rem;">Report type
                 <select id="rr-type" class="form-input" style="width:100%;" onchange="research.renderReportParams()"></select></label>
               <div id="rr-params"></div>
-              <input id="rr-actor" class="form-input" style="width:100%;margin-top:0.4rem;" placeholder="Your name (recorded with the report)">
               <button class="btn-primary-action" style="margin-top:0.5rem;" onclick="research.generateResearchReport()">Generate and validate</button>
               <div id="rr-msg" style="margin-top:0.4rem;"></div>
             </div></div>
@@ -892,6 +891,7 @@
 
   </div>
 
+  <script src="/static/auth.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/research.js"></script>
   <script src="/static/claims.js"></script>

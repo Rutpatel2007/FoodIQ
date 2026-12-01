@@ -52,6 +52,7 @@ Object.assign(research, {
   },
 
   async generateResearchReport() {
+    if (!this.canRole('analyst')) { document.getElementById('rr-msg').textContent = 'Generating reports needs the analyst role; your account can open stored reports.'; return; }
     const type = document.getElementById('rr-type').value;
     const t = this.cache.reportTypes.find(x => x.report_type === type);
     const params = {};
@@ -62,7 +63,7 @@ Object.assign(research, {
     }
     const msg = document.getElementById('rr-msg');
     msg.textContent = 'Generating and validating…';
-    const r = await this.post('/research-reports', { report_type: type, params, actor: document.getElementById('rr-actor').value.trim() });
+    const r = await this.post('/research-reports', { report_type: type, params });
     if (r.__error) { msg.innerHTML = `<span style="color:var(--color-negative)">${this.esc(r.__error.replace(/^Error: /, ''))}</span>`; return; }
     msg.textContent = '';
     await this.renderReportList();
