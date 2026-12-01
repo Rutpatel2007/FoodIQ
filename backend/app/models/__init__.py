@@ -5,6 +5,7 @@ from backend.app.models.governance import ComparabilityRule, DataQualityFlag, So
 from backend.app.models.management import ManagementGuidance, GuidanceOutcome, ManagementCommentary, StrategicInitiative
 from backend.app.models.registry import MetricContract, MetricContractVersion, StructuralBreak, ComparabilityEvaluation, Commitment
 from backend.app.models.claims import PublishedClaim, ClaimReview
+from backend.app.models.research_reports import ResearchReport
 
 __all__ = [
     "Base",
@@ -30,5 +31,6 @@ __all__ = [
     "ComparabilityEvaluation",
     "Commitment",
     "PublishedClaim",
-    "ClaimReview"
+    "ClaimReview",
+    "ResearchReport"
 ]

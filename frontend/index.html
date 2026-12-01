@@ -136,19 +136,10 @@
         </button>
 
         <!-- 9. Report Studio -->
-        <div class="nav-group" id="group-reports">
-          <div class="nav-group-header" onclick="app.toggleNavGroup('group-reports')">
-            <div class="nav-group-label">
-              <span class="nav-item-icon">📄</span>
-              <span>Report Studio</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
-          </div>
-          <div class="nav-sub-items">
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-reports', 'generate')">Generate Research Report</a>
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-reports', 'export')">Export to PDF / HTML</a>
-          </div>
-        </div>
+        <button class="sidebar-nav-item" data-pane="tab-reports" onclick="app.switchTab('tab-reports')">
+          <span class="nav-item-icon">📄</span>
+          <span>Research Reports</span>
+        </button>
       </div>
 
       <!-- Bottom Data Status Card in Sidebar -->
@@ -680,53 +671,22 @@
              10. REPORT STUDIO WORKSPACE
              ========================================================================= -->
         <section id="tab-reports" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Institutional Report Studio</h1>
-              <div class="workspace-subtitle">Generate comprehensive, audit-verified equity research reports with verified primary citations</div>
-            </div>
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Research &amp; Decision Reports</h1>
+            <div class="workspace-subtitle">Reports built from verified data: every figure is labelled (reported, calculated, management, interpretation, unavailable), cited to a PDF page or a recorded calculation, validated before it can be marked verified, and versioned.</div>
+          </div></div>
+          <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:1rem;" class="claims-grid">
+            <div class="card"><div class="card-header"><div class="card-title">New report</div></div><div class="card-body" style="font-size:0.82rem;">
+              <label style="display:block;margin-bottom:0.3rem;">Report type
+                <select id="rr-type" class="form-input" style="width:100%;" onchange="research.renderReportParams()"></select></label>
+              <div id="rr-params"></div>
+              <input id="rr-actor" class="form-input" style="width:100%;margin-top:0.4rem;" placeholder="Your name (recorded with the report)">
+              <button class="btn-primary-action" style="margin-top:0.5rem;" onclick="research.generateResearchReport()">Generate and validate</button>
+              <div id="rr-msg" style="margin-top:0.4rem;"></div>
+            </div></div>
+            <div class="card"><div class="card-header"><div class="card-title">Stored reports</div></div><div class="card-body" id="rr-list" style="font-size:0.8rem; max-height:40vh; overflow:auto;">Loading…</div></div>
           </div>
-
-          <div class="middle-row-grid" style="grid-template-columns: 4fr 8fr;">
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">Report Configuration</div>
-              </div>
-              <div class="card-body">
-                <div class="form-group">
-                  <label>Report Template</label>
-                  <select id="report-type-select">
-                    <option value="executive_overview" selected>Executive Competitive Briefing</option>
-                    <option value="quick_commerce_deep_dive">Quick Commerce Unit Economics Audit</option>
-                    <option value="management_credibility_audit">Management Guidance Credibility Report</option>
-                    <option value="statistical_evidence_pack">Econometric & Quantitative Research Pack</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Target Company</label>
-                  <select id="report-company-select">
-                    <option value="ALL" selected>Consolidated (Eternal + Swiggy)</option>
-                    <option value="Eternal">Eternal Limited (Zomato / Blinkit)</option>
-                    <option value="Swiggy">Swiggy Limited (Food / Instamart)</option>
-                  </select>
-                </div>
-                <button class="btn-primary-action" onclick="app.generateReport()">Generate Verified Report</button>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title" id="report-preview-title">Report Preview</div>
-                <div class="card-controls" id="report-export-controls" style="display:none;">
-                  <button class="card-pill-btn" onclick="app.exportReport('html')">Export HTML</button>
-                  <button class="card-pill-btn" onclick="app.exportReport('json')">Export JSON</button>
-                </div>
-              </div>
-              <div class="card-body" id="report-preview-body" style="font-size:0.85rem; line-height:1.6; max-height:480px; overflow-y:auto;">
-                <p style="color:var(--text-muted);">Select report options and click "Generate Verified Report" to create an institutional equity research document.</p>
-              </div>
-            </div>
-          </div>
+          <div class="card"><div class="card-body" id="rr-view" style="font-size:0.85rem;">Generate a report or open a stored one.</div></div>
         </section>
 
 
@@ -935,5 +895,6 @@
   <script src="/static/app.js"></script>
   <script src="/static/research.js"></script>
   <script src="/static/claims.js"></script>
+  <script src="/static/reports.js"></script>
 </body>
 </html>

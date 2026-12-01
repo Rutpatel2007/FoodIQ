@@ -208,6 +208,20 @@ def summary(db_path: Optional[str] = None) -> Dict[str, Any]:
             "sample_note": "A manually curated sample, not a statistically representative selection of published claims."}
 
 
+def correct_metadata(claim_id: str, field: str, value: Any, reason: str, actor: str = SYSTEM_ACTOR,
+                     db_path: Optional[str] = None) -> None:
+    """Correct a metadata field (never claim_text) and log the change with its reason in the claim history."""
+    if field not in ("publication_date", "claim_author", "claim_source", "claim_source_ref", "segment", "reporting_period", "metric"):
+        raise ClaimError("Only claim metadata can be corrected; the claim wording is immutable")
+    with _conn(db_path) as c:
+        row = c.execute(f"SELECT {field}, reviewer_status FROM published_claims WHERE claim_id=?", (claim_id,)).fetchone()
+        if not row or row[0] == value:
+            return
+        c.execute(f"UPDATE published_claims SET {field}=? WHERE claim_id=?", (value, claim_id))
+        _log(c, claim_id, actor, "SYSTEM" if actor == SYSTEM_ACTOR else "HUMAN", "METADATA_CORRECTION", row[1], row[1],
+             changes=f"{field}: {row[0]!r} -> {value!r}", reason=reason)
+
+
 def seed_claims(db_path: Optional[str] = None) -> int:
     """Insert curated claims that are not yet in the register. Existing claims, their reviews and history are never touched."""
     if not SEED_FILE.exists():

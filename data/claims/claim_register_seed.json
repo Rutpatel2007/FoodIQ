@@ -583,7 +583,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.B2C.NOV",
    "reporting_period": "Q2FY27",
    "source_references": [
@@ -625,7 +625,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.CONSOLIDATED.ADJ_REVENUE",
    "reporting_period": "Q2FY27",
    "source_references": [
@@ -682,7 +682,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
    "reporting_period": "Q2FY27",
    "source_references": [
@@ -732,7 +732,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.FOOD.NOV; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV; ETERNAL.FOOD.ADJ_EBITDA",
    "reporting_period": "Q2FY27",
    "source_references": [
@@ -806,7 +806,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.QC.NOV; ETERNAL.QC.DARK_STORES",
    "reporting_period": "Q2FY27",
    "source_references": [
@@ -873,7 +873,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.GOING_OUT.NOV; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
    "reporting_period": "Q2FY27",
    "source_references": [
@@ -942,7 +942,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q3FY25-P04",
    "claim_author": "Eternal Limited",
-   "publication_date": "2025-01-20",
+   "publication_date": null,
    "metric": "ETERNAL.CONSOLIDATED.ADJ_EBITDA; ETERNAL.QC.ADJ_EBITDA",
    "reporting_period": "Q3FY25",
    "source_references": [
@@ -1015,7 +1015,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q3FY26-P05",
    "claim_author": "Eternal Limited",
-   "publication_date": "2026-01-21",
+   "publication_date": null,
    "metric": "ETERNAL.GOING_OUT.NOV; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV; ETERNAL.GOING_OUT.ADJ_EBITDA",
    "reporting_period": "Q3FY26",
    "source_references": [
@@ -1082,7 +1082,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q4FY26-P07",
    "claim_author": "Eternal Limited",
-   "publication_date": "2026-04-28",
+   "publication_date": null,
    "metric": "ETERNAL.QC.ADJ_EBITDA; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
    "reporting_period": "Q4FY26",
    "source_references": [
@@ -1129,7 +1129,7 @@
    "claim_source_type": "COMPANY_DISCLOSURE",
    "claim_source_ref": "ETERNAL-Q2FY27-P07",
    "claim_author": "Eternal Limited (Akshant, CFO)",
-   "publication_date": "2026-10-16",
+   "publication_date": null,
    "metric": "ETERNAL.HYPERPURE.REVENUE",
    "reporting_period": "Q2FY27",
    "source_references": [

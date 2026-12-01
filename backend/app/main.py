@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from backend.app.config import settings
 from backend.app.api.v1 import claims as claims_api
+from backend.app.api.v1 import research_reports as research_reports_api
 from backend.app.api.v1 import (
     health,
     companies,
@@ -65,6 +66,7 @@ app.include_router(disclosures.router, prefix=settings.API_V1_PREFIX, tags=["Cor
 app.include_router(extensions.router, prefix=settings.API_V1_PREFIX, tags=["Extensible Architecture & Plugins"])
 app.include_router(research.router, prefix=settings.API_V1_PREFIX, tags=["Research: Registry, Evidence, Comparability, Drift, History, Commitments"])
 app.include_router(claims_api.router, prefix=settings.API_V1_PREFIX, tags=["Published Claim Audit"])
+app.include_router(research_reports_api.router, prefix=settings.API_V1_PREFIX, tags=["Research & Decision Reports"])
 # Retired forecasting endpoints: explicit 410 Gone, hidden from the API docs
 app.include_router(retired.router, prefix=settings.API_V1_PREFIX, include_in_schema=False)
 

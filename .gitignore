@@ -98,3 +98,4 @@ FoodIQ_Swiggy_Compact/
 # Do NOT ignore primary database or processed datasets
 !data/foodiq.db
 !data/processed/
+data/reports/research/

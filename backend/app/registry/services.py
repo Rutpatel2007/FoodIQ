@@ -349,6 +349,13 @@ def _denominator(contract: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _order_value_kind(contract: Dict[str, Any]) -> Optional[str]:
+    if contract.get("metric_category") != "ORDER_VALUE":
+        return None
+    k = contract["contract_id"].split(".")[-1]
+    return k if k in ("GOV", "NOV") else None
+
+
 def _breaks_for(c, contract_id: str) -> List[Dict[str, Any]]:
     return [b for b in _rows(c, "SELECT * FROM structural_breaks WHERE detection_method = 'CURATED'")
             if contract_id in json.loads(b["affected_contracts"])]
@@ -381,6 +388,10 @@ def evaluate_comparison(contract_a: str, contract_b: str, period_a: Optional[str
     dim("1 Metric definition", "COMPARABLE" if A["metric_category"] == B["metric_category"] else "BLOCKED",
         f"{A['metric_category']} vs {B['metric_category']}" + ("" if A["metric_category"] == B["metric_category"] else ": different kinds of metric"),
         [A["source_page_id"], B["source_page_id"]])
+    oa, ob = _order_value_kind(A), _order_value_kind(B)
+    if oa and ob and oa != ob:  # added 2026-12-01: GOV and NOV are different measures for every segment, not only food
+        dim("1b Order value measure", "BLOCKED", f"{oa} vs {ob}: GOV is gross of discounts, NOV is net of discounts; they measure different things",
+            [A["source_page_id"], B["source_page_id"]])
     ta, tb = SEGMENT_TYPE.get(seg_a, seg_a), SEGMENT_TYPE.get(seg_b, seg_b)
     dim("2 Business segment", "COMPARABLE" if ta == tb else "BLOCKED", f"{ta} vs {tb}")
     dim("3 Numerator", "COMPARABLE" if (A["numerator"] or "") == (B["numerator"] or "") else "DIRECTIONAL_ONLY",
