@@ -99,3 +99,4 @@ FoodIQ_Swiggy_Compact/
 !data/foodiq.db
 !data/processed/
 data/reports/research/
+!.env.example

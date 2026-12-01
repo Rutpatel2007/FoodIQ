@@ -1,0 +1,9 @@
+.git
+archive
+data/foodiq.db
+data/backups
+data/reports
+data/uploads
+**/__pycache__
+.env
+*.db
