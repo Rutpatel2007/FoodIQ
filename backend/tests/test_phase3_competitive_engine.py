@@ -67,7 +67,7 @@ def test_quick_commerce_revenue_structural_break_rule():
     while Q2FY26 onwards is strictly LEVEL_4 (INCOMPARABLE / BLOCKED).
     """
     rule_pre = get_comparability_rule('QuickCommerce', 'adj_revenue_cr', fiscal_year='FY25', quarter_num=4)
-    assert rule_pre['comparability_level'] == 'LEVEL_2'
+    assert rule_pre['comparability_level'] == 'LEVEL_3'  # Phase 11: directional only
     assert rule_pre['rule_id'] == 'RULE-COMP-003'
     
     rule_post = get_comparability_rule('QuickCommerce', 'adj_revenue_cr', fiscal_year='FY26', quarter_num=2)

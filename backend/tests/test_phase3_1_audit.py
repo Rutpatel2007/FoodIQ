@@ -63,23 +63,23 @@ def test_finding_001_blinkit_throughput_independent_reproduction():
     # Verify exact inputs match Blinkit true disclosed values
     assert obs['Q1FY25']['stores'] == 639
     assert obs['Q1FY25']['nov_cr'] == 4061.0
-    assert obs['Q2FY27']['stores'] == 2700
+    assert obs['Q2FY27']['stores'] == 2751  # Phase 11 (2026-12-01): value corrected against the source PDF; see data/source_evidence/eternal_correction_register.csv
     assert obs['Q2FY27']['nov_cr'] == 20940.0
     
     # Independent mathematical computation
     days_in_quarter = 91.25
     tp_q1 = (4061.0 * 1e7) / (639 * days_in_quarter)
-    tp_q2 = (20940.0 * 1e7) / (2700 * days_in_quarter)
+    tp_q2 = (20940.0 * 1e7) / (2751 * days_in_quarter)
     
     assert tp_q1 == pytest.approx(696464.97, rel=1e-4)
-    assert tp_q2 == pytest.approx(849923.90, rel=1e-4)
+    assert tp_q2 == pytest.approx(834166.89, rel=1e-4)
     
     pct_growth = (tp_q2 - tp_q1) / tp_q1 * 100
-    assert pct_growth == pytest.approx(22.034, rel=1e-3)
+    assert pct_growth == pytest.approx(19.773, rel=1e-3)
     
     # Verify text confirms +22.0% expansion
-    assert "+22.0%" in f1['derived_calculations'] or "22.0%" in f1['derived_calculations']
-    assert "849,924" in f1['derived_calculations'] or "8.50" in f1['derived_calculations']
+    assert "19.8%" in f1['derived_calculations']
+    assert "834,167" in f1['derived_calculations']
 
 
 def test_finding_001_rejection_of_swiggy_gov_numerator():
@@ -109,7 +109,8 @@ def test_finding_003_food_monetisation_directionality():
     """Verifies that Finding 3 classifies take rate parity as hypothesis/directional."""
     f3 = get_finding_by_id('FINDING-003')
     assert f3 is not None
-    assert f3['comparability_status'] == 'LEVEL_3_DIRECTIONALLY_COMPARABLE'
+    # Phase 11: take rates use different denominators (NOV vs GOV) -> blocked
+    assert f3['comparability_status'].startswith('LEVEL_4')
     assert 'ANALYST HYPOTHESIS' in f3['counter_evidence'] or 'HYPOTHESIS' in f3['counter_evidence']
 
 
@@ -118,7 +119,8 @@ def test_finding_004_quick_commerce_unit_economics_detrending():
     f4 = get_finding_by_id('FINDING-004')
     assert f4 is not None
     obs = {o['quarter']: o for o in f4['supporting_source_observations']}
-    assert obs['Q1FY25']['cm_per_order'] == pytest.approx(-21.92, abs=0.01)
+    # Phase 11: Instamart Q1FY25 CM is -3.2% of GOV in the database (old text used -4.5%); 487 x -3.2% = -15.58
+    assert obs['Q1FY25']['cm_per_order'] == pytest.approx(-15.58, abs=0.01)
     assert obs['Q2FY27']['cm_per_order'] == pytest.approx(-7.08, abs=0.01)
     assert "p = 0.72" in f4['counter_evidence'] or "p = 0.7" in f4['counter_evidence']
 
@@ -128,8 +130,9 @@ def test_finding_005_district_and_1p_disclosures():
     f5 = get_finding_by_id('FINDING-005')
     assert f5 is not None
     assert f5['comparability_status'].startswith('LEVEL_4')
-    assert "118" in f5['derived_calculations']
-    assert "128" in f5['derived_calculations']
+    # Phase 11: computed from DB (Blinkit adj. revenue +312.1% QoQ in Q2FY26; reported LFL 44%); the old 118/128 figures were unsupported
+    assert "312.1%" in f5['derived_calculations']
+    assert "44%" in f5['derived_calculations']
 
 
 def test_finding_006_profitability_spread_trajectory():
@@ -137,8 +140,9 @@ def test_finding_006_profitability_spread_trajectory():
     f6 = get_finding_by_id('FINDING-006')
     assert f6 is not None
     obs = {o['quarter']: o for o in f6['supporting_source_observations']}
-    assert obs['Q1FY25']['spread_bps'] == pytest.approx(315.0, abs=0.1)
-    assert obs['Q2FY27']['spread_bps'] == pytest.approx(242.0, abs=0.1)
+    # Phase 11: spread not computed because denominators differ (Eternal NOV vs Swiggy GOV)
+    assert obs['Q1FY25']['spread_bps'] is None and obs['Q2FY27']['spread_bps'] is None
+    assert obs['Q2FY27']['eternal_ebitda_margin'] == pytest.approx(627 / 11445 * 100, abs=0.01)
 
 
 # -----------------------------------------------------------------------------
@@ -147,7 +151,7 @@ def test_finding_006_profitability_spread_trajectory():
 def test_all_10_comparability_rules_verified():
     """Verifies all 10 master comparability rules exist with verified audit status."""
     rules = get_all_comparability_rules()
-    assert len(rules) == 10
+    assert len(rules) == 13  # Phase 11 added RULE-COMP-011..013
     
     rule_ids = [r['rule_id'] for r in rules]
     expected_ids = [f"RULE-COMP-{str(i).zfill(3)}" for i in range(1, 11)]

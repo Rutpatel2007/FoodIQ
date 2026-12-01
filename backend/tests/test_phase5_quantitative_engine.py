@@ -30,7 +30,8 @@ client = TestClient(app)
 # -----------------------------------------------------------------------------
 def test_growth_and_trends_computation():
     """Verifies time-series growth, rolling averages, and safe handling of zero/negative bases."""
-    res = compute_metric_growth_and_trends('Swiggy', 'QuickCommerce', 'nov_cr')
+    # Phase 11: Swiggy QC NOV in INR crore is an unverified seed series and excluded from analytics; use reported GOV
+    res = compute_metric_growth_and_trends('Swiggy', 'QuickCommerce', 'gov_cr')
     assert res['status'] == 'SUCCESS'
     assert res['observations_count'] >= 6
     assert res['mean_value'] is not None
@@ -62,7 +63,7 @@ def test_econometric_relationship_study():
 def test_benjamini_hochberg_fdr_correction():
     """Verifies Benjamini-Hochberg multiple-testing correction across all studies."""
     studies = get_all_relationship_studies_with_fdr()
-    assert len(studies) >= 10
+    assert len(studies) >= 8  # Phase 11: REL-009/REL-011 need unverified Swiggy NOV seeds and are not computable
     
     # Verify ranking and monotonic critical values
     prev_rank = 0
@@ -76,12 +77,13 @@ def test_benjamini_hochberg_fdr_correction():
 def test_research_workbench_questions():
     """Verifies all 8 research questions exist with structured evidence summaries."""
     questions = get_all_research_workbench_questions()
-    assert len(questions) == 8
+    assert len(questions) == 7  # Phase 11: RQ-008 (forward-looking) retired
     
     q_ids = [q['question_id'] for q in questions]
     assert 'RQ-001' in q_ids
     assert 'RQ-003' in q_ids  # Blinkit 1P accounting
-    assert 'RQ-008' in q_ids  # Sensitivity drivers
+    assert 'RQ-008' not in q_ids
+    assert get_research_question_by_id('RQ-008')['status'] == 'RETIRED'
     
     q3 = get_research_question_by_id('RQ-003')
     assert "OVER_80_PERCENT_ACCOUNTING_ARTIFACT" in q3['verdict']
@@ -96,17 +98,17 @@ def test_research_workbench_questions():
 # -----------------------------------------------------------------------------
 def test_api_quantitative_endpoints():
     """Verifies all Phase 5 REST endpoints return 200 with sanitized JSON."""
-    r_gt = client.get("/api/v1/quantitative/growth-trends?company=Swiggy&segment=QuickCommerce&metric=nov_cr")
+    r_gt = client.get("/api/v1/quantitative/growth-trends?company=Swiggy&segment=QuickCommerce&metric=gov_cr")
     assert r_gt.status_code == 200
     assert r_gt.json()['status'] == "SUCCESS"
     
     r_rels = client.get("/api/v1/quantitative/relationships")
     assert r_rels.status_code == 200
-    assert r_rels.json()['total_studies'] >= 10
+    assert r_rels.json()['total_studies'] >= 8
     
     r_wb = client.get("/api/v1/quantitative/workbench")
     assert r_wb.status_code == 200
-    assert r_wb.json()['total_questions'] == 8
+    assert r_wb.json()['total_questions'] == 7
     
     # Retired scenario endpoints must be gone (HTTP 410)
     assert client.post("/api/v1/scenarios/run", json={}).status_code == 410

@@ -41,11 +41,13 @@ def test_workflow_a_corporate_financial_research():
     r_comp = client.get("/api/v1/competitive/comparability?segment=Food")
     assert r_comp.status_code == 200
     rule = next(r for r in r_comp.json()["data"] if r["metric_name"] == "adj_ebitda_margin_pct")
-    assert rule["comparability_level"] == "LEVEL_3"
+    # Phase 11: Eternal margin is on NOV, Swiggy on GOV -> cross-company margin comparison blocked
+    assert rule["comparability_level"] == "LEVEL_4"
     
     # 3. Inspect primary finding and source citation
     f6 = get_finding_by_id("FINDING-006")
-    assert "242" in f6["derived_calculations"]
+    assert f6["supporting_source_observations"][-1]["spread_bps"] is None
+    assert "no basis-point spread" in f6["derived_calculations"]
 
 
 def test_workflow_b_management_credibility():
@@ -154,13 +156,13 @@ def test_financial_truth_6_layers_reconciliation():
     # 1. Source: ETERNAL-Q2FY27 p. 13 (NOV 20,940 Cr) and p. 7 (2,700 dark stores)
     # 2. Database Observation: eternal_qcomm_nov = 20,940 Cr, eternal_qcomm_darkstores = 2,700
     # 3. Calculation: (20,940 * 10^7) / (2,700 * 91.25) = 849,923.90 INR/store-day
-    calc_val = (20940.0 * 1e7) / (2700.0 * 91.25)
-    assert round(calc_val) == 849924
+    calc_val = (20940.0 * 1e7) / (2751.0 * 91.25)  # Phase 11 (2026-12-01): value corrected against the source PDF; see data/source_evidence/eternal_correction_register.csv
+    assert round(calc_val) == 834167
     
     # 4. API Response
     f1 = get_finding_by_id("FINDING-001")
-    assert "849,924" in f1["derived_calculations"]
-    assert "+22.0%" in f1["derived_calculations"]
+    assert "834,167" in f1["derived_calculations"]
+    assert "19.8%" in f1["derived_calculations"]
     
     # 5. Generated Report Section
     rep = generate_institutional_report(report_type="COMPREHENSIVE")

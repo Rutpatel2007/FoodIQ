@@ -83,12 +83,12 @@ def test_e2e_workflow_a_competitive_research():
     assert r_comp.status_code == 200
     rules = r_comp.json()['rules']
     rule_ebitda = next(r for r in rules if r['metric_name'] == 'adj_ebitda_margin_pct')
-    assert rule_ebitda['comparability_level'] == 'LEVEL_3'
+    assert rule_ebitda['comparability_level'] == 'LEVEL_4'  # Phase 11: NOV vs GOV denominators
     
     # 3. Retrieve verified research finding 6 (Profitability gap trajectory)
     r_f6 = client.get("/api/v1/competitive/findings/FINDING-006")
     assert r_f6.status_code == 200
-    assert "242" in r_f6.json()['finding']['derived_calculations']
+    assert "no basis-point spread" in r_f6.json()['finding']['derived_calculations']
 
 
 def test_e2e_workflow_b_management_execution():
@@ -132,7 +132,8 @@ def test_e2e_workflow_c_quantitative_research():
     # 2. Retrieve research question workbench item
     r_q = client.get("/api/v1/quantitative/workbench/RQ-005")
     assert r_q.status_code == 200
-    assert "CONFIRMED_ON_LEVELS" in r_q.json()['question']['verdict']
+    # Phase 11: REL-001 is not significant after FDR (p = 0.097), so levels are not 'confirmed'
+    assert r_q.json()['question']['verdict'] == 'IMPROVED_IN_LEVELS_NOT_STATISTICALLY_SIGNIFICANT'
 
 
 def test_e2e_workflow_d_scenario_endpoints_retired():
@@ -150,7 +151,7 @@ def test_e2e_workflow_e_source_verification():
     r_f1 = client.get("/api/v1/competitive/findings/FINDING-001")
     assert r_f1.status_code == 200
     f1 = r_f1.json()['finding']
-    assert "849,924" in f1['derived_calculations'] or "+22.0%" in f1['derived_calculations']
+    assert "834,167" in f1['derived_calculations']
     
     # 2. Navigate to source documents catalog
     r_docs = client.get("/api/v1/documents")

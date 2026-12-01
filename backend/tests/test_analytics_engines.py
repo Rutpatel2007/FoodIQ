@@ -169,9 +169,9 @@ def test_network_productivity_and_comparison():
     assert len(comp) == 10  # 10 quarters
     
     q2fy27 = next(r for r in comp if r['quarter'] == 'Q2FY27')
-    assert q2fy27['blinkit_stores'] == 2700
+    assert q2fy27['blinkit_stores'] == 2751  # Phase 11 (2026-12-01): value corrected against the source PDF; see data/source_evidence/eternal_correction_register.csv
     assert q2fy27['instamart_stores'] == 1240
-    assert q2fy27['store_gap_blinkit_lead'] == 1460
+    assert q2fy27['store_gap_blinkit_lead'] == 1511  # Phase 11: 2,751 - 1,240
     assert q2fy27['leader'] == 'Blinkit'
 
 
@@ -200,7 +200,8 @@ def test_competitive_gaps_governance_rules():
             assert g['gap_absolute'] is None
         else:
             assert g['is_flagged'] is False
-            assert g['comparability_level'] == 'LEVEL_2_COMPARABLE_WITH_ADJUSTMENT'
+            # Phase 11: pre-1P quick-commerce revenue is directional only (definitions differ; no disclosed bridge)
+            assert g['comparability_level'] == 'LEVEL_3_DIRECTIONALLY_COMPARABLE'
             assert g['is_comparison_blocked'] is False
 
 

@@ -100,6 +100,9 @@ def build_and_materialize_analytical_tables(db_path: Optional[str] = None) -> pd
     FROM metric_observations mo
     JOIN source_documents sd ON mo.source_document_id = sd.document_id
     LEFT JOIN source_pages sp ON mo.source_page_id = sp.page_id
+    -- Phase 11 (2026-12-01): unverified seed values (MANAGEMENT_ESTIMATE, e.g. Swiggy quick-commerce NOV in INR crore,
+    -- see source_conflicts SC-008) stay in metric_observations but are excluded from the analytical tables.
+    WHERE mo.observation_type != 'MANAGEMENT_ESTIMATE'
     """
     df = pd.read_sql_query(obs_query, conn)
     
