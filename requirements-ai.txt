@@ -1,0 +1,2 @@
+# Optional: AI research assistant (Phase 20). FoodIQ runs fully without these.
+anthropic>=1.0

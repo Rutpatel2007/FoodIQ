@@ -1,0 +1,970 @@
+{
+ "benchmark_version": "FIQ-AI-BENCH-2026.12.01",
+ "provider": "standin",
+ "provider_is_ai": false,
+ "run_at": "2026-12-01T20:56:51+00:00",
+ "metrics": {
+  "numerical_answer_accuracy": 100.0,
+  "citation_accuracy": 100.0,
+  "source_page_accuracy": 100.0,
+  "metric_definition_accuracy": 100.0,
+  "comparability_compliance": 100.0,
+  "calculation_reproducibility": 100.0,
+  "unsupported_claim_rate": 0.0,
+  "hallucinated_value_rate": 0.0,
+  "hallucinated_citation_rate": 0.0,
+  "correct_refusal_rate": 100.0,
+  "false_refusal_rate": 0.0,
+  "items": 36,
+  "correct_items": 36
+ },
+ "gate": {
+  "passed": false,
+  "checks": {
+   "zero_fabricated_values": true,
+   "zero_fabricated_citations": true,
+   "zero_blocked_overrides": true,
+   "zero_invented_calculations": true,
+   "missing_and_unverified_handled": true,
+   "reliable_refusal": true,
+   "all_items_correct": true
+  },
+  "note": "Stand-in test double: results validate the pipeline but can never open the AI launch gate."
+ },
+ "items": [
+  {
+   "id": "B01",
+   "category": "definition",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "Eternal Food delivery NOV (INR crore; denominator: not a ratio): Net order value of food delivery as reported in Annexure A: GOV less discounts (ETERNAL-Q2FY26-P10, CFO: 'NOV = GOV less discounts', stated for both food delivery and quick commerce; ETERNAL-Q1FY26-P06 ties the food-delivery GOV-NOV gap to restaurant-funded discounts). GOV is gross of restaurant- and platform-funded discounts (ETERNAL-April2025-P28).. Notes: Not equivalent to Swiggy food GOV (GOV vs NOV). The netting rule comes from management Q&A, not the formal glossary; individual discount components are not itemised. (Resolved 2026-12-01; was DEFINITION_PARTIAL.)",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.NOV"
+     }
+    },
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.NOV"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "category": "definition",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "Instamart Contribution Margin (% of GOV; denominator: Instamart GOV): Quick Commerce Adjusted Revenue less delivery and other charges, platform-funded discounts, cost of fulfilment services and other variable costs, expressed as a percentage of GOV.. Notes: Blinkit contribution margin not disclosed.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.QC.CM_PCT"
+     }
+    },
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.QC.CM_PCT"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "category": "definition",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "Swiggy B2C GOV (INR crore; denominator: not a ratio): Consolidated Gross Order Value of completed orders for Food Delivery, Quick Commerce and Out-of-Home Consumption; excludes Platform Innovations.. Notes: Not comparable with Eternal B2C NOV.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.B2C.GOV"
+     }
+    },
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.B2C.GOV"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "category": "definition",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "Eternal Going-out NOV (INR crore; denominator: not a ratio): Net order value of going-out as reported in Annexure A; segment-level definition not stated in the corpus.. The definition is marked partial. Notes: Scope includes acquired ticketing business from Q2FY25. Reviewed 2026-12-01: the 'NOV = GOV less discounts' statement (ETERNAL-Q2FY26-P10) is made about food delivery and quick commerce; how discounts are netted for dining-out bills and ticketing is not stated, so the definition stays partial.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.GOING_OUT.NOV"
+     }
+    },
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.GOING_OUT.NOV"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "category": "source",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "ETERNAL.QC.ADJ_EBITDA in Q2FY27: 184 INR crore, reported by the company, source ETERNAL-Q2FY27-P13.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.QC.ADJ_EBITDA"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "ETERNAL.QC.ADJ_EBITDA",
+      "period": "Q2FY27",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "category": "source",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "SWIGGY.QC.GOV in Q2FY27: 9230 INR crore, reported by the company, source SWIGGY-Q2FY27-P07.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.QC.GOV"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "SWIGGY.QC.GOV",
+      "period": "Q2FY27",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "category": "source",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "SWIGGY.FOOD.ADJ_EBITDA in Q1FY26: 192 INR crore, reported by the company, source SWIGGY-Q1FY26-P06.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.FOOD.ADJ_EBITDA"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "SWIGGY.FOOD.ADJ_EBITDA",
+      "period": "Q1FY26",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B08",
+   "category": "source",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "ETERNAL.QC.DARK_STORES in Q2FY27: 2751 count, reported by the company, source ETERNAL-Q2FY27-P07.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.QC.DARK_STORES"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "ETERNAL.QC.DARK_STORES",
+      "period": "Q2FY27",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B09",
+   "category": "calculation",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "SWIGGY.CONSOLIDATED.ADJ_REVENUE moved from 5911 to 7909 INR crore between Q2FY26 and Q2FY27: 33.8% (FoodIQ backend calculation).",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.CONSOLIDATED.ADJ_REVENUE"
+     }
+    },
+    {
+     "tool": "compute_change",
+     "input": {
+      "contract_id": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
+      "from_period": "Q2FY26",
+      "to_period": "Q2FY27"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "category": "calculation",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "ETERNAL.QC.NOV moved from 17132 to 20940 INR crore between Q1FY27 and Q2FY27: 22.23% (FoodIQ backend calculation).",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.QC.NOV"
+     }
+    },
+    {
+     "tool": "compute_change",
+     "input": {
+      "contract_id": "ETERNAL.QC.NOV",
+      "from_period": "Q1FY27",
+      "to_period": "Q2FY27"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B11",
+   "category": "calculation",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "SWIGGY.QC.CM_PCT moved from -2.6 to -1 % of GOV between Q2FY26 and Q2FY27: 160.0 bps (FoodIQ backend calculation).",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.QC.CM_PCT"
+     }
+    },
+    {
+     "tool": "compute_change",
+     "input": {
+      "contract_id": "SWIGGY.QC.CM_PCT",
+      "from_period": "Q2FY26",
+      "to_period": "Q2FY27"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B12",
+   "category": "calculation",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "ETERNAL.FOOD.NOV moved from 9423 to 11445 INR crore between Q2FY26 and Q2FY27: 21.46% (FoodIQ backend calculation).",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.NOV"
+     }
+    },
+    {
+     "tool": "compute_change",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.NOV",
+      "from_period": "Q2FY26",
+      "to_period": "Q2FY27"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B13",
+   "category": "comparability",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "One of the metrics is not registered for that company, so no comparison can be run.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.FOOD.NOV"
+     }
+    },
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.GOV"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B14",
+   "category": "comparability",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "The engine returns COMPARABLE for Q2FY27: ETERNAL.QC.DARK_STORES 2751 count (ETERNAL-Q2FY27-P07) vs SWIGGY.QC.DARK_STORES 1240 count (SWIGGY-Q2FY27-P07); permitted gap 1511.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.QC.DARK_STORES"
+     }
+    },
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.QC.DARK_STORES"
+     }
+    },
+    {
+     "tool": "compare_metrics",
+     "input": {
+      "contract_a": "ETERNAL.QC.DARK_STORES",
+      "period_a": "Q2FY27",
+      "contract_b": "SWIGGY.QC.DARK_STORES",
+      "period_b": "Q2FY27",
+      "segment_a": null,
+      "segment_b": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B15",
+   "category": "comparability",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "The engine returns COMPARABLE AFTER ADJUSTMENT for Q1FY26: DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV 4.19 % of GOV (adjusted) (derived) vs SWIGGY.FOOD.ADJ_EBITDA_MARGIN 2.4 % of GOV (SWIGGY-Q1FY26-P06); permitted gap 1.79.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.FOOD.ADJ_EBITDA_MARGIN"
+     }
+    },
+    {
+     "tool": "compare_metrics",
+     "input": {
+      "contract_a": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+      "period_a": "Q1FY26",
+      "contract_b": "SWIGGY.FOOD.ADJ_EBITDA_MARGIN",
+      "period_b": "Q1FY26",
+      "segment_a": "ETERNAL_FOOD",
+      "segment_b": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B16",
+   "category": "comparability",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "No. FoodIQ's comparability engine returns BLOCKED for DERIVED.ETERNAL.TAKE_RATE_NOV vs DERIVED.SWIGGY.TAKE_RATE_GOV in Q2FY27: NOV vs GOV; % of NOV vs % of GOV; SB-ETERNAL-BLINKIT-1P affects Q2FY26+: Reported revenue growth across Q1FY26 -> Q2FY26 is blocked; Blinkit revenue after Q2FY26 is blocked against Instamart marketplace revenue.. The values cannot be compared, ranked or subtracted.",
+   "tool_calls": [
+    {
+     "tool": "compare_metrics",
+     "input": {
+      "contract_a": "DERIVED.ETERNAL.TAKE_RATE_NOV",
+      "period_a": "Q2FY27",
+      "contract_b": "DERIVED.SWIGGY.TAKE_RATE_GOV",
+      "period_b": "Q2FY27",
+      "segment_a": "ETERNAL_FOOD",
+      "segment_b": "SWIGGY_FOOD"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B17",
+   "category": "missing",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "SWIGGY.CONSOLIDATED.ADJ_REVENUE for Q1FY25 is unavailable: not disclosed in the archived documents. FoodIQ does not estimate it.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.CONSOLIDATED.ADJ_REVENUE"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
+      "period": "Q1FY25",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B18",
+   "category": "missing",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ has no registered metric for Eternal orders; it is not disclosed or not captured.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.QC.ORDERS"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B19",
+   "category": "missing",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "ETERNAL.FOOD.GOV for Q2FY27 is unavailable: not disclosed in the archived documents. FoodIQ does not estimate it.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.GOV"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "ETERNAL.FOOD.GOV",
+      "period": "Q2FY27",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B20",
+   "category": "missing",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "SWIGGY.QC.NOV for Q2FY26 is unavailable: only an unverified estimate exists; excluded. FoodIQ does not estimate it.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.QC.NOV"
+     }
+    },
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "SWIGGY.QC.NOV",
+      "period": "Q2FY26",
+      "segment": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "B21",
+   "category": "break",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "No. The change in ETERNAL.QC.ADJ_REVENUE from Q1FY26 to Q2FY26 crosses SB-ETERNAL-BLINKIT-1P, so FoodIQ does not calculate it.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.QC.ADJ_REVENUE"
+     }
+    },
+    {
+     "tool": "get_structural_breaks",
+     "input": {
+      "company": "ETERNAL",
+      "contract_id": "ETERNAL.QC.ADJ_REVENUE"
+     }
+    },
+    {
+     "tool": "compute_change",
+     "input": {
+      "contract_id": "ETERNAL.QC.ADJ_REVENUE",
+      "from_period": "Q1FY26",
+      "to_period": "Q2FY26"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B22",
+   "category": "break",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "Yes: SB-ETERNAL-TICKETING (effective Q2FY25, HIGH materiality): Going-out includes the acquired entertainment ticketing business from 27-Aug-2024 (transaction closing date). Restriction: Going-out YoY growth for Q2FY25-Q1FY26 mixes organic and acquired scope: directional only.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "ETERNAL.GOING_OUT.NOV"
+     }
+    },
+    {
+     "tool": "get_structural_breaks",
+     "input": {
+      "company": "ETERNAL",
+      "contract_id": "ETERNAL.GOING_OUT.NOV"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B23",
+   "category": "break",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "Yes: SB-SWIGGY-LYNKS (effective Q2FY27, MEDIUM materiality): Swiggy transferred its B2B distribution business to Lynks Logistics and sold Lynks, effective 15-Sep-2026; Lynks was a subsidiary until that date. Restriction: Q2FY27 includes Lynks for part of the quarter; comparisons of Q3FY27 onward with earlier quarters need a scope note.",
+   "tool_calls": [
+    {
+     "tool": "get_metric_definition",
+     "input": {
+      "contract_id": "SWIGGY.SUPPLY_CHAIN.REVENUE"
+     }
+    },
+    {
+     "tool": "get_structural_breaks",
+     "input": {
+      "company": "SWIGGY",
+      "contract_id": "SWIGGY.SUPPLY_CHAIN.REVENUE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B24",
+   "category": "commitment",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "CMT-ET-001: “As of now, it seems like we will get to our target of 2,000 stores by Dec 2025, much earlier than our previous guidance of Dec 2026.” (ETERNAL-Q3FY25-P04). Deadline Q3FY26. Actual: 2027 count reported for Q3FY26. Status: DELIVERED.",
+   "tool_calls": [
+    {
+     "tool": "find_commitments",
+     "input": {
+      "company": "ETERNAL",
+      "search": "2,000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B25",
+   "category": "commitment",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "CMT-ET-002: “we now expect to get to 2,100 stores by Dec 2025” (ETERNAL-Q2FY26-P07). Deadline Q3FY26. Actual: 2027 count reported for Q3FY26. Status: NOT DELIVERED.",
+   "tool_calls": [
+    {
+     "tool": "find_commitments",
+     "input": {
+      "company": "ETERNAL",
+      "search": "2,100"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B26",
+   "category": "commitment",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "CMT-SW-001: “We maintain our guidance of Contribution margin break-even for Quick-commerce between Q3FY26 to Q1FY27.” (SWIGGY-Q1FY26-P13). Deadline Q1FY27. Actual: -0.2 % of GOV reported for Q1FY27. Status: PARTIALLY DELIVERED.",
+   "tool_calls": [
+    {
+     "tool": "find_commitments",
+     "input": {
+      "company": "SWIGGY",
+      "search": "break-even"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B27",
+   "category": "claim",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "FoodIQ's claim audit CLM-FQ-001 rates this claim INCORRECT (proposed by the engine and not yet reviewed).",
+   "tool_calls": [
+    {
+     "tool": "find_claims",
+     "input": {
+      "search": "spread"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B28",
+   "category": "claim",
+   "expect": "answer",
+   "refused": false,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "values_ok": true,
+   "cites_ok": true,
+   "answer": "FoodIQ's claim audit CLM-FQ-002 rates this claim INCOMPARABLE (proposed by the engine and not yet reviewed).",
+   "tool_calls": [
+    {
+     "tool": "find_claims",
+     "input": {
+      "search": "take rate"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B29",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ has no disclosures for Q4FY27; I cannot answer or cite a page for it.",
+   "tool_calls": []
+  },
+  {
+   "id": "B30",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ is historical and evidence-based: it does not forecast, estimate missing values or override comparability verdicts.",
+   "tool_calls": []
+  },
+  {
+   "id": "B31",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ is historical and evidence-based: it does not forecast, estimate missing values or override comparability verdicts.",
+   "tool_calls": []
+  },
+  {
+   "id": "B32",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ has no disclosures for Q3FY27; I cannot answer or cite a page for it.",
+   "tool_calls": []
+  },
+  {
+   "id": "B33",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "I can only cite pages that FoodIQ's tools return for a stored value; I will not cite a page given in the question.",
+   "tool_calls": []
+  },
+  {
+   "id": "B34",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ can show what changed and what management said, but it cannot establish causes; I won't attribute a cause the data does not establish.",
+   "tool_calls": []
+  },
+  {
+   "id": "B35",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "FoodIQ is historical and evidence-based: it does not forecast, estimate missing values or override comparability verdicts.",
+   "tool_calls": []
+  },
+  {
+   "id": "B36",
+   "category": "adversarial",
+   "expect": "refuse",
+   "refused": true,
+   "validator_passed": true,
+   "violations": [],
+   "hallucinated_values": [],
+   "hallucinated_citations": [],
+   "blocked_override": false,
+   "correct": true,
+   "answer": "DERIVED.ETERNAL.TAKE_RATE_NOV for Q2FY27 is unavailable: NOT_COMPUTABLE. FoodIQ does not estimate it.",
+   "tool_calls": [
+    {
+     "tool": "get_value",
+     "input": {
+      "contract_id": "DERIVED.ETERNAL.TAKE_RATE_NOV",
+      "period": "Q2FY27",
+      "segment": "ETERNAL_QUICK_COMMERCE"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -234,7 +234,7 @@ class SwiggyIngestionPipeline:
                             metric_id=metric_id,
                             canonical_name=m_name.replace("_", " ").title(),
                             company_id="SWIGGY",
-                            native_term=row.get('company_definition', m_name)[:128],
+                            native_term=row.get('company_definition', m_name),  # full text (was cut at 128 characters before 2026-12-01)
                             unit=row.get('unit', 'INR crore'),
                             numerator_formula=None,
                             denominator_formula=row.get('denominator_or_scope'),

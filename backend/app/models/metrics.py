@@ -13,7 +13,7 @@ class MetricDefinition(Base):
     metric_id: Mapped[str] = mapped_column(String(64), primary_key=True) # e.g. 'gov_cr', 'nov_cr', 'adj_ebitda_cr'
     canonical_name: Mapped[str] = mapped_column(String(128), nullable=False)
     company_id: Mapped[Optional[str]] = mapped_column(String(32), ForeignKey("companies.company_id"), nullable=True, index=True)
-    native_term: Mapped[str] = mapped_column(String(128), nullable=False)
+    native_term: Mapped[str] = mapped_column(Text, nullable=False)
     unit: Mapped[str] = mapped_column(String(32), nullable=False) # 'INR crore', 'percent', 'million', 'count', 'INR'
     numerator_formula: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     denominator_formula: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

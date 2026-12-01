@@ -268,10 +268,14 @@ def derived_value(contract_id: str, quarter: str, segment_id: Optional[str] = No
                            "status": "OK" if usable else ("UNVERIFIED_EXCLUDED" if obs else "NOT_DISCLOSED")})
     vals = [i["value"] for i in inputs]
     result = round(fn(*vals), nd) if ids and fn and all(v is not None for v in vals) and fn(*vals) is not None else None
+    limitation = dc["comparability_notes"]
+    if contract_id == "DERIVED.ETERNAL.TAKE_RATE_NOV" and seg == "ETERNAL_QUICK_COMMERCE" and q_key(quarter) >= q_key("Q2FY26"):
+        # From Q2FY26 Blinkit revenue includes the full value of goods sold (1P), so revenue / NOV is no longer a take rate
+        result, limitation = None, "Not meaningful from Q2FY26: Blinkit revenue includes the value of goods sold (SB-ETERNAL-BLINKIT-1P)."
     return sanitize_for_json({"contract_id": contract_id, "segment_id": seg, "quarter": quarter, "formula": dc["formula"],
                               "rounding": dc["rounding_rule"], "unit": dc["unit"], "inputs": inputs, "result": result,
                               "status": "COMPUTED" if result is not None else "NOT_COMPUTABLE",
-                              "missing_input_behaviour": dc["missing_input_behaviour"], "limitations": dc["comparability_notes"],
+                              "missing_input_behaviour": dc["missing_input_behaviour"], "limitations": limitation,
                               "calculation_version": RULE_SET_VERSION})
 
 
