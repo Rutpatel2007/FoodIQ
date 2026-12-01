@@ -82,6 +82,12 @@
   window.FOODIQ_SIGNED_IN = !!window.foodiqAuth.user;
   document.addEventListener('DOMContentLoaded', () => {
     if (!window.FOODIQ_SIGNED_IN) window.foodiqAuth.showLogin();
-    else window.foodiqAuth.renderUser();
+    else {
+      window.foodiqAuth.renderUser();
+      let dismissed = false;
+      try { dismissed = localStorage.getItem('foodiq-guide-dismissed') === '1'; } catch (e) { dismissed = false; }
+      const g = document.getElementById('getting-started');
+      if (g && !dismissed) g.hidden = false;
+    }
   });
 })();

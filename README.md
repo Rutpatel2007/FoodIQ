@@ -123,6 +123,13 @@ FoodIQ/
 
 ---
 
+## Release status (2.0.0-rc1, 2026-12-02)
+
+**Internal research ready; not yet for external users.** See `docs/RELEASE_CERTIFICATION_2026-12-02.md`.
+Every page and API route needs a signed-in account. Create the first administrator with
+`python -m backend.app.security.cli create-admin --username <name> --name "<Full Name>"` (it prompts for the password).
+Guides: `docs/USER_GUIDE.md` (analysts), `docs/OPERATIONS.md` (administrators), `docs/PRODUCT_ARCHITECTURE.md`.
+
 ## Installation and Execution
 
 ### 1. Prerequisites

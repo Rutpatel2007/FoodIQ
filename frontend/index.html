@@ -232,6 +232,23 @@
              1. EXECUTIVE OVERVIEW WORKSPACE (Pixel-Matched to Terminal Design)
              ========================================================================= -->
         <section id="tab-overview" class="workspace-pane active">
+          <div class="card getting-started" id="getting-started" hidden>
+            <div class="card-body" style="font-size:0.84rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong>Getting started: compare Eternal and Swiggy on solid ground</strong>
+                <button type="button" class="btn-secondary-action" onclick="document.getElementById('getting-started').hidden=true; try{localStorage.setItem('foodiq-guide-dismissed','1')}catch(e){}">Hide</button>
+              </div>
+              <ol style="margin:0.5rem 0 0 1.1rem; padding:0; line-height:1.6;">
+                <li><a onclick="app.switchTab('tab-registry')" style="cursor:pointer;color:var(--color-primary)">Metric Registry</a>: find a metric and read the company's own definition, unit and denominator.</li>
+                <li>Click a quarter in its observations to open the <strong>Evidence Explorer</strong> at the source PDF page.</li>
+                <li><a onclick="app.switchTab('tab-workbench')" style="cursor:pointer;color:var(--color-primary)">Comparability Workbench</a>: check whether two metrics may be compared (comparable, after adjustment, directional only, or blocked).</li>
+                <li><a onclick="app.switchTab('tab-drift')" style="cursor:pointer;color:var(--color-primary)">Definition Drift</a>: see reporting changes that restrict comparisons over time.</li>
+                <li><a onclick="app.switchTab('tab-historical')" style="cursor:pointer;color:var(--color-primary)">Historical Analysis</a>: period changes with their inputs; none is calculated across a major reporting change.</li>
+                <li><a onclick="app.switchTab('tab-reports')" style="cursor:pointer;color:var(--color-primary)">Research Reports</a>: a validated, cited report you can export; every calculation is listed so you can reproduce it.</li>
+              </ol>
+              <div style="color:var(--text-secondary);margin-top:0.4rem;">Labels on figures: reported by the company, calculated by FoodIQ, management's statement, or not available. FoodIQ never fills in a missing value and makes no forecasts.</div>
+            </div>
+          </div>
           
           <!-- Workspace Title & Action Toolbar -->
           <div class="workspace-header">

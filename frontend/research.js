@@ -89,7 +89,7 @@ const research = {
       ${d.structural_break_records.length ? `<h4 style="margin:0.8rem 0 0.3rem;">Structural breaks</h4>${d.structural_break_records.map(b => `<div>${this.esc(b.break_id)} (${this.esc(b.effective_period)}): ${this.esc(b.comparison_restrictions)}</div>`).join('')}` : ''}
       ${d.comparability_rules.length ? `<h4 style="margin:0.8rem 0 0.3rem;">Reviewed comparability rules</h4>${d.comparability_rules.map(r => `<div>${this.esc(r.rule_id)}: <strong>${this.esc(r.comparability_tier)}</strong> — ${this.esc(r.methodology_caveats)}</div>`).join('')}` : ''}
       ${d.validation_issues.length ? `<h4 style="margin:0.8rem 0 0.3rem;">Validation</h4>${d.validation_issues.map(i => `<div>${this.esc(i.severity)} ${this.esc(i.code)}: ${this.esc(i.message)}</div>`).join('')}` : ''}
-      ${d.observations.length ? `<h4 style="margin:0.8rem 0 0.3rem;">Observations</h4>${d.observations.map(o => `${this.esc(o.quarter)}: ${this.fmt(o.value)} <span style="color:var(--text-muted)">(${this.esc(o.observation_type)}, ${this.pageLink(o.source_page_id)})</span>`).join('<br>')}` : ''}`;
+      ${d.observations.length ? `<h4 style="margin:0.8rem 0 0.3rem;">Observations</h4><div style="color:var(--text-secondary);font-size:0.75rem;">Select a quarter to see its full evidence trail.</div>${d.observations.map(o => `<a style="cursor:pointer;color:var(--color-primary)" onclick="research.openEvidence('${this.esc(d.contract_id)}','${this.esc(o.observation_id)}')">${this.esc(o.quarter)}</a>: ${this.fmt(o.value)} <span style="color:var(--text-muted)">(${this.esc(o.observation_type)}, ${this.pageLink(o.source_page_id)})</span>`).join('<br>')}` : ''}`;
   },
 
   // ---------------------------------------------------------------- Phase 13
@@ -181,6 +181,15 @@ const research = {
       this.renderObservations();
     }
   },
+  async openEvidence(contractId, observationId) {
+    app.switchTab('tab-sources');
+    await this.renderSources();
+    const sel = document.getElementById('ev-metric');
+    if (sel) { sel.value = contractId; await this.renderObservations(); }
+    await this.showLineage(observationId);
+    const el = document.getElementById('ev-lineage');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
   async renderObservations() {
     const id = document.getElementById('ev-metric').value;
     const d = await this.get('/registry/metrics/' + encodeURIComponent(id));
@@ -199,7 +208,7 @@ const research = {
     el.innerHTML = `
       <div>${this.statusBadge(d.evidence_class)} <strong>${this.esc(o.metric_id)}</strong> · ${this.esc(o.segment_id)} · ${this.esc(o.fiscal_quarter)}${this.esc(o.fiscal_year)}</div>
       <div>Value: <strong>${this.fmt(o.value)}</strong> ${this.esc(o.unit)} · raw extraction: <code>${this.esc(o.raw_source_value)}</code> · status ${this.esc(o.validation_status)}</div>
-      <div>Document: ${this.esc(d.document.original_file_name)} (${this.esc(d.document.document_type)}) · physical PDF page <strong>${this.esc(d.page.pdf_page_number)}</strong>
+      <div>Document: <strong>${this.esc(d.document.document_id)}</strong> · ${this.esc(d.document.document_type)} · file ${this.esc(d.document.original_file_name)} · physical PDF page <strong>${this.esc(d.page.pdf_page_number)}</strong>
         ${d.pdf_url ? ` · <a href="${d.pdf_url}" target="_blank" rel="noopener">open page</a>` : ' · PDF not available'}</div>
       <div style="color:var(--text-secondary); font-size:0.75rem;">${this.esc(d.page.printed_page_note)}</div>
       ${d.corrections.length ? `<h4 style="margin:0.6rem 0 0.2rem;">Correction history</h4>${d.corrections.map(c => `${this.esc(c.correction_id)} (${this.esc(c.type)}): ${this.esc(c.original_value)} → ${this.esc(c.corrected_value)}; page ${this.esc(c.original_page)} → evidence ${this.esc(c.evidence)} [${this.esc(c.evidence_type)}]; ${this.esc(c.reason)} (${this.esc(c.recorded_at)})`).join('<br>')}` : '<div>No corrections.</div>'}
