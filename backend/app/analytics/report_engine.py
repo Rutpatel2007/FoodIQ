@@ -402,34 +402,26 @@ def _build_report_section(
         }
 
     elif sec_id == "management_credibility":
-        score_rows = [
-            {
-                "Company": "Eternal Limited",
-                "Total Tracked": cred_eternal["total_commitments"],
-                "Evaluable Completed": cred_eternal["evaluable_completed"],
-                "Strict Delivery Rate (%)": f"{cred_eternal['strict_delivery_rate_pct']:.2f}%",
-                "Broad Delivery Rate (%)": f"{cred_eternal['broad_delivery_rate_pct']:.2f}%",
-                "Pending Multi-Year": cred_eternal["pending_count"]
-            },
-            {
-                "Company": "Swiggy Limited",
-                "Total Tracked": cred_swiggy["total_commitments"],
-                "Evaluable Completed": cred_swiggy["evaluable_completed"],
-                "Strict Delivery Rate (%)": f"{cred_swiggy['strict_delivery_rate_pct']:.2f}%",
-                "Broad Delivery Rate (%)": f"{cred_swiggy['broad_delivery_rate_pct']:.2f}%",
-                "Pending Multi-Year": cred_swiggy["pending_count"]
-            }
-        ]
+        from backend.app.registry.services import commitments_summary, list_commitments
+        cs = commitments_summary(db_path)
+        score_rows = []
+        for code, name in (("ETERNAL", "Eternal Limited"), ("SWIGGY", "Swiggy Limited")):
+            x = cs[code]
+            score_rows.append({"Company": name, "Identified": x["identified"], "Evaluable": x["evaluable"],
+                               "Delivered": x["counts"]["DELIVERED"], "Partially delivered": x["counts"]["PARTIALLY_DELIVERED"],
+                               "Not delivered": x["counts"]["NOT_DELIVERED"], "In progress": x["counts"]["IN_PROGRESS"],
+                               "Pending": x["counts"]["PENDING_EVALUATION"], "Not measurable": x["counts"]["NOT_MEASURABLE"],
+                               "Insufficient evidence": x["counts"]["INSUFFICIENT_EVIDENCE"]})
+        for c in list_commitments(db_path=db_path):
+            pid = c.get("source_page_id")
+            if pid:
+                citations_accumulator.append({"company": c["company_id"], "doc": pid.rsplit("-P", 1)[0], "page": "P" + pid.rsplit("-P", 1)[1],
+                                              "metric": c["commitment_id"]})
         return {
             "section_id": "management_credibility",
-            "title": "Management Execution & Credibility Scorecards",
-            "content": (
-                f"Eternal: {cred_eternal['total_commitments']} tracked commitments, {cred_eternal['evaluable_completed']} evaluable, "
-                f"{cred_eternal['pending_count']} pending. Swiggy: {cred_swiggy['total_commitments']} tracked, "
-                f"{cred_swiggy['evaluable_completed']} evaluable, {cred_swiggy['pending_count']} pending. "
-                "Delivery rates use only evaluable commitments as the denominator; pending and non-measurable commitments are "
-                "reported separately. Sample sizes are small, so rates are indicative."
-            ),
+            "title": "Management Commitments: Plan vs Actual",
+            "content": " ".join([cs["ETERNAL"]["statement"].replace("evaluable", "evaluable Eternal", 1),
+                                 cs["SWIGGY"]["statement"].replace("evaluable", "evaluable Swiggy", 1), cs["scope_note"]]),
             "data_table": score_rows
         }
 

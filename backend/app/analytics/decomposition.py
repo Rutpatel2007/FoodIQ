@@ -456,25 +456,23 @@ def get_executive_kpis(quarter: Optional[str] = None) -> Dict[str, Any]:
                 'nature': 'SIDE_BY_SIDE_NOT_COMPARABLE'
             })
 
-    # 6. Management commitment delivery, computed from the commitment tracker (no fixed values)
-    from backend.app.analytics.credibility_engine import calculate_management_credibility_scorecard
-    sc_e = calculate_management_credibility_scorecard(company="Eternal")
-    sc_s = calculate_management_credibility_scorecard(company="Swiggy")
+    # 6. Management commitment delivery from the evidence-backed register (Phase 17)
+    from backend.app.registry.services import commitments_summary
+    cs = commitments_summary()
     kpis.append({
         'kpi_id': 'MGMT_COMMITMENT_DELIVERY',
-        'title': 'Management commitments delivered (strict)',
-        'value': f"E {sc_e.get('strict_delivery_rate_pct')}% · S {sc_s.get('strict_delivery_rate_pct')}%",
+        'title': 'Management commitments delivered',
+        'value': f"E {cs['ETERNAL']['delivered']}/{cs['ETERNAL']['evaluable']} · S {cs['SWIGGY']['delivered']}/{cs['SWIGGY']['evaluable']} evaluable",
         'raw_value': None,
-        'unit': 'PERCENT',
-        'quarter': 'All tracked commitments',
+        'unit': 'COUNT',
+        'quarter': 'All identified commitments',
         'is_latest': True,
-        'delta_text': (f"Eternal {sc_e.get('delivered_count')}/{sc_e.get('evaluable_completed')} evaluable delivered, {sc_e.get('pending_count')} pending · "
-                       f"Swiggy {sc_s.get('delivered_count')}/{sc_s.get('evaluable_completed')} evaluable delivered, {sc_s.get('pending_count')} pending"),
+        'delta_text': f"Eternal: {cs['ETERNAL']['statement']} Swiggy: {cs['SWIGGY']['statement']}",
         'trend': 'neutral',
-        'definition': 'Share of evaluable (completed-deadline) commitments delivered; pending and non-measurable commitments are excluded from the denominator and shown separately.',
-        'source_doc': 'Commitment tracker (credibility_engine)',
+        'definition': 'Delivered / evaluable commitments; pending, in-progress and non-measurable commitments are excluded from the denominator and counted separately.',
+        'source_doc': 'commitments register (statements located on cited PDF pages)',
         'source_page': None,
-        'nature': 'COMPUTED_FROM_TRACKER'
+        'nature': 'COMPUTED_FROM_REGISTER'
     })
 
     return sanitize_for_json({

@@ -66,20 +66,20 @@ MASTER_STRUCTURAL_BREAK_REGISTER = [
         ),
         'after_event_treatment': (
             "Comprehensive Going-Out / Entertainment Platform: Consolidated live event ticketing, movie bookings, "
-            "and concert experiences following the ₹2,048 Cr acquisition of Paytm's entertainment ticketing business, rebranded as District."
+            "and concert experiences following the acquisition of an entertainment ticketing business (deal value not in the archived disclosures)."
         ),
         'affected_metrics': 'gov_cr, nov_cr, adj_revenue_cr, total_orders_mn',
         'original_disclosure': (
             "Transaction closed on August 27, 2024. Going-out numbers for Q2FY25 incorporate ~1 month of acquired ticketing business, "
-            "and Q3FY25 incorporates the full quarter. In Q2FY25, like-for-like YoY GOV growth was 53% compared to 171% headline reported growth."
+            "and Q3FY25 incorporates the full quarter. Eternal discloses like-for-like figures only at consolidated level "
+            "(Q2FY25: Adjusted Revenue growth 57% YoY, GOV growth 53% YoY), not for Going-out alone (ETERNAL-Q3FY25-P10 note 1)."
         ),
-        'source_doc': 'Eternal-Q2FY25-Shareholder-letter.pdf',
-        'source_page': 8,
-        'financial_impact_quantified': 'Headline GOV grew 171% YoY in Q2FY25, of which organic like-for-like growth was 53% (inorganic bump: ~118% pts).',
-        'lfl_adjustment_possible': True,
+        'source_doc': 'Q3FY25 shareholder letter (ETERNAL-Q3FY25)',
+        'source_page': 10,
+        'financial_impact_quantified': 'Going-out GOV grew 171% YoY in Q2FY25 (ETERNAL-Q1FY26-P12); the Going-out-only like-for-like growth is not disclosed, so the inorganic contribution cannot be quantified.',
+        'lfl_adjustment_possible': False,
         'lfl_adjustment_methodology': (
-            "Disclosed Organic Growth Anchor: Use Eternal's disclosed 53% YoY like-for-like organic growth rate for Q2FY25 "
-            "to isolate the acquired ticketing volume from the core dining directory business."
+            "None for Going-out alone. Consolidated like-for-like growth rates are disclosed and may be used only at consolidated level."
         ),
         'confidence_level': 'HIGH_CONFIDENCE_DISCLOSED_LFL',
         'unresolved_limitations': 'Ticketing margins vs dining-out margins are not separately broken down in note disclosures.'
@@ -284,14 +284,17 @@ def analyze_district_and_lynks_events(df: Optional[pd.DataFrame] = None) -> Dict
             'event_id': 'SB-002',
             'company': 'Eternal',
             'effective_quarter': 'Q2FY25',
-            'deal_value_inr_cr': 2048.0,
+            'deal_value_inr_cr': None,
             'reported_yoy_gov_growth_q2fy25': 171.0,
-            'disclosed_organic_lfl_yoy_growth_q2fy25': 53.0,
-            'inorganic_growth_contribution_pts': 118.0,
+            'reported_yoy_gov_growth_source': 'ETERNAL-Q1FY26-P12 (Going-out GOV YoY)',
+            'disclosed_consolidated_lfl_gov_growth_q2fy25': 53.0,
+            'disclosed_organic_lfl_yoy_growth_q2fy25': None,
+            'inorganic_growth_contribution_pts': None,
+            'lfl_source': 'ETERNAL-Q3FY25-P10 note 1 (consolidated like-for-like only)',
             'scope_preservation_policy': (
-                "FoodIQ tags pre-Q2FY25 Going-Out as organic dining directory. "
-                "Post-Q2FY25 includes live event and entertainment ticketing. "
-                "Organic growth calculations use the disclosed 53% anchor."
+                "Going-out growth from Q2FY25 mixes organic and acquired scope. Eternal does not disclose Going-out-only "
+                "like-for-like growth, so the acquired contribution is not quantified (corrected 2026-12-01: the earlier "
+                "'118 points' subtracted a consolidated 53% from a segment 171%)."
             )
         },
         'lynks_supply_chain_divestment': {
@@ -300,7 +303,8 @@ def analyze_district_and_lynks_events(df: Optional[pd.DataFrame] = None) -> Dict
             'effective_quarter': 'Q2FY27',
             'deconsolidation_start_quarter': 'Q3FY27',
             'expected_quarterly_ebitda_benefit_cr': 20.0,
-            'expected_quarterly_revenue_reduction_cr': 200.0,
+            'expected_quarterly_ebitda_benefit_source': 'SWIGGY-Q2FY27-P15 (management expectation)',
+            'expected_quarterly_revenue_reduction_cr': None,
             'scope_preservation_policy': (
                 "Do not assume recurring operating improvements without evidence. "
                 "Isolate the ~₹20 Cr quarterly EBITDA loss elimination from organic restaurant supply efficiency gains."

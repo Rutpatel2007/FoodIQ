@@ -19,7 +19,12 @@ FoodIQ addresses a fundamental problem in on-demand platform research: corporate
 - **Unit Economics & Margin Bridges:** 5-step additive margin bridges from Take Rate to Variable Costs, Contribution Margin, Dark Store Leases, and Segment Adjusted EBITDA.
 - **Competitive Intelligence:** Real-time gap analysis across GOV market share, average order value (AOV), dark store density, and take rates.
 - **Structural-Break Analysis:** Event-study framework tracking the quantitative impact of corporate actions (Blinkit 1P-to-3P transition, convenience platform fees, IPO listing).
-- **Management Commitment Tracking:** Objective evaluation of 26 forward-looking executive guidance statements using strict and broad delivery scoring algorithms.
+- **Metric Registry:** 66 company-specific metric contracts (definition, unit, denominator, formula, versions, source page) with integrity validation.
+- **Comparability Workbench:** 15-dimension evaluation of any Eternal/Swiggy metric pair with four verdicts (comparable, comparable after adjustment, directional only, blocked) and a logged history.
+- **Definition Drift:** Register of source-verified structural breaks that block invalid comparisons and variance across periods.
+- **Evidence Explorer:** Lineage from every value to its PDF, physical page, raw extraction and corrections.
+- **Historical Analysis:** Period variance and exact GOV decomposition (volume, value per order, interaction), refused across material breaks.
+- **Management Commitments, Plan vs Actual:** 18 commitments with verbatim wording verified on their cited pages, evaluated against reported actuals (see `docs/PHASES12_17_IMPLEMENTATION_2026-12-01.md`).
 - **Quantitative Research:** Econometric suite comprising 12 empirical relationship studies with Benjamini-Hochberg FDR control and first-difference detrending.
 - **Historical scope only:** Scenario simulation, Monte Carlo, break-even and quarters-to-parity features were retired on 1 Dec 2026 (see `docs/FORECAST_RETIREMENT_2026-12-01.md`). FoodIQ reports historical, disclosed information only.
 - **Source Traceability:** Primary document store indexing 14 statutory filings with vector bounding box coordinates `(x0, y0, x1, y1)` for one-click audit verification.

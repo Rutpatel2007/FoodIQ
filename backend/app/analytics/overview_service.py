@@ -223,18 +223,22 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
         })
 
     # ---- 4. Management commitments widget (computed, no defaults) ----------------------------
-    def _commit(name: str) -> Dict[str, Any]:
-        sc = calculate_management_credibility_scorecard(company=name)
-        rate = sc.get("strict_delivery_rate_pct")
+    # Phase 17: evidence-backed commitment register (statements located on the cited PDF page)
+    from backend.app.registry.services import commitments_summary
+    _cs = commitments_summary()
+
+    def _commit(code: str, name: str) -> Dict[str, Any]:
+        x = _cs.get(code, {})
         return {
             "company": name,
-            "delivery_rate_pct": int(round(rate)) if rate is not None else None,
-            "delivered_count": sc.get("delivered_count"),
-            "evaluable_count": sc.get("evaluable_completed"),
-            "pending_count": sc.get("pending_count"),
-            "total_commitments": sc.get("total_commitments"),
+            "delivery_rate_pct": int(round(x["delivery_rate_pct"])) if x.get("delivery_rate_pct") is not None else None,
+            "delivered_count": x.get("delivered"),
+            "evaluable_count": x.get("evaluable"),
+            "pending_count": (x.get("identified", 0) - x.get("evaluable", 0)) if x else None,
+            "total_commitments": x.get("identified"),
+            "statement": x.get("statement"),
         }
-    management_commitments = {"eternal": _commit("Eternal"), "swiggy": _commit("Swiggy")}
+    management_commitments = {"eternal": _commit("ETERNAL", "Eternal"), "swiggy": _commit("SWIGGY", "Swiggy")}
 
     # ---- 5. Quantitative studies widget: actual statistics with significance labels ----------
     studies = {s["study_id"]: s for s in get_all_relationship_studies_with_fdr(df=df)}

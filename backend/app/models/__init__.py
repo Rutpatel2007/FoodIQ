@@ -3,6 +3,7 @@ from backend.app.models.core import Company, SourceDocument, SourcePage, Busines
 from backend.app.models.metrics import MetricDefinition, MetricObservation, DerivedMetric
 from backend.app.models.governance import ComparabilityRule, DataQualityFlag, SourceConflict, CorporateEvent
 from backend.app.models.management import ManagementGuidance, GuidanceOutcome, ManagementCommentary, StrategicInitiative
+from backend.app.models.registry import MetricContract, MetricContractVersion, StructuralBreak, ComparabilityEvaluation, Commitment
 
 __all__ = [
     "Base",
@@ -21,5 +22,10 @@ __all__ = [
     "ManagementGuidance",
     "GuidanceOutcome",
     "ManagementCommentary",
-    "StrategicInitiative"
+    "StrategicInitiative",
+    "MetricContract",
+    "MetricContractVersion",
+    "StructuralBreak",
+    "ComparabilityEvaluation",
+    "Commitment"
 ]

@@ -64,6 +64,16 @@ def run_full_ingestion() -> Dict[str, Any]:
     print("Seeding comparability governance rules...")
     ComparabilityGovernanceEngine.seed_rules(db)
 
+    # Phases 12-17 reference tables (metric contracts, breaks, commitments) from curated, source-cited specs
+    try:
+        import sqlite3
+        from backend.app.registry.seed import seed_all
+        from backend.app.analytics.repository import _get_sqlite_path
+        with sqlite3.connect(_get_sqlite_path()) as _conn:
+            print("Registry seed:", seed_all(_conn))
+    except Exception as exc:  # never fail ingestion because of reference seeding; report it
+        print("Registry seed skipped:", exc)
+
     # Aggregate counts
     total_docs = db.query(SourceDocument).count()
     total_pages = db.query(SourcePage).count()

@@ -24,6 +24,7 @@ from backend.app.api.v1 import (
     reports,
     disclosures,
     extensions,
+    research,
     retired
 )
 
@@ -61,6 +62,7 @@ app.include_router(quantitative.router, prefix=settings.API_V1_PREFIX, tags=["Qu
 app.include_router(reports.router, prefix=settings.API_V1_PREFIX, tags=["Institutional Research Report Generation"])
 app.include_router(disclosures.router, prefix=settings.API_V1_PREFIX, tags=["Corporate Disclosure Intelligence & Research Monitoring"])
 app.include_router(extensions.router, prefix=settings.API_V1_PREFIX, tags=["Extensible Architecture & Plugins"])
+app.include_router(research.router, prefix=settings.API_V1_PREFIX, tags=["Research: Registry, Evidence, Comparability, Drift, History, Commitments"])
 # Retired forecasting endpoints: explicit 410 Gone, hidden from the API docs
 app.include_router(retired.router, prefix=settings.API_V1_PREFIX, include_in_schema=False)
 

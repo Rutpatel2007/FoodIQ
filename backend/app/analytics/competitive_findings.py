@@ -33,11 +33,10 @@ class _Data:
         self.quarters = sorted(self.df["quarter"].unique().tolist(), key=_q_key)
         self.first, self.latest = self.quarters[0], self.quarters[-1]
         with sqlite3.connect(_get_sqlite_path(db_path)) as conn:
-            self.lineage = {
-                (m, fq + fy): (doc, page)
-                for m, fy, fq, doc, page in conn.execute(
-                    "SELECT metric_id, fiscal_year, fiscal_quarter, source_document_id, source_page_id FROM metric_observations")
-            }
+            self.lineage = {}
+            for m, fy, fq, seg, doc, page in conn.execute(
+                    "SELECT metric_id, fiscal_year, fiscal_quarter, segment_id, source_document_id, source_page_id FROM metric_observations"):
+                self.lineage[(m, fq + fy, seg)] = (doc, page)
 
     def v(self, company: str, segment: str, quarter: str, col: str) -> Optional[float]:
         sub = self.df[(self.df.company == company) & (self.df.segment == segment) & (self.df.quarter == quarter)]
@@ -45,8 +44,12 @@ class _Data:
             return None
         return float(sub.iloc[0][col])
 
-    def cite(self, metric_id: str, quarter: str) -> Optional[Dict[str, str]]:
-        hit = self.lineage.get((metric_id, quarter))
+    def cite(self, metric_id: str, quarter: str, segment: Optional[str] = None) -> Optional[Dict[str, str]]:
+        if segment:
+            hit = self.lineage.get((metric_id, quarter, segment))
+        else:
+            hits = [v for (m, q, _), v in self.lineage.items() if m == metric_id and q == quarter]
+            hit = hits[0] if len(hits) == 1 else None  # ambiguous across segments -> no citation rather than a wrong one
         if not hit:
             return None
         doc, page = hit
@@ -112,7 +115,7 @@ def _f2(d: _Data) -> Dict[str, Any]:
     s_st, b_st = d.v("Swiggy", "QuickCommerce", q, "dark_stores"), d.v("Eternal", "QuickCommerce", q, "dark_stores")
     s_ord, s_opd = d.v("Swiggy", "QuickCommerce", q, "total_orders_mn"), d.v("Swiggy", "QuickCommerce", q, "orders_per_dark_store_per_day")
     implied = (s_ord * 1e6) / (s_st * DAYS_PER_QUARTER) if s_ord and s_st else None
-    cites = [d.cite("swiggy_active_dark_stores_exit", q), d.cite("swiggy_total_orders_mn", q), d.cite("swiggy_orders_per_dark_store_per_day", q), d.cite("eternal_qcomm_darkstores", q)]
+    cites = [d.cite("swiggy_active_dark_stores_exit", q, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_total_orders_mn", q, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_orders_per_dark_store_per_day", q, "SWIGGY_QUICK_COMMERCE"), d.cite("eternal_qcomm_darkstores", q)]
     return {
         "finding_id": "FINDING-002",
         "title": "Instamart vs. Blinkit Network Productivity & Denominator Distortion",
@@ -148,7 +151,7 @@ def _f3(d: _Data) -> Dict[str, Any]:
     q = d.latest
     e_tr, e_basis = d.v("Eternal", "Food", q, "take_rate_pct"), "Adjusted Revenue / NOV"
     s_tr = d.v("Swiggy", "Food", q, "take_rate_pct")
-    cites = [d.cite("eternal_food_adj_rev", q), d.cite("eternal_food_nov", q), d.cite("swiggy_adjusted_revenue_cr", q), d.cite("swiggy_gov_cr", q)]
+    cites = [d.cite("eternal_food_adj_rev", q), d.cite("eternal_food_nov", q), d.cite("swiggy_adjusted_revenue_cr", q, "SWIGGY_FOOD"), d.cite("swiggy_gov_cr", q, "SWIGGY_FOOD")]
     return {
         "finding_id": "FINDING-003",
         "title": "Food Delivery Monetisation Asymmetry and Comparable Scope",
@@ -189,7 +192,7 @@ def _f4(d: _Data) -> Dict[str, Any]:
     dr = dp = None
     if len(s) >= 4:
         dr, dp = stats.pearsonr(np.diff(s.aov_inr.astype(float)), np.diff(s.contribution_margin_pct.astype(float)))
-    cites = [d.cite("swiggy_aov_inr", q0), d.cite("swiggy_contribution_margin_pct", q0), d.cite("swiggy_aov_inr", q1), d.cite("swiggy_contribution_margin_pct", q1)]
+    cites = [d.cite("swiggy_aov_inr", q0, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_contribution_margin_pct", q0, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_aov_inr", q1, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_contribution_margin_pct", q1, "SWIGGY_QUICK_COMMERCE")]
     a, b = rows
     return {
         "finding_id": "FINDING-004",
@@ -267,7 +270,7 @@ def _f6(d: _Data) -> Dict[str, Any]:
                      "spread_bps": None})
     a, b = rows
     cites = [d.cite("eternal_food_adj_ebitda", q0), d.cite("eternal_food_nov", q0), d.cite("eternal_food_adj_ebitda", q1), d.cite("eternal_food_nov", q1),
-             d.cite("swiggy_adjusted_ebitda_margin_pct", q0), d.cite("swiggy_adjusted_ebitda_margin_pct", q1)]
+             d.cite("swiggy_adjusted_ebitda_margin_pct", q0, "SWIGGY_FOOD"), d.cite("swiggy_adjusted_ebitda_margin_pct", q1, "SWIGGY_FOOD")]
     return {
         "finding_id": "FINDING-006",
         "title": "Profitability Gap Trajectory Across Food Delivery & Quick Commerce",
@@ -304,8 +307,8 @@ def _f7(d: _Data) -> Dict[str, Any]:
     s0, s1 = d.v("Swiggy", "QuickCommerce", q0, "dark_stores"), d.v("Swiggy", "QuickCommerce", q1, "dark_stores")
     c0, c1 = d.v("Swiggy", "QuickCommerce", q0, "contribution_margin_pct"), d.v("Swiggy", "QuickCommerce", q1, "contribution_margin_pct")
     cites = [d.cite("eternal_qcomm_adj_ebitda", be[0]) if be else None, d.cite("eternal_qcomm_darkstores", be[0]) if be else None,
-             d.cite("swiggy_active_dark_stores_exit", q0), d.cite("swiggy_active_dark_stores_exit", q1),
-             d.cite("swiggy_contribution_margin_pct", q0), d.cite("swiggy_contribution_margin_pct", q1)]
+             d.cite("swiggy_active_dark_stores_exit", q0, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_active_dark_stores_exit", q1, "SWIGGY_QUICK_COMMERCE"),
+             d.cite("swiggy_contribution_margin_pct", q0, "SWIGGY_QUICK_COMMERCE"), d.cite("swiggy_contribution_margin_pct", q1, "SWIGGY_QUICK_COMMERCE")]
     return {
         "finding_id": "FINDING-007",
         "title": "Network Scale Expansion Precedence Over Quick Commerce Profitability",
@@ -339,7 +342,7 @@ def _f8(d: _Data) -> Dict[str, Any]:
     q = "Q2FY26"
     br, ir = d.v("Eternal", "QuickCommerce", q, "adj_revenue_cr"), d.v("Swiggy", "QuickCommerce", q, "adj_revenue_cr")
     bn, inov = d.v("Eternal", "QuickCommerce", q, "nov_cr"), d.v("Swiggy", "QuickCommerce", q, "nov_cr")
-    cites = [d.cite("eternal_qcomm_adj_rev", q), d.cite("swiggy_adjusted_revenue_cr", q), d.cite("eternal_qcomm_nov", q), d.cite("swiggy_nov_cr", q)]
+    cites = [d.cite("eternal_qcomm_adj_rev", q), d.cite("swiggy_adjusted_revenue_cr", q, "SWIGGY_QUICK_COMMERCE"), d.cite("eternal_qcomm_nov", q), d.cite("swiggy_nov_cr", q, "SWIGGY_QUICK_COMMERCE")]
     ratio = lambda a, b: round(a / b, 2) if a is not None and b else None
     return {
         "finding_id": "FINDING-008",

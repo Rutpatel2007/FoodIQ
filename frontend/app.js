@@ -346,19 +346,19 @@ class FoodIQApp {
       commitmentsContainer.innerHTML = `
         <div class="commitment-company-row" onclick="app.switchTab('tab-credibility')">
           <span class="commitment-company-name">${e.company}</span>
-          <div class="commitment-circle-gauge eternal num">${e.delivery_rate_pct}%</div>
+          <div class="commitment-circle-gauge eternal num">${e.delivery_rate_pct === null || e.delivery_rate_pct === undefined ? 'n/a' : e.delivery_rate_pct + '%'}</div>
           <div class="commitment-details">
             <strong>${e.delivered_count} / ${e.evaluable_count} Delivered</strong>
-            <span>${e.pending_count} Pending</span>
+            <span>${e.pending_count} of ${e.total_commitments} not yet evaluable</span>
           </div>
           <span class="commitment-chevron">›</span>
         </div>
         <div class="commitment-company-row" onclick="app.switchTab('tab-credibility')">
           <span class="commitment-company-name">${s.company}</span>
-          <div class="commitment-circle-gauge swiggy num">${s.delivery_rate_pct}%</div>
+          <div class="commitment-circle-gauge swiggy num">${s.delivery_rate_pct === null || s.delivery_rate_pct === undefined ? 'n/a' : s.delivery_rate_pct + '%'}</div>
           <div class="commitment-details">
             <strong>${s.delivered_count} / ${s.evaluable_count} Delivered</strong>
-            <span>${s.pending_count} Pending</span>
+            <span>${s.pending_count} of ${s.total_commitments} not yet evaluable</span>
           </div>
           <span class="commitment-chevron">›</span>
         </div>

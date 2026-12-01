@@ -507,12 +507,9 @@ def _build_workbench(df: Optional[pd.DataFrame] = None) -> List[Dict[str, Any]]:
                        "differ. A mix attribution needs a common denominator, which the disclosures do not provide, so no share is computed.")
             verdict, conf = "NOT_DETERMINABLE_FROM_DISCLOSURES", "N/A"
         else:
-            e = calculate_management_credibility_scorecard(company="Eternal")
-            s_ = calculate_management_credibility_scorecard(company="Swiggy")
-            summary = (f"Eternal: {e.get('delivered_count')} of {e.get('evaluable_completed')} evaluable commitments delivered "
-                       f"({e.get('strict_delivery_rate_pct')}% strict), {e.get('pending_count')} pending. Swiggy: {s_.get('delivered_count')} of "
-                       f"{s_.get('evaluable_completed')} ({s_.get('strict_delivery_rate_pct')}% strict), {s_.get('pending_count')} pending. "
-                       "Sample sizes are small; rates are indicative.")
+            from backend.app.registry.services import commitments_summary
+            cs = commitments_summary()
+            summary = (f"Eternal: {cs['ETERNAL']['statement']} Swiggy: {cs['SWIGGY']['statement']} {cs['scope_note']}")
             verdict, conf = "SMALL_SAMPLE_RATES_ONLY", "LOW_SMALL_SAMPLE"
         out.append({"question_id": qid, "question": question, "affected_segment": seg, "companies": comps,
                     "relevant_metrics": metrics, "statistical_studies": sids, "evidence_summary": summary,

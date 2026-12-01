@@ -173,12 +173,13 @@ def test_district_and_lynks_event_analysis():
     
     dist = res['district_ticketing_acquisition']
     assert dist['reported_yoy_gov_growth_q2fy25'] == 171.0
-    assert dist['disclosed_organic_lfl_yoy_growth_q2fy25'] == 53.0
-    assert dist['inorganic_growth_contribution_pts'] == 118.0
+    # Phase 14 (2026-12-01): 53% is consolidated LFL GOV growth, not Going-out; Going-out LFL is not disclosed
+    assert dist['disclosed_consolidated_lfl_gov_growth_q2fy25'] == 53.0
+    assert dist['inorganic_growth_contribution_pts'] is None
     
     lynks = res['lynks_supply_chain_divestment']
     assert lynks['expected_quarterly_ebitda_benefit_cr'] == 20.0
-    assert lynks['expected_quarterly_revenue_reduction_cr'] == 200.0
+    assert lynks['expected_quarterly_revenue_reduction_cr'] is None  # not in archived disclosures
 
 
 # -----------------------------------------------------------------------------

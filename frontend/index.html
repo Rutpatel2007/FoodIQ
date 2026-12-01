@@ -100,10 +100,28 @@
           <span>Quantitative Research</span>
         </button>
 
+        <!-- Research workstreams (Phases 12-16) -->
+        <button class="sidebar-nav-item" data-pane="tab-registry" onclick="app.switchTab('tab-registry')">
+          <span class="nav-item-icon">📘</span>
+          <span>Metric Registry</span>
+        </button>
+        <button class="sidebar-nav-item" data-pane="tab-workbench" onclick="app.switchTab('tab-workbench')">
+          <span class="nav-item-icon">⚖️</span>
+          <span>Comparability Workbench</span>
+        </button>
+        <button class="sidebar-nav-item" data-pane="tab-drift" onclick="app.switchTab('tab-drift')">
+          <span class="nav-item-icon">🧭</span>
+          <span>Definition Drift</span>
+        </button>
+        <button class="sidebar-nav-item" data-pane="tab-historical" onclick="app.switchTab('tab-historical')">
+          <span class="nav-item-icon">📈</span>
+          <span>Historical Analysis</span>
+        </button>
+
         <!-- 7. Management Tracker -->
         <button class="sidebar-nav-item" data-pane="tab-credibility" onclick="app.switchTab('tab-credibility')">
           <span class="nav-item-icon">🎯</span>
-          <span>Management Tracker</span>
+          <span>Management Commitments</span>
         </button>
 
         <!-- 8. Evidence Explorer -->
@@ -599,69 +617,49 @@
              8. MANAGEMENT TRACKER WORKSPACE
              ========================================================================= -->
         <section id="tab-credibility" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Management Credibility & Guidance Tracker</h1>
-              <div class="workspace-subtitle">Evaluation of executive forward guidance against retrospective audited outcomes</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Management Commitment Register</div>
-            </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="credibility-table">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Company</th>
-                      <th>Guidance Statement</th>
-                      <th>Target Horizon</th>
-                      <th>Status</th>
-                      <th>Audit Rationale</th>
-                    </tr>
-                  </thead>
-                  <tbody id="credibility-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Management Commitments: Plan vs Actual</h1>
+            <div class="workspace-subtitle">Statements located on the cited PDF page, explicit deadlines, reported results and evaluation method</div>
+          </div></div>
+          <div class="card"><div class="card-body" id="cmt-summary" style="font-size:0.85rem;">Loading…</div></div>
+          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <select id="cmt-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderCommitments()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
+            <select id="cmt-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderCommitments()"><option value="">All statuses</option>
+              <option>DELIVERED</option><option>PARTIALLY_DELIVERED</option><option>NOT_DELIVERED</option><option>IN_PROGRESS</option><option>PENDING_EVALUATION</option><option>NOT_MEASURABLE</option><option>INSUFFICIENT_EVIDENCE</option></select>
+            <select id="cmt-type" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderCommitments()"><option value="">All types</option><option>QUANTITATIVE</option><option>QUALITATIVE</option></select>
+            <input id="cmt-search" placeholder="Search wording" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" oninput="research.renderCommitments()">
+            <label style="font-size:0.78rem;"><input type="checkbox" id="cmt-legacy" onchange="research.renderCommitments()"> show unverified legacy records</label>
+          </div></div>
+          <div class="card"><div class="card-body" id="cmt-list" style="font-size:0.84rem;"></div></div>
+          <!-- kept for compatibility with earlier tests; populated from the same API -->
+          <table style="display:none;"><tbody id="credibility-tbody"></tbody></table>
         </section>
 
         <!-- =========================================================================
              9. EVIDENCE EXPLORER WORKSPACE
              ========================================================================= -->
         <section id="tab-sources" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Evidence Explorer & Primary Disclosures</h1>
-              <div class="workspace-subtitle">Complete provenance catalog linking every number to physical PDF page numbers and statutory filings</div>
-            </div>
-          </div>
-
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Evidence Explorer</h1>
+            <div class="workspace-subtitle">Source documents, physical PDF pages, raw and corrected values, and every observation's lineage chain</div>
+          </div></div>
+          <div class="card"><div class="card-body" id="ev-coverage" style="font-size:0.8rem;">Loading coverage…</div></div>
           <div class="card">
-            <div class="card-header">
-              <div class="card-title">Primary Corporate Disclosures & Shareholder Letters</div>
-            </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="sources-documents-table">
-                  <thead>
-                    <tr>
-                      <th>Document ID</th>
-                      <th>Company</th>
-                      <th>Document Title</th>
-                      <th>Quarter</th>
-                      <th>Type</th>
-                      <th>Page Count</th>
-                    </tr>
-                  </thead>
-                  <tbody id="sources-documents-tbody"></tbody>
-                </table>
+            <div class="card-header"><div class="card-title">Source documents</div></div>
+            <div class="card-body" style="padding:0;"><div class="table-container" style="border:none;">
+              <table class="financial-table" id="sources-documents-table">
+                <thead><tr><th>Document ID</th><th>Company</th><th>File</th><th>Quarter</th><th>Type</th><th class="numeric">Pages (indexed)</th><th class="numeric">Obs.</th><th>PDF</th></tr></thead>
+                <tbody id="sources-documents-tbody"></tbody>
+              </table></div></div>
+          </div>
+          <div class="middle-row-grid" style="grid-template-columns: 1fr 1.2fr;">
+            <div class="card"><div class="card-header"><div class="card-title">Observations</div></div>
+              <div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <select id="ev-metric" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderObservations()"></select>
               </div>
-            </div>
+              <div class="card-body" style="padding:0;"><div class="table-container" style="border:none; max-height:420px; overflow:auto;">
+                <table class="financial-table"><thead><tr><th>Quarter</th><th class="numeric">Value</th><th>Type</th><th>Page</th></tr></thead><tbody id="ev-obs-tbody"></tbody></table></div></div></div>
+            <div class="card"><div class="card-header"><div class="card-title">Lineage</div></div><div class="card-body" id="ev-lineage" style="font-size:0.82rem; line-height:1.5;">Select an observation.</div></div>
           </div>
         </section>
 
@@ -718,6 +716,85 @@
           </div>
         </section>
 
+
+        <!-- ======================= METRIC REGISTRY (Phase 12) ======================= -->
+        <section id="tab-registry" class="workspace-pane">
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Metric Registry</h1>
+            <div class="workspace-subtitle">What each metric measures: company-specific definitions, units, denominators, formulas, versions and the PDF page that defines them</div>
+          </div></div>
+          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <input id="reg-search" placeholder="Search metrics" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" oninput="research.renderRegistry()">
+            <select id="reg-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderRegistry()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
+            <select id="reg-category" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderRegistry()"><option value="">All categories</option></select>
+            <select id="reg-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderRegistry()"><option value="">All statuses</option></select>
+            <span id="reg-validation" style="font-size:0.8rem; color:var(--text-secondary);"></span>
+          </div></div>
+          <div class="middle-row-grid" style="grid-template-columns: 1.1fr 1fr;">
+            <div class="card"><div class="card-body" style="padding:0;"><div class="table-container" style="border:none; max-height:640px; overflow:auto;">
+              <table class="financial-table"><thead><tr><th>Metric</th><th>Company</th><th>Category</th><th>Unit</th><th>Basis</th><th>Status</th><th class="numeric">Obs.</th></tr></thead>
+              <tbody id="reg-tbody"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></div></div>
+            <div class="card"><div class="card-header"><div class="card-title">Metric detail</div></div><div class="card-body" id="reg-detail" style="font-size:0.85rem; line-height:1.55;">Select a metric.</div></div>
+          </div>
+        </section>
+
+        <!-- ======================= COMPARABILITY WORKBENCH (Phase 13) ======================= -->
+        <section id="tab-workbench" class="workspace-pane">
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Comparability Workbench</h1>
+            <div class="workspace-subtitle">Rule-based verdict (Comparable, Comparable after adjustment, Directional only, Blocked) with every rule, denominator and adjustment shown</div>
+          </div></div>
+          <div class="card"><div class="card-body" style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+            <div><label style="font-size:0.75rem;">Metric A</label><br><select id="wb-a" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" style="width:100%"></select>
+              <select id="wb-pa" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select> <input id="wb-sa" placeholder="segment (derived metrics only)" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></div>
+            <div><label style="font-size:0.75rem;">Metric B</label><br><select id="wb-b" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" style="width:100%"></select>
+              <select id="wb-pb" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select> <input id="wb-sb" placeholder="segment (derived metrics only)" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></div>
+            <div style="grid-column: span 2;"><button class="btn-primary-action" style="width:auto;" onclick="research.runComparison()">Evaluate comparability</button>
+              <span style="font-size:0.75rem; color:var(--text-secondary); margin-left:0.5rem;">Examples:
+                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(1)">store counts</a> ·
+                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(2)">food margins Q1FY26 (adjusted)</a> ·
+                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(3)">food adj. revenue</a> ·
+                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(4)">CM % vs EBITDA ₹</a></span></div>
+          </div></div>
+          <div class="card"><div class="card-body" id="wb-result" style="font-size:0.85rem;">No evaluation yet.</div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Evaluation history (rule-set versions kept)</div></div><div class="card-body" id="wb-history" style="font-size:0.8rem;"></div></div>
+        </section>
+
+        <!-- ======================= DEFINITION DRIFT (Phase 14) ======================= -->
+        <section id="tab-drift" class="workspace-pane">
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Definition Drift &amp; Structural Breaks</h1>
+            <div class="workspace-subtitle">Reporting, accounting, scope and disclosure changes, with effective and announcement periods, evidence pages and comparison restrictions</div>
+          </div></div>
+          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; align-items:center;">
+            <select id="drift-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
+            <select id="drift-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">Verified and candidates</option><option value="SOURCE_VERIFIED">Source-verified only</option><option value="CANDIDATE">Automated candidates only</option></select>
+          </div></div>
+          <div class="card"><div class="card-body" id="drift-list" style="font-size:0.85rem;">Loading…</div></div>
+        </section>
+
+        <!-- ======================= HISTORICAL ANALYSIS (Phase 16) ======================= -->
+        <section id="tab-historical" class="workspace-pane">
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Historical Financial Analysis</h1>
+            <div class="workspace-subtitle">Reported and derived history with evidence class, break markers, period changes and exact decompositions. No projections.</div>
+          </div></div>
+          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <select id="hist-metric" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderHistorical()"></select>
+            <input id="hist-seg" placeholder="segment (derived metrics)" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderHistorical()">
+            <select id="hist-from" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select> <select id="hist-to" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select>
+            <button class="btn-primary-action" style="width:auto;" onclick="research.runVariance()">Calculate change</button>
+          </div></div>
+          <div class="middle-row-grid" style="grid-template-columns: 1.4fr 1fr;">
+            <div class="card"><div class="card-header"><div class="card-title" id="hist-title">Series</div></div>
+              <div class="card-body" style="position:relative; height:300px;"><canvas id="histChart"></canvas></div>
+              <div class="card-body" id="hist-notes" style="font-size:0.78rem; color:var(--text-secondary);"></div></div>
+            <div class="card"><div class="card-header"><div class="card-title">Period change &amp; inputs</div></div><div class="card-body" id="hist-variance" style="font-size:0.82rem;"></div></div>
+          </div>
+          <div class="card"><div class="card-body" style="padding:0;"><div class="table-container" style="border:none;">
+            <table class="financial-table"><thead><tr><th>Quarter</th><th class="numeric">Value</th><th>Evidence class</th><th>Source page</th></tr></thead><tbody id="hist-tbody"></tbody></table></div></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Instamart GOV decomposition (orders × GOV per order)</div></div><div class="card-body" id="hist-decomp" style="font-size:0.82rem;"></div></div>
+        </section>
         <!-- =========================================================================
              11. RESEARCH LIBRARY WORKSPACE (tab-library)
              ========================================================================= -->
@@ -819,5 +896,6 @@
   </div>
 
   <script src="/static/app.js"></script>
+  <script src="/static/research.js"></script>
 </body>
 </html>
