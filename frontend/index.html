@@ -118,6 +118,11 @@
           <span>Historical Analysis</span>
         </button>
 
+        <button class="sidebar-nav-item" data-pane="tab-claims" onclick="app.switchTab('tab-claims')">
+          <span class="nav-item-icon">✔</span>
+          <span>Published Claim Audit</span>
+        </button>
+
         <!-- 7. Management Tracker -->
         <button class="sidebar-nav-item" data-pane="tab-credibility" onclick="app.switchTab('tab-credibility')">
           <span class="nav-item-icon">🎯</span>
@@ -781,6 +786,30 @@
           <div class="card"><div class="card-body" id="drift-list" style="font-size:0.85rem;">Loading…</div></div>
         </section>
 
+        <!-- ======================= PUBLISHED CLAIM AUDIT (Phase 18) ======================= -->
+        <section id="tab-claims" class="workspace-pane">
+          <div class="workspace-header"><div class="workspace-title-section">
+            <h1 class="workspace-title">Published Claim Audit</h1>
+            <div class="workspace-subtitle">Each published claim checked against source pages, metric contracts, backend recalculation and the comparability engine. Verdicts are proposals until a named reviewer decides.</div>
+          </div></div>
+          <div class="card"><div class="card-body" id="claims-summary" style="font-size:0.85rem;">Loading…</div></div>
+          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <input id="claims-search" type="search" placeholder="Search claim text, source or metric" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem; min-width:220px;" oninput="research.renderClaims()">
+            <select id="claims-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option><option value="BOTH">Cross-company</option></select>
+            <select id="claims-type" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">All claim types</option><option>NUMERICAL</option><option>COMPARATIVE</option><option>CAUSAL</option><option>ACCOUNTING</option><option>QUALITATIVE</option></select>
+            <select id="claims-verdict" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">All verdicts</option><option>CORRECT</option><option>CORRECT_WITH_QUALIFICATION</option><option>MISLEADING</option><option>INCORRECT</option><option>INCOMPARABLE</option><option>UNSUPPORTED</option></select>
+            <select id="claims-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">Any review status</option><option value="AWAITING_REVIEW">Awaiting review</option><option value="REVIEWED">Reviewed</option><option value="NEEDS_EVIDENCE">Needs evidence</option></select>
+            <label style="font-size:0.75rem;color:var(--text-secondary)">Published from <input id="claims-from" type="date" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"></label>
+            <label style="font-size:0.75rem;color:var(--text-secondary)">to <input id="claims-to" type="date" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"></label>
+            <button class="btn-primary-action" style="width:auto;margin-left:auto;" onclick="research.toggleClaimForm()">Enter a claim</button>
+          </div></div>
+          <div class="card" id="claims-form-card" style="display:none;"><div class="card-header"><div class="card-title">Enter a published claim</div></div><div class="card-body" id="claims-form" style="font-size:0.82rem;"></div></div>
+          <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:1rem;" class="claims-grid">
+            <div class="card"><div class="card-body" id="claims-list" style="font-size:0.82rem; max-height:70vh; overflow:auto;">Loading…</div></div>
+            <div class="card"><div class="card-body" id="claims-detail" style="font-size:0.84rem;">Select a claim to see its checks, evidence and review history.</div></div>
+          </div>
+        </section>
+
         <!-- ======================= HISTORICAL ANALYSIS (Phase 16) ======================= -->
         <section id="tab-historical" class="workspace-pane">
           <div class="workspace-header"><div class="workspace-title-section">
@@ -905,5 +934,6 @@
 
   <script src="/static/app.js"></script>
   <script src="/static/research.js"></script>
+  <script src="/static/claims.js"></script>
 </body>
 </html>

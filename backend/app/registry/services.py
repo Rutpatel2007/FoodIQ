@@ -363,6 +363,7 @@ def evaluate_comparison(contract_a: str, contract_b: str, period_a: Optional[str
         if not A or not B:
             return {"error": "Unknown contract", "contract_a": contract_a, "contract_b": contract_b}
         seg_a, seg_b = segment_a or A["segment_id"], segment_b or B["segment_id"]
+        unit_a, unit_b = A["unit"], B["unit"]
         va, pa_page, sa = _value_for(c, A, period_a, seg_a)
         vb, pb_page, sb = _value_for(c, B, period_b, seg_b)
         rule = None
@@ -465,9 +466,9 @@ def evaluate_comparison(contract_a: str, contract_b: str, period_a: Optional[str
             f"{adj['name']}: " + (f"adjusted Eternal value {adjusted}% of GOV" if ok else f"not possible for {e_period} (inputs not disclosed)"))
         if ok:
             if eternal_is_a:
-                va = adjusted
+                va, unit_a = adjusted, "% of GOV (adjusted)"
             else:
-                vb = adjusted
+                vb, unit_b = adjusted, "% of GOV (adjusted)"
     verdict = max((d["cap"] for d in dims), key=VERDICT_ORDER.index)
     allowed = {"COMPARABLE": "Direct numerical comparison, difference and ratio of the two values.",
                "COMPARABLE_AFTER_ADJUSTMENT": "Comparison of the adjusted values only, with the stated limitations.",
@@ -481,9 +482,9 @@ def evaluate_comparison(contract_a: str, contract_b: str, period_a: Optional[str
         "evaluation_id": f"CMP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}",
         "rule_set_version": RULE_SET_VERSION, "evaluated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "metric_a": {"contract_id": A["contract_id"], "name": A["metric_name"], "company": A["company_id"], "segment": seg_a, "period": period_a,
-                     "value": va, "unit": A["unit"], "denominator": da, "value_status": sa, "source_page_id": pa_page, "definition_page": A["source_page_id"]},
+                     "value": va, "unit": unit_a, "denominator": da, "value_status": sa, "source_page_id": pa_page, "definition_page": A["source_page_id"]},
         "metric_b": {"contract_id": B["contract_id"], "name": B["metric_name"], "company": B["company_id"], "segment": seg_b, "period": period_b,
-                     "value": vb, "unit": B["unit"], "denominator": db_, "value_status": sb, "source_page_id": pb_page, "definition_page": B["source_page_id"]},
+                     "value": vb, "unit": unit_b, "denominator": db_, "value_status": sb, "source_page_id": pb_page, "definition_page": B["source_page_id"]},
         "verdict": verdict, "rules_evaluated": dims,
         "compatibility_findings": [d for d in dims if d["cap"] == "COMPARABLE"],
         "incompatibility_findings": [d for d in dims if d["cap"] != "COMPARABLE"],

@@ -13,7 +13,7 @@ const research = {
   },
   async post(url, body) {
     try { const r = await fetch('/api/v1' + url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.status); return j.data; }
+      const j = await r.json(); if (!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(d => (d.loc || []).slice(-1)[0] + ': ' + d.msg).join('; ') : (j.detail || r.status)); return j.data; }
     catch (e) { return { __error: String(e) }; }
   },
   errorBox(e) { return `<div style="color:var(--color-negative)">Could not load data: ${this.esc(e.__error)}</div>`; },

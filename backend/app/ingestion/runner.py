@@ -74,6 +74,13 @@ def run_full_ingestion() -> Dict[str, Any]:
     except Exception as exc:  # never fail ingestion because of reference seeding; report it
         print("Registry seed skipped:", exc)
 
+    # Phase 18: curated published-claim sample (new claims only; reviewed claims and their history are never touched)
+    try:
+        from backend.app.claims.store import seed_claims
+        print("Claim register seed:", seed_claims())
+    except Exception as exc:
+        print("Claim register seed skipped:", exc)
+
     # Aggregate counts
     total_docs = db.query(SourceDocument).count()
     total_pages = db.query(SourcePage).count()

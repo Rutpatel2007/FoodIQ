@@ -1,0 +1,1700 @@
+{
+ "compiled_on": "2026-12-01T00:00:00+00:00",
+ "sampling_note": "Manually selected sample of 31 published claims: 20 from the companies' own shareholder letters (highlights and CFO answers, Q3FY25 to Q2FY27) and 11 from FoodIQ's own research report REP-20261108074400-4282ad, published 8 Nov 2026 before the Phase 11 integrity audit. Third-party publications were not copied into the register; analysts can enter them in the workspace. The sample is illustrative, not statistically representative.",
+ "claims": [
+  {
+   "claim_id": "CLM-SW-001",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_CONSOLIDATED",
+   "claim_text": "Consolidated Adjusted Revenue grew 33.8% YoY to INR 7,909 Cr (+11.2% QoQ)",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
+   "reporting_period": "Q2FY27",
+   "extracted_values": {
+    "value_cr": 7909,
+    "yoy_pct": 33.8,
+    "qoq_pct": 11.2
+   },
+   "expected_definition": "Consolidated Adjusted Revenue (all five segments)",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY26-P02",
+    "SWIGGY-Q1FY27-P04"
+   ],
+   "evaluation_method": "Value check and YoY / QoQ growth recomputed from reported consolidated adjusted revenue.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "Q2FY27 level",
+     "contract": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
+     "period": "Q2FY27",
+     "claimed": 7909
+    },
+    {
+     "type": "change",
+     "label": "YoY growth",
+     "contract": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 33.8
+    },
+    {
+     "type": "change",
+     "label": "QoQ growth",
+     "contract": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 11.2
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-002",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_PLATFORM",
+   "claim_text": "B2C Adjusted EBITDA Margin (% of B2C GOV) improved by 99bps YoY to -2.6% (-13bps QoQ)",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.B2C.ADJ_EBITDA_MARGIN",
+   "reporting_period": "Q2FY27",
+   "extracted_values": {
+    "margin_pct": -2.6,
+    "yoy_bps": 99,
+    "qoq_bps": -13
+   },
+   "expected_definition": "B2C Adjusted EBITDA as % of B2C GOV",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P05",
+    "SWIGGY-Q2FY26-P05"
+   ],
+   "evaluation_method": "Margin level and bps changes recomputed; the published margins are rounded to one decimal, so a band of +/-10 bps applies.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "Q2FY27 margin",
+     "contract": "SWIGGY.B2C.ADJ_EBITDA_MARGIN",
+     "period": "Q2FY27",
+     "claimed": -2.6
+    },
+    {
+     "type": "change",
+     "label": "YoY change",
+     "contract": "SWIGGY.B2C.ADJ_EBITDA_MARGIN",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "bps",
+     "claimed": 99
+    },
+    {
+     "type": "change",
+     "label": "QoQ change",
+     "contract": "SWIGGY.B2C.ADJ_EBITDA_MARGIN",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "bps",
+     "claimed": -13
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-003",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_PLATFORM",
+   "claim_text": "Consolidated Adjusted EBITDA decreased by INR 64 Cr YoY, to a loss of INR 760 Cr",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.CONSOLIDATED.ADJ_EBITDA",
+   "reporting_period": "Q2FY27",
+   "extracted_values": {
+    "loss_cr": -760,
+    "yoy_change_cr": -64
+   },
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P05",
+    "SWIGGY-Q2FY26-P05"
+   ],
+   "evaluation_method": "Level and absolute YoY change recomputed (inputs in whole crore).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "Q2FY27 level",
+     "contract": "SWIGGY.CONSOLIDATED.ADJ_EBITDA",
+     "period": "Q2FY27",
+     "claimed": -760
+    },
+    {
+     "type": "change",
+     "label": "YoY change",
+     "contract": "SWIGGY.CONSOLIDATED.ADJ_EBITDA",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": -64
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-004",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "GOV grew 31.4% YoY (+16.7% QoQ) to INR 9,230 Cr, NOV growth was at 34.8% YoY to INR 6,594 Cr (sequential growth at 13.4%)",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Quick commerce)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.QC.GOV; SWIGGY.QC.NOV",
+   "reporting_period": "Q2FY27",
+   "extracted_values": {
+    "gov_cr": 9230,
+    "gov_yoy_pct": 31.4,
+    "gov_qoq_pct": 16.7,
+    "nov_cr": 6594,
+    "nov_yoy_pct": 34.8,
+    "nov_qoq_pct": 13.4
+   },
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P07",
+    "SWIGGY-Q1FY27-P04"
+   ],
+   "evaluation_method": "GOV level and growth, NOV level and QoQ growth recomputed. NOV YoY needs Q2FY26 NOV in INR, which Swiggy did not publish.",
+   "limitations": "Q2FY26 quick-commerce NOV in INR is not disclosed (only NOV as a rounded % of GOV).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "GOV level",
+     "contract": "SWIGGY.QC.GOV",
+     "period": "Q2FY27",
+     "claimed": 9230
+    },
+    {
+     "type": "change",
+     "label": "GOV YoY",
+     "contract": "SWIGGY.QC.GOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 31.4
+    },
+    {
+     "type": "change",
+     "label": "GOV QoQ",
+     "contract": "SWIGGY.QC.GOV",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 16.7
+    },
+    {
+     "type": "value",
+     "label": "NOV level",
+     "contract": "SWIGGY.QC.NOV",
+     "period": "Q2FY27",
+     "claimed": 6594
+    },
+    {
+     "type": "change",
+     "label": "NOV QoQ",
+     "contract": "SWIGGY.QC.NOV",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 13.4
+    },
+    {
+     "type": "change",
+     "label": "NOV YoY",
+     "contract": "SWIGGY.QC.NOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 34.8
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-005",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "Contribution margin improved 157bps YoY to reach -1.0% of GOV (-82bps QoQ)",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Quick commerce)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.QC.CM_PCT",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P07"
+   ],
+   "evaluation_method": "Margin level and bps changes recomputed with a +/-10 bps rounding band.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "Q2FY27 margin",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "period": "Q2FY27",
+     "claimed": -1.0,
+     "claimed_decimals": 1
+    },
+    {
+     "type": "change",
+     "label": "YoY change",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "bps",
+     "claimed": 157
+    },
+    {
+     "type": "change",
+     "label": "QoQ change",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "bps",
+     "claimed": -82
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-006",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "Adjusted EBITDA margin improved by 14bps QoQ to -9.7%, losses increased by INR 118 Cr QoQ to INR 895 Cr",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Quick commerce)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.QC.ADJ_EBITDA_MARGIN; SWIGGY.QC.ADJ_EBITDA",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P07"
+   ],
+   "evaluation_method": "Margin and loss levels and QoQ changes recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "Margin level",
+     "contract": "SWIGGY.QC.ADJ_EBITDA_MARGIN",
+     "period": "Q2FY27",
+     "claimed": -9.7
+    },
+    {
+     "type": "change",
+     "label": "Margin QoQ",
+     "contract": "SWIGGY.QC.ADJ_EBITDA_MARGIN",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "bps",
+     "claimed": 14
+    },
+    {
+     "type": "value",
+     "label": "Loss level",
+     "contract": "SWIGGY.QC.ADJ_EBITDA",
+     "period": "Q2FY27",
+     "claimed": -895
+    },
+    {
+     "type": "change",
+     "label": "Loss QoQ",
+     "contract": "SWIGGY.QC.ADJ_EBITDA",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": -118
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-007",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_FOOD",
+   "claim_text": "Adjusted EBITDA improved by INR 101 Cr YoY to INR 341 Cr ( INR 49 Cr QoQ)",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Food delivery)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.FOOD.ADJ_EBITDA",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P06"
+   ],
+   "evaluation_method": "Level and absolute YoY / QoQ changes recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "Level",
+     "contract": "SWIGGY.FOOD.ADJ_EBITDA",
+     "period": "Q2FY27",
+     "claimed": 341
+    },
+    {
+     "type": "change",
+     "label": "YoY change",
+     "contract": "SWIGGY.FOOD.ADJ_EBITDA",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": 101
+    },
+    {
+     "type": "change",
+     "label": "QoQ change",
+     "contract": "SWIGGY.FOOD.ADJ_EBITDA",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": 49
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-008",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_FOOD",
+   "claim_text": "Added 0.6 Mn Monthly Transacting Users during the quarter to reach 19.8 Mn (+15.2% YoY)",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Food delivery)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.FOOD.MTU",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P06"
+   ],
+   "evaluation_method": "Level, QoQ addition and YoY growth recomputed from food MTU (one decimal).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "MTU level",
+     "contract": "SWIGGY.FOOD.MTU",
+     "period": "Q2FY27",
+     "claimed": 19.8
+    },
+    {
+     "type": "change",
+     "label": "QoQ addition",
+     "contract": "SWIGGY.FOOD.MTU",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": 0.6
+    },
+    {
+     "type": "change",
+     "label": "YoY growth",
+     "contract": "SWIGGY.FOOD.MTU",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 15.2
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-009",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_OUT_OF_HOME",
+   "claim_text": "GOV grew 34.9% YoY to INR 1,508 Cr. Active Monthly Restaurants grew 10.8% QoQ to 66k",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Out of Home Consumption)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "SWIGGY.OOH.GOV; SWIGGY.OOH.ACTIVE_RESTAURANTS",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P08"
+   ],
+   "evaluation_method": "GOV growth recomputed; restaurant growth recomputed from counts published in whole thousands (wide rounding band).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "value",
+     "label": "GOV level",
+     "contract": "SWIGGY.OOH.GOV",
+     "period": "Q2FY27",
+     "claimed": 1508
+    },
+    {
+     "type": "change",
+     "label": "GOV YoY",
+     "contract": "SWIGGY.OOH.GOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 34.9
+    },
+    {
+     "type": "change",
+     "label": "Restaurants QoQ",
+     "contract": "SWIGGY.OOH.ACTIVE_RESTAURANTS",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 10.8
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-SW-010",
+   "claim_type": "CAUSAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "nAOV grew 4.3% YoY to INR 506 (from INR 485), led by sustained non-grocery selection mix and larger-basket buying behaviour across user cohorts",
+   "claim_source": "Swiggy Q2FY27 shareholder letter, Highlights of the quarter (Quick commerce)",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "SWIGGY-Q2FY27-P04",
+   "claim_author": "Swiggy Limited",
+   "publication_date": "2026-10-22",
+   "metric": "nAOV (NOV / orders)",
+   "reporting_period": "Q2FY27",
+   "expected_definition": "nAOV = NOV / orders (net average order value)",
+   "source_references": [
+    "SWIGGY-Q2FY27-P04",
+    "SWIGGY-Q2FY27-P07"
+   ],
+   "evaluation_method": "nAOV recomputed as NOV / orders for Q2FY27. The Q2FY26 base needs Q2FY26 NOV in INR (not published). The cause is management's statement; category mix is not disclosed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "SWIGGY-Q2FY27-P04"
+    },
+    {
+     "type": "expression",
+     "label": "Q2FY27 nAOV",
+     "expression": "nov * 10000000 / (orders * 1000000)",
+     "inputs": {
+      "nov": {
+       "contract": "SWIGGY.QC.NOV",
+       "period": "Q2FY27"
+      },
+      "orders": {
+       "contract": "SWIGGY.QC.ORDERS",
+       "period": "Q2FY27"
+      }
+     },
+     "claimed": 506
+    },
+    {
+     "type": "expression",
+     "label": "Q2FY26 nAOV (base)",
+     "expression": "nov * 10000000 / (orders * 1000000)",
+     "inputs": {
+      "nov": {
+       "contract": "SWIGGY.QC.NOV",
+       "period": "Q2FY26"
+      },
+      "orders": {
+       "contract": "SWIGGY.QC.ORDERS",
+       "period": "Q2FY26"
+      }
+     },
+     "claimed": 485
+    },
+    {
+     "type": "causal",
+     "label": "Stated driver",
+     "cause": "non-grocery selection mix and larger baskets",
+     "explanation_source": {
+      "page_id": "SWIGGY-Q2FY27-P04",
+      "excerpt": "led by sustained non-grocery selection mix and larger-basket buying behaviour across user cohorts"
+     },
+     "driver_data_disclosed": false
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-001",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_B2C",
+   "claim_text": "At a consolidated level, B2C NOV grew 54% YoY to INR 35,644 crore.",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.B2C.NOV",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13",
+    "ETERNAL-Q2FY26-P12"
+   ],
+   "evaluation_method": "Level and YoY growth recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "Level",
+     "contract": "ETERNAL.B2C.NOV",
+     "period": "Q2FY27",
+     "claimed": 35644
+    },
+    {
+     "type": "change",
+     "label": "YoY growth",
+     "contract": "ETERNAL.B2C.NOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 54
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-002",
+   "claim_type": "ACCOUNTING",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_CONSOLIDATED",
+   "claim_text": "Adjusted Revenue grew 76% YoY (19% QoQ) to INR 24,621 crore. Note: like-for-like growth was 58% YoY - the difference reflects the business model shift to inventory ownership in quick commerce.",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.CONSOLIDATED.ADJ_REVENUE",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13",
+    "ETERNAL-Q2FY27-P03"
+   ],
+   "evaluation_method": "Reported growth recomputed. Like-for-like revenue (excluding Hyperpure non-restaurant revenue and quick-commerce cost of goods) is not in the ingested data.",
+   "limitations": "Like-for-like adjusted revenue inputs are not disclosed at the needed granularity in the ingested data.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "Level",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_REVENUE",
+     "period": "Q2FY27",
+     "claimed": 24621
+    },
+    {
+     "type": "change",
+     "label": "YoY growth",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_REVENUE",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 76
+    },
+    {
+     "type": "change",
+     "label": "QoQ growth",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_REVENUE",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 19
+    },
+    {
+     "type": "not_verifiable",
+     "label": "Like-for-like growth 58%",
+     "reason": "Like-for-like revenue needs Hyperpure non-restaurant revenue and quick-commerce cost of goods sold, which are not in the ingested data."
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-003",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_CONSOLIDATED",
+   "claim_text": "Consolidated Adjusted EBITDA grew 197% YoY (20% QoQ) to INR 666 crore.",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13"
+   ],
+   "evaluation_method": "Level and growth recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "Level",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
+     "period": "Q2FY27",
+     "claimed": 666
+    },
+    {
+     "type": "change",
+     "label": "YoY growth",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 197
+    },
+    {
+     "type": "change",
+     "label": "QoQ growth",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 20
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-004",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_FOOD",
+   "claim_text": "Food delivery (Zomato) - NOV grew 21.5% YoY (INR 11,445 crore), with the growth acceleration now continuing for five consecutive quarters. Adjusted EBITDA margin declined marginally to 5.5% of NOV, resulting in INR 627 crore of profit (25% YoY growth).",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.FOOD.NOV; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV; ETERNAL.FOOD.ADJ_EBITDA",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13"
+   ],
+   "evaluation_method": "NOV growth, margin on NOV (derived), its direction QoQ and EBITDA growth recomputed. 'Five consecutive quarters of acceleration' needs YoY growth for Q2FY26 to Q2FY27 against FY25 NOV bases.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "NOV level",
+     "contract": "ETERNAL.FOOD.NOV",
+     "period": "Q2FY27",
+     "claimed": 11445
+    },
+    {
+     "type": "change",
+     "label": "NOV YoY",
+     "contract": "ETERNAL.FOOD.NOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 21.5
+    },
+    {
+     "type": "value",
+     "label": "Margin on NOV",
+     "contract": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment": "ETERNAL_FOOD",
+     "period": "Q2FY27",
+     "claimed": 5.5
+    },
+    {
+     "type": "direction",
+     "label": "Margin declined QoQ",
+     "contract": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment": "ETERNAL_FOOD",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "expected": "down"
+    },
+    {
+     "type": "value",
+     "label": "EBITDA level",
+     "contract": "ETERNAL.FOOD.ADJ_EBITDA",
+     "period": "Q2FY27",
+     "claimed": 627
+    },
+    {
+     "type": "change",
+     "label": "EBITDA YoY",
+     "contract": "ETERNAL.FOOD.ADJ_EBITDA",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 25
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-005",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_QUICK_COMMERCE",
+   "claim_text": "Quick commerce (Blinkit) - NOV grew 79.3% YoY to INR 20,940 crore with QoQ growth at 22.2%. 308 net new stores were added, taking the total count to 2,751.",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.QC.NOV; ETERNAL.QC.DARK_STORES",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13",
+    "ETERNAL-Q1FY27-P04"
+   ],
+   "evaluation_method": "NOV growth and net store additions recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "NOV level",
+     "contract": "ETERNAL.QC.NOV",
+     "period": "Q2FY27",
+     "claimed": 20940
+    },
+    {
+     "type": "change",
+     "label": "NOV YoY",
+     "contract": "ETERNAL.QC.NOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 79.3
+    },
+    {
+     "type": "change",
+     "label": "NOV QoQ",
+     "contract": "ETERNAL.QC.NOV",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 22.2
+    },
+    {
+     "type": "change",
+     "label": "Net new stores",
+     "contract": "ETERNAL.QC.DARK_STORES",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": 308
+    },
+    {
+     "type": "value",
+     "label": "Store count",
+     "contract": "ETERNAL.QC.DARK_STORES",
+     "period": "Q2FY27",
+     "claimed": 2751
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-006",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_GOING_OUT",
+   "claim_text": "Going-out (District) - NOV grew 58.0% YoY (1.3% QoQ) to INR 3,259 crore. Adjusted EBITDA margin improved to -2.0% of NOV from -3.1% last year.",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.GOING_OUT.NOV; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13",
+    "ETERNAL-Q2FY26-P12"
+   ],
+   "evaluation_method": "NOV growth and margin on NOV recomputed. Going-out NOV has a partial definition (discount netting for dining-out and ticketing not stated).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "NOV level",
+     "contract": "ETERNAL.GOING_OUT.NOV",
+     "period": "Q2FY27",
+     "claimed": 3259
+    },
+    {
+     "type": "change",
+     "label": "NOV YoY",
+     "contract": "ETERNAL.GOING_OUT.NOV",
+     "from": "Q2FY26",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 58.0,
+     "claimed_decimals": 1
+    },
+    {
+     "type": "change",
+     "label": "NOV QoQ",
+     "contract": "ETERNAL.GOING_OUT.NOV",
+     "from": "Q1FY27",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 1.3
+    },
+    {
+     "type": "value",
+     "label": "Margin Q2FY27",
+     "contract": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment": "ETERNAL_GOING_OUT",
+     "period": "Q2FY27",
+     "claimed": -2.0,
+     "claimed_decimals": 1
+    },
+    {
+     "type": "value",
+     "label": "Margin Q2FY26",
+     "contract": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment": "ETERNAL_GOING_OUT",
+     "period": "Q2FY26",
+     "claimed": -3.1
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-007",
+   "claim_type": "CAUSAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_CONSOLIDATED",
+   "claim_text": "However, on a QoQ basis, consolidated Adjusted EBITDA declined by 14% (or INR 45 crore) despite the improvement in food delivery margins, largely due to accelerated investments in expanding our quick commerce store network, where quarterly losses increased by INR 95 crore QoQ.",
+   "claim_source": "Eternal Q3FY25 shareholder letter",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q3FY25-P04",
+   "claim_author": "Eternal Limited",
+   "publication_date": "2025-01-20",
+   "metric": "ETERNAL.CONSOLIDATED.ADJ_EBITDA; ETERNAL.QC.ADJ_EBITDA",
+   "reporting_period": "Q3FY25",
+   "source_references": [
+    "ETERNAL-Q3FY25-P04",
+    "ETERNAL-Q3FY25-P10",
+    "ETERNAL-Q2FY26-P12"
+   ],
+   "evaluation_method": "Figures recomputed; the store network expansion is checked as a disclosed driver; dark-store operating costs are not disclosed, so causation is management's attribution.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q3FY25-P04"
+    },
+    {
+     "type": "change",
+     "label": "Consolidated EBITDA QoQ %",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
+     "from": "Q2FY25",
+     "to": "Q3FY25",
+     "measure": "percent",
+     "claimed": -14
+    },
+    {
+     "type": "change",
+     "label": "Consolidated EBITDA QoQ INR",
+     "contract": "ETERNAL.CONSOLIDATED.ADJ_EBITDA",
+     "from": "Q2FY25",
+     "to": "Q3FY25",
+     "measure": "absolute",
+     "claimed": -45
+    },
+    {
+     "type": "change",
+     "label": "Quick commerce loss QoQ",
+     "contract": "ETERNAL.QC.ADJ_EBITDA",
+     "from": "Q2FY25",
+     "to": "Q3FY25",
+     "measure": "absolute",
+     "claimed": -95
+    },
+    {
+     "type": "causal",
+     "label": "Stated cause",
+     "cause": "accelerated quick-commerce store expansion",
+     "explanation_source": {
+      "page_id": "ETERNAL-Q3FY25-P04",
+      "excerpt": "largely due to accelerated investments in expanding our quick commerce store network"
+     },
+     "driver_data_disclosed": true,
+     "supporting_checks": [
+      {
+       "type": "direction",
+       "label": "Store count rose",
+       "contract": "ETERNAL.QC.DARK_STORES",
+       "from": "Q2FY25",
+       "to": "Q3FY25",
+       "expected": "up"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-008",
+   "claim_type": "CAUSAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_GOING_OUT",
+   "claim_text": "Going-out NOV grew 20% YoY whereas Adjusted EBITDA margin (as a % of NOV) declined to -4.7% resulting in an Adjusted EBITDA loss of INR 121 crore in the quarter (vs INR 63 crore in Q2FY26) driven by continued investments in category creation.",
+   "claim_source": "Eternal Q3FY26 shareholder letter",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q3FY26-P05",
+   "claim_author": "Eternal Limited",
+   "publication_date": "2026-01-21",
+   "metric": "ETERNAL.GOING_OUT.NOV; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV; ETERNAL.GOING_OUT.ADJ_EBITDA",
+   "reporting_period": "Q3FY26",
+   "source_references": [
+    "ETERNAL-Q3FY26-P05",
+    "ETERNAL-Q3FY26-P11",
+    "ETERNAL-Q2FY26-P12"
+   ],
+   "evaluation_method": "Figures recomputed. Investment spend is not disclosed, so the cause is management's attribution only.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q3FY26-P05"
+    },
+    {
+     "type": "change",
+     "label": "NOV YoY",
+     "contract": "ETERNAL.GOING_OUT.NOV",
+     "from": "Q3FY25",
+     "to": "Q3FY26",
+     "measure": "percent",
+     "claimed": 20
+    },
+    {
+     "type": "value",
+     "label": "Margin",
+     "contract": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment": "ETERNAL_GOING_OUT",
+     "period": "Q3FY26",
+     "claimed": -4.7
+    },
+    {
+     "type": "value",
+     "label": "Loss Q3FY26",
+     "contract": "ETERNAL.GOING_OUT.ADJ_EBITDA",
+     "period": "Q3FY26",
+     "claimed": -121
+    },
+    {
+     "type": "value",
+     "label": "Loss Q2FY26",
+     "contract": "ETERNAL.GOING_OUT.ADJ_EBITDA",
+     "period": "Q2FY26",
+     "claimed": -63
+    },
+    {
+     "type": "causal",
+     "label": "Stated cause",
+     "cause": "investment in category creation",
+     "explanation_source": {
+      "page_id": "ETERNAL-Q3FY26-P05",
+      "excerpt": "driven by continued investments in category creation"
+     },
+     "driver_data_disclosed": false
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-009",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_QUICK_COMMERCE",
+   "claim_text": "Adjusted EBITDA improved to INR 37 crore (0.3% of NOV) vis-à-vis INR 4 crore in the previous quarter.",
+   "claim_source": "Eternal Q4FY26 shareholder letter",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q4FY26-P07",
+   "claim_author": "Eternal Limited",
+   "publication_date": "2026-04-28",
+   "metric": "ETERNAL.QC.ADJ_EBITDA; DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+   "reporting_period": "Q4FY26",
+   "source_references": [
+    "ETERNAL-Q4FY26-P07",
+    "ETERNAL-Q4FY26-P12"
+   ],
+   "evaluation_method": "Levels and margin on NOV recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q4FY26-P07"
+    },
+    {
+     "type": "value",
+     "label": "Q4FY26 EBITDA",
+     "contract": "ETERNAL.QC.ADJ_EBITDA",
+     "period": "Q4FY26",
+     "claimed": 37
+    },
+    {
+     "type": "value",
+     "label": "Q3FY26 EBITDA",
+     "contract": "ETERNAL.QC.ADJ_EBITDA",
+     "period": "Q3FY26",
+     "claimed": 4
+    },
+    {
+     "type": "value",
+     "label": "Margin on NOV",
+     "contract": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment": "ETERNAL_QUICK_COMMERCE",
+     "period": "Q4FY26",
+     "claimed": 0.3
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-ET-010",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_HYPERPURE",
+   "claim_text": "Hyperpure - Revenue grew 22.7% (LFL) to INR 1,154 crore.",
+   "claim_source": "Eternal Q2FY27 shareholder letter, CFO answer to Q3",
+   "claim_source_type": "COMPANY_DISCLOSURE",
+   "claim_source_ref": "ETERNAL-Q2FY27-P07",
+   "claim_author": "Eternal Limited (Akshant, CFO)",
+   "publication_date": "2026-10-16",
+   "metric": "ETERNAL.HYPERPURE.REVENUE",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q2FY27-P13"
+   ],
+   "evaluation_method": "Level verified. Like-for-like growth needs the restaurant-only revenue base for Q2FY26, which is not ingested; reported growth crosses the Hyperpure scope change.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "page_id": "ETERNAL-Q2FY27-P07"
+    },
+    {
+     "type": "value",
+     "label": "Level",
+     "contract": "ETERNAL.HYPERPURE.REVENUE",
+     "period": "Q2FY27",
+     "claimed": 1154
+    },
+    {
+     "type": "not_verifiable",
+     "label": "Like-for-like growth 22.7%",
+     "reason": "The Q2FY26 restaurant-only revenue base is not in the ingested data; reported revenue includes non-restaurant sales that were scaled down (SB-ETERNAL-HYPERPURE-SCOPE)."
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-001",
+   "claim_type": "COMPARATIVE",
+   "company": "BOTH",
+   "segment": "FOOD",
+   "claim_text": "In Food Delivery, the Adjusted EBITDA margin spread between Eternal and Swiggy contracted from 315 bps in Q1 FY25 to 242 bps in Q2 FY27.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), Key Verified Research Findings, FINDING-006",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "Food delivery Adjusted EBITDA margin (Eternal vs Swiggy)",
+   "reporting_period": "Q1FY25, Q2FY27",
+   "expected_definition": "Both margins on the same denominator; Eternal reports on NOV from Q2FY26, Swiggy on GOV.",
+   "source_references": [
+    "ETERNAL-Q1FY26-P12",
+    "SWIGGY-Q1FY26-P06",
+    "SWIGGY-Q2FY27-P06",
+    "ETERNAL-Q2FY27-P13"
+   ],
+   "evaluation_method": "Comparability engine for each period; gap recomputed on the permitted basis.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "comparison",
+     "label": "Q1FY25 gap",
+     "contract_a": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment_a": "ETERNAL_FOOD",
+     "period_a": "Q1FY25",
+     "contract_b": "SWIGGY.FOOD.ADJ_EBITDA_MARGIN",
+     "period_b": "Q1FY25",
+     "measure": "bps_difference",
+     "claimed": 315
+    },
+    {
+     "type": "comparison",
+     "label": "Q2FY27 gap",
+     "contract_a": "DERIVED.ETERNAL.ADJ_EBITDA_MARGIN_NOV",
+     "segment_a": "ETERNAL_FOOD",
+     "period_a": "Q2FY27",
+     "contract_b": "SWIGGY.FOOD.ADJ_EBITDA_MARGIN",
+     "period_b": "Q2FY27",
+     "measure": "bps_difference",
+     "claimed": 242
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-002",
+   "claim_type": "COMPARATIVE",
+   "company": "BOTH",
+   "segment": "FOOD",
+   "claim_text": "Eternal defines Take Rate as (Adjusted Revenue / GOV) ~20.2%. Swiggy discloses total Take Rate (commissions, customer delivery charges, and advertising) at ~24.0% of GOV. Swiggy headline monetization appears ~380 bps higher on raw disclosed figures.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), FINDING-003",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "Food delivery take rate (Eternal vs Swiggy)",
+   "reporting_period": "not stated",
+   "source_references": [
+    "ETERNAL-April2025-P28",
+    "SWIGGY-Q2FY27-P18"
+   ],
+   "evaluation_method": "Comparability engine on the registered take-rate contracts. No period is stated, so the levels cannot be checked; Eternal's glossary defines no 'take rate'.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "not_verifiable",
+     "label": "Levels ~20.2% and ~24.0%",
+     "reason": "No reporting period is stated, and neither company publishes a 'take rate' with these definitions; the levels cannot be tied to any quarter."
+    },
+    {
+     "type": "comparison",
+     "label": "Take-rate gap (latest quarter)",
+     "contract_a": "DERIVED.SWIGGY.TAKE_RATE_GOV",
+     "segment_a": "SWIGGY_FOOD",
+     "period_a": "Q2FY27",
+     "contract_b": "DERIVED.ETERNAL.TAKE_RATE_NOV",
+     "segment_b": "ETERNAL_FOOD",
+     "period_b": "Q2FY27",
+     "measure": "bps_difference",
+     "claimed": 380
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-003",
+   "claim_type": "ACCOUNTING",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_QUICK_COMMERCE",
+   "claim_text": "In Blinkit (Q2 FY26), reported revenue leaped from ₹1,061 Cr to ₹2,423 Cr (+128% QoQ), while underlying NOV grew 24.2% QoQ.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), FINDING-005",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "ETERNAL.QC.ADJ_REVENUE; ETERNAL.QC.NOV",
+   "reporting_period": "Q1FY26 to Q2FY26",
+   "source_references": [
+    "ETERNAL-Q1FY27-P09",
+    "ETERNAL-Q2FY26-P12",
+    "ETERNAL-Q1FY26-P12"
+   ],
+   "evaluation_method": "Values and growth recomputed; revenue growth checked against the 1P structural break.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "value",
+     "label": "Q1FY26 revenue",
+     "contract": "ETERNAL.QC.ADJ_REVENUE",
+     "period": "Q1FY26",
+     "claimed": 1061
+    },
+    {
+     "type": "value",
+     "label": "Q2FY26 revenue",
+     "contract": "ETERNAL.QC.ADJ_REVENUE",
+     "period": "Q2FY26",
+     "claimed": 2423
+    },
+    {
+     "type": "change",
+     "label": "Revenue QoQ",
+     "contract": "ETERNAL.QC.ADJ_REVENUE",
+     "from": "Q1FY26",
+     "to": "Q2FY26",
+     "measure": "percent",
+     "claimed": 128,
+     "acknowledges_break": true
+    },
+    {
+     "type": "change",
+     "label": "NOV QoQ",
+     "contract": "ETERNAL.QC.NOV",
+     "from": "Q1FY26",
+     "to": "Q2FY26",
+     "measure": "percent",
+     "claimed": 24.2
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-004",
+   "claim_type": "ACCOUNTING",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_GOING_OUT",
+   "claim_text": "In District (Q2 FY25), inorganic acquisition contributed ~118 percentage points of the 171% headline YoY growth.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), FINDING-005",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "ETERNAL.GOING_OUT.GOV growth",
+   "reporting_period": "Q2FY25",
+   "source_references": [
+    "ETERNAL-Q3FY25-P04",
+    "ETERNAL-Q3FY25-P10"
+   ],
+   "evaluation_method": "Method review: the 118 points subtract a consolidated like-for-like growth rate from a segment growth rate.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "assessment",
+     "label": "Method",
+     "outcome": "MISLEADING",
+     "reason": "The ~118 points were obtained by subtracting a consolidated like-for-like growth rate (53%) from Going-out's 171% segment growth. Eternal publishes like-for-like growth only at consolidated level for Q2FY25 and for Going-out only from Q3FY25, so the acquired business's share of Going-out growth in Q2FY25 cannot be derived this way.",
+     "evidence": [
+      {
+       "page_id": "ETERNAL-Q3FY25-P04",
+       "excerpt": "like-for-like (excluding Paytm's entertainment ticketing business acquired in Aug 24) GOV grew 119% YoY (15% QoQ)"
+      },
+      {
+       "page_id": "ETERNAL-Q3FY25-P10",
+       "excerpt": "Since Q2FY25, Going-out includes data for the acquired entertainment ticketing business from 27-Aug-24 onwards"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-005",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "Swiggy Instamart Contribution Margin expanded from -4.5% in Q1 FY25 to -1.0% in Q2 FY27 (+350 bps expansion). Over the same period, AOV expanded from ₹487 to ₹708 (+₹221, +45%).",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), FINDING-004",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "SWIGGY.QC.CM_PCT; SWIGGY.QC.AOV",
+   "reporting_period": "Q1FY25 to Q2FY27",
+   "source_references": [
+    "SWIGGY-Q1FY26-P07",
+    "SWIGGY-Q2FY27-P07"
+   ],
+   "evaluation_method": "Values and changes recomputed.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "value",
+     "label": "CM Q1FY25",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "period": "Q1FY25",
+     "claimed": -4.5
+    },
+    {
+     "type": "value",
+     "label": "CM Q2FY27",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "period": "Q2FY27",
+     "claimed": -1.0,
+     "claimed_decimals": 1
+    },
+    {
+     "type": "change",
+     "label": "CM change",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "from": "Q1FY25",
+     "to": "Q2FY27",
+     "measure": "bps",
+     "claimed": 350
+    },
+    {
+     "type": "change",
+     "label": "AOV change",
+     "contract": "SWIGGY.QC.AOV",
+     "from": "Q1FY25",
+     "to": "Q2FY27",
+     "measure": "absolute",
+     "claimed": 221
+    },
+    {
+     "type": "change",
+     "label": "AOV growth",
+     "contract": "SWIGGY.QC.AOV",
+     "from": "Q1FY25",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 45
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-006",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "Swiggy reports orders/store/day using internal ACTIVE STORE-DAYS (1,143 orders/store-day). Dividing reported quarterly orders (130.3 mn) by period-end closing stores (1,240 * 91.25) yields 1,151 orders/store-day.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), FINDING-002",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "SWIGGY.QC.ORDERS_PER_STORE_DAY",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "SWIGGY-Q2FY27-P07"
+   ],
+   "evaluation_method": "Reported orders/store/day compared; the alternative calculation recomputed (no input rounding allowed: inputs are stated in the claim).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "value",
+     "label": "Reported orders/store/day",
+     "contract": "SWIGGY.QC.ORDERS_PER_STORE_DAY",
+     "period": "Q2FY27",
+     "claimed": 1143
+    },
+    {
+     "type": "expression",
+     "label": "Orders / (period-end stores x 91.25)",
+     "expression": "orders * 1000000 / (stores * 91.25)",
+     "inputs": {
+      "orders": {
+       "contract": "SWIGGY.QC.ORDERS",
+       "period": "Q2FY27"
+      },
+      "stores": {
+       "contract": "SWIGGY.QC.DARK_STORES",
+       "period": "Q2FY27"
+      }
+     },
+     "claimed": 1151,
+     "allow_input_rounding": false
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-007",
+   "claim_type": "COMPARATIVE",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_QUICK_COMMERCE",
+   "claim_text": "Eternal's Quick Commerce arm (Blinkit) has pulled decisively ahead in store network throughput, generating ₹849,924 / store-day (+22.0% growth since Q1 FY25) across 2,700 stores guided for FY27.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), Executive Summary",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "DERIVED.ETERNAL.NOV_PER_STORE_DAY",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P13",
+    "ETERNAL-Q2FY27-P07",
+    "ETERNAL-Q1FY26-P12",
+    "ETERNAL-Q3FY25-P04"
+   ],
+   "evaluation_method": "NOV per store-day recomputed with the reported store count; 'ahead' has no comparable Swiggy measure (Blinkit orders are not disclosed).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "value",
+     "label": "Store count",
+     "contract": "ETERNAL.QC.DARK_STORES",
+     "period": "Q2FY27",
+     "claimed": 2700
+    },
+    {
+     "type": "value",
+     "label": "NOV per store-day Q2FY27",
+     "contract": "DERIVED.ETERNAL.NOV_PER_STORE_DAY",
+     "period": "Q2FY27",
+     "claimed": 849924
+    },
+    {
+     "type": "change",
+     "label": "Growth since Q1FY25",
+     "contract": "DERIVED.ETERNAL.NOV_PER_STORE_DAY",
+     "from": "Q1FY25",
+     "to": "Q2FY27",
+     "measure": "percent",
+     "claimed": 22.0,
+     "claimed_decimals": 1
+    },
+    {
+     "type": "not_verifiable",
+     "label": "'Pulled decisively ahead'",
+     "reason": "No comparable Swiggy measure exists: Swiggy publishes orders per store-day, Blinkit orders are not disclosed, and NOV per store-day is not published for Instamart."
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-008",
+   "claim_type": "NUMERICAL",
+   "company": "ETERNAL",
+   "segment": "ETERNAL_QUICK_COMMERCE",
+   "claim_text": "In Q1 FY25, Blinkit Net Order Value (NOV) was ₹4,061.0 Cr across 639 period-end dark stores, yielding an average throughput of ₹696,465 (~₹6.96 lakh) per store-day.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), FINDING-001",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "ETERNAL.QC.NOV; ETERNAL.QC.DARK_STORES; DERIVED.ETERNAL.NOV_PER_STORE_DAY",
+   "reporting_period": "Q1FY25",
+   "source_references": [
+    "ETERNAL-Q1FY26-P12",
+    "ETERNAL-Q3FY25-P04"
+   ],
+   "evaluation_method": "Inputs verified and the per-store-day figure recomputed with FoodIQ's registered formula (period-end stores x 91.25 days).",
+   "limitations": "Period-end stores overstate the active store base in a quarter of rapid openings; the measure is a FoodIQ derivation, not a company metric.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "value",
+     "label": "NOV",
+     "contract": "ETERNAL.QC.NOV",
+     "period": "Q1FY25",
+     "claimed": 4061.0,
+     "claimed_decimals": 1
+    },
+    {
+     "type": "value",
+     "label": "Stores",
+     "contract": "ETERNAL.QC.DARK_STORES",
+     "period": "Q1FY25",
+     "claimed": 639
+    },
+    {
+     "type": "value",
+     "label": "NOV per store-day",
+     "contract": "DERIVED.ETERNAL.NOV_PER_STORE_DAY",
+     "period": "Q1FY25",
+     "claimed": 696465
+    }
+   ]
+  },
+  {
+   "claim_id": "CLM-FQ-009",
+   "claim_type": "NUMERICAL",
+   "company": "SWIGGY",
+   "segment": "SWIGGY_QUICK_COMMERCE",
+   "claim_text": "In contrast, Swiggy Instamart has expanded AOV from ₹498 to ₹708 while contribution margins improved from -3.2% to -1.0%.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), Executive Summary",
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "metric": "SWIGGY.QC.AOV; SWIGGY.QC.CM_PCT",
+   "reporting_period": "Q1FY25 to Q2FY27 (implied by the report's horizon)",
+   "source_references": [
+    "SWIGGY-Q1FY26-P07",
+    "SWIGGY-Q2FY27-P07"
+   ],
+   "evaluation_method": "Start and end values checked for the report's stated horizon (Q1FY25 to Q2FY27).",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "value",
+     "label": "AOV start",
+     "contract": "SWIGGY.QC.AOV",
+     "period": "Q1FY25",
+     "claimed": 498
+    },
+    {
+     "type": "value",
+     "label": "AOV end",
+     "contract": "SWIGGY.QC.AOV",
+     "period": "Q2FY27",
+     "claimed": 708
+    },
+    {
+     "type": "value",
+     "label": "CM start",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "period": "Q1FY25",
+     "claimed": -3.2
+    },
+    {
+     "type": "value",
+     "label": "CM end",
+     "contract": "SWIGGY.QC.CM_PCT",
+     "period": "Q2FY27",
+     "claimed": -1.0,
+     "claimed_decimals": 1
+    }
+   ]
+  },
+  {
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "claim_id": "CLM-FQ-010",
+   "claim_type": "COMPARATIVE",
+   "company": "BOTH",
+   "segment": "QUICK_COMMERCE",
+   "claim_text": "In Quick Commerce, direct revenue comparison is BLOCKED under LEVEL 4 rules following Blinkit's transition to a 1P merchant-of-record model in Q2 FY26.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), Competitive Positioning & Margin Spread Attribution",
+   "metric": "ETERNAL.QC.ADJ_REVENUE vs SWIGGY.QC.ADJ_REVENUE",
+   "reporting_period": "Q2FY26 onward",
+   "source_references": [
+    "ETERNAL-Q2FY27-P03",
+    "SWIGGY-Q2FY27-P19"
+   ],
+   "evaluation_method": "The comparability engine is run on the two revenue contracts for Q2FY27; the claim is correct if the engine blocks the comparison.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "comparison",
+     "label": "QC revenue, Q2FY27",
+     "contract_a": "ETERNAL.QC.ADJ_REVENUE",
+     "period_a": "Q2FY27",
+     "contract_b": "SWIGGY.QC.ADJ_REVENUE",
+     "period_b": "Q2FY27",
+     "expected_verdict": "BLOCKED"
+    }
+   ]
+  },
+  {
+   "claim_source_type": "FOODIQ_REPORT",
+   "claim_source_ref": "REP-20261108074400-4282ad",
+   "claim_author": "FoodIQ (report generator, pre-Phase 11)",
+   "publication_date": "2026-11-08",
+   "claim_id": "CLM-FQ-011",
+   "claim_type": "ACCOUNTING",
+   "company": "BOTH",
+   "segment": "FOOD",
+   "claim_text": "Eternal excludes corporate overhead allocations and share-based payment expenses (ESOP), whereas Swiggy includes shared corporate expenses in segment reporting.",
+   "claim_source": "FoodIQ Comprehensive Research Report (pre-audit), Competitive Positioning & Margin Spread Attribution",
+   "metric": "Adjusted EBITDA definitions (Eternal vs Swiggy)",
+   "reporting_period": "Q2FY27",
+   "source_references": [
+    "ETERNAL-Q2FY27-P03",
+    "SWIGGY-Q2FY27-P04"
+   ],
+   "evaluation_method": "Definition review against both companies' stated Adjusted EBITDA definitions.",
+   "checks_json": [
+    {
+     "type": "source_text",
+     "report_id": "REP-20261108074400-4282ad"
+    },
+    {
+     "type": "assessment",
+     "label": "Definition contrast",
+     "outcome": "MISLEADING",
+     "reason": "Both companies define Adjusted EBITDA as excluding share-based payment expense, so the contrast on ESOP is wrong in implication. No archived source describes how either company allocates corporate overheads to segments, so that part is unsupported.",
+     "evidence": [
+      {
+       "page_id": "ETERNAL-Q2FY27-P03",
+       "excerpt": "Adjusted EBITDA = EBITDA (+) share-based payment expense (-) rental paid for the period"
+      },
+      {
+       "page_id": "SWIGGY-Q2FY27-P04",
+       "excerpt": "share in net loss of an associate (iv) share based payment expense"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

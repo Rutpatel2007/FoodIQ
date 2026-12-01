@@ -4,6 +4,7 @@ from backend.app.models.metrics import MetricDefinition, MetricObservation, Deri
 from backend.app.models.governance import ComparabilityRule, DataQualityFlag, SourceConflict, CorporateEvent
 from backend.app.models.management import ManagementGuidance, GuidanceOutcome, ManagementCommentary, StrategicInitiative
 from backend.app.models.registry import MetricContract, MetricContractVersion, StructuralBreak, ComparabilityEvaluation, Commitment
+from backend.app.models.claims import PublishedClaim, ClaimReview
 
 __all__ = [
     "Base",
@@ -27,5 +28,7 @@ __all__ = [
     "MetricContractVersion",
     "StructuralBreak",
     "ComparabilityEvaluation",
-    "Commitment"
+    "Commitment",
+    "PublishedClaim",
+    "ClaimReview"
 ]
