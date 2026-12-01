@@ -68,14 +68,24 @@ app.include_router(retired.router, prefix=settings.API_V1_PREFIX, include_in_sch
 
 # Mount static frontend files if frontend directory exists
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
+class RevalidatingStaticFiles(StaticFiles):
+    """Static files that browsers must revalidate (ETag / Last-Modified, so unchanged files cost a 304).
+    Without this, a browser keeps running an old app.js against a newer API after an update."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 if os.path.exists(frontend_dir):
-    app.mount("/static", StaticFiles(directory=frontend_dir), name="static")
+    app.mount("/static", RevalidatingStaticFiles(directory=frontend_dir), name="static")
 
 @app.get("/")
 def root():
     index_path = os.path.join(frontend_dir, "index.html")
     if os.path.exists(index_path):
-        return FileResponse(index_path)
+        return FileResponse(index_path, headers={"Cache-Control": "no-cache"})
     return {
         "message": "Welcome to FoodIQ Competitive Intelligence Engine API",
         "docs": "/docs",

@@ -48,6 +48,11 @@ class SourceConflict(Base):
     page_b: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     resolution_strategy: Mapped[Optional[str]] = mapped_column(String(64), default="PRESERVE_BOTH")
     reconciliation_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Milestone 1 (2026-12-01): documented resolution per conflict (data/source_evidence/source_conflict_resolutions.csv)
+    affected_observation_ids: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    resolution_status: Mapped[Optional[str]] = mapped_column(String(48), nullable=True)
+    resolution_rationale: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewed_on: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
 
 class CorporateEvent(Base):
     __tablename__ = "corporate_events"

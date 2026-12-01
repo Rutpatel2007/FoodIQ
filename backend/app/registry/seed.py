@@ -4,9 +4,11 @@ Idempotent seeding of the Phase 12-17 reference tables from curated, source-cite
 Called by alembic revision p12a_research_registry and by the ingestion runner (so a freshly built database gets
 the same records). Curated rows are replaced on each run; comparability_evaluations (history) are never touched.
 """
+import csv
 import json
 import re
 import sqlite3
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from backend.app.registry.contract_specs import REPORTED, DERIVED, VERSIONS
@@ -94,6 +96,34 @@ def seed_breaks(conn: sqlite3.Connection) -> int:
     return n
 
 
+CANDIDATE_REVIEWS = Path(__file__).resolve().parents[3] / "data" / "source_evidence" / "break_candidate_reviews.csv"
+REVIEW_STATUSES = {"LINKED_TO_VERIFIED_BREAK", "REJECTED_CANDIDATE", "REQUIRES_FURTHER_EVIDENCE", "UNRESOLVED"}
+
+
+def _candidate_reviews() -> Dict[str, Dict[str, str]]:
+    """Analyst reviews of automated candidates (Milestone 1). A review only applies when its excerpt is on its page."""
+    if not CANDIDATE_REVIEWS.exists():
+        return {}
+    with open(CANDIDATE_REVIEWS, encoding="utf-8") as f:
+        return {r["candidate_id"]: r for r in csv.DictReader(f)}
+
+
+def _apply_review(conn: sqlite3.Connection, break_id: str, review: Optional[Dict[str, str]]) -> None:
+    if not review or review["review_status"] not in REVIEW_STATUSES:
+        return
+    if excerpt_on_page(review["evidence_excerpt"], review["evidence_page_id"]) is not True:
+        return  # evidence not located: the row stays an unreviewed CANDIDATE
+    linked = review.get("linked_break_id") or None
+    if linked and not conn.execute("SELECT 1 FROM structural_breaks WHERE break_id=? AND detection_method='CURATED'", (linked,)).fetchone():
+        return
+    note = (f"Reviewed {review['reviewed_on']}: {review['review_status']}"
+            + (f" (linked to {linked})" if linked else "") + f". {review['rationale']}")
+    conn.execute("UPDATE structural_breaks SET verification_status=?, confidence=?, evidence_page_id=?, evidence_excerpt=?, "
+                 "analyst_notes=?, permitted_adjustments=? WHERE break_id=?",
+                 (review["review_status"], review["confidence"], _page_ok(conn, review["evidence_page_id"]),
+                  review["evidence_excerpt"], note, (f"See {linked}" if linked else None), break_id))
+
+
 def _detect_candidates(conn: sqlite3.Connection, threshold_pct: float = 60.0) -> int:
     """Flag quarter-on-quarter moves above the threshold in INR/count contracts that no curated break explains.
     These are CANDIDATES only: a large move is not evidence of a definition change."""
@@ -102,6 +132,7 @@ def _detect_candidates(conn: sqlite3.Connection, threshold_pct: float = 60.0) ->
         for c in json.loads(cid):
             covered.setdefault(c, set()).add(eff)
     n = 0
+    reviews = _candidate_reviews()
     for cid, comp, seg, mid, unit in conn.execute(
             "SELECT contract_id, company_id, segment_id, observation_metric_id, unit FROM metric_contracts "
             "WHERE reporting_basis='REPORTED' AND observation_metric_id IS NOT NULL AND unit IN ('INR crore','count')").fetchall():
@@ -122,6 +153,7 @@ def _detect_candidates(conn: sqlite3.Connection, threshold_pct: float = 60.0) ->
                      q1, json.dumps([q1]), _page_ok(conn, p1),
                      "None applied automatically; review the source before restricting comparisons.",
                      "Automated statistical flag only. A large movement is not proof that a definition changed."))
+                _apply_review(conn, f"CAND-{cid}-{q1}", reviews.get(f"CAND-{cid}-{q1}"))
                 n += 1
     return n
 

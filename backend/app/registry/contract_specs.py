@@ -21,8 +21,10 @@ REPORTED = [
      "ETERNAL-April2025-P28", "DISCONTINUED", "Disclosed only up to Q1FY26 (last GOV table: ETERNAL-Q1FY26-P12); Eternal reports NOV thereafter.", "REPORTED"),
     ("ETERNAL.FOOD.NOV", "ETERNAL", "ETERNAL_FOOD", "eternal_food_nov", "Eternal Food delivery NOV", "ORDER_VALUE", "INR crore", "INR",
      "Net order value", None,
-     "Net order value of food delivery as reported in Annexure A. The corpus defines NOV only at B2C level (ETERNAL-Q2FY27-P03 note 1); no segment-level NOV definition is stated.",
-     "ETERNAL-Q2FY27-P03", "DEFINITION_PARTIAL", "Not equivalent to Swiggy food GOV (GOV vs NOV).", "REPORTED"),
+     "Net order value of food delivery as reported in Annexure A: GOV less discounts (ETERNAL-Q2FY26-P10, CFO: 'NOV = GOV less discounts', "
+     "stated for both food delivery and quick commerce; ETERNAL-Q1FY26-P06 ties the food-delivery GOV-NOV gap to restaurant-funded discounts). "
+     "GOV is gross of restaurant- and platform-funded discounts (ETERNAL-April2025-P28).",
+     "ETERNAL-Q2FY26-P10", "ACTIVE", "Not equivalent to Swiggy food GOV (GOV vs NOV). The netting rule comes from management Q&A, not the formal glossary; individual discount components are not itemised. (Resolved 2026-12-01; was DEFINITION_PARTIAL.)", "REPORTED"),
     ("ETERNAL.FOOD.ADJ_REVENUE", "ETERNAL", "ETERNAL_FOOD", "eternal_food_adj_rev", "Eternal Food delivery Adjusted Revenue", "REVENUE", "INR crore", "INR",
      "Commission and other charges + ad revenue + platform fee and subscription revenue (net) + onboarding fees + customer delivery charges (net) + platform fee not in Revenue", None,
      "Defined as commission and other charges (+) ad revenue (+) platform fee and subscription revenue (net of discounts, credits and refunds other than free delivery) (+) restaurant & delivery partner onboarding fee (+) actual customer delivery charges paid (net of any discounts) (+) platform fee not already included in Revenue.",
@@ -37,8 +39,9 @@ REPORTED = [
      "ETERNAL-April2025-P29", "DISCONTINUED", "Disclosed only up to Q1FY26.", "REPORTED"),
     ("ETERNAL.QC.NOV", "ETERNAL", "ETERNAL_QUICK_COMMERCE", "eternal_qcomm_nov", "Blinkit NOV", "ORDER_VALUE", "INR crore", "INR",
      "Net order value", None,
-     "Net order value of quick commerce as reported in Annexure A; segment-level definition not stated in the corpus (B2C NOV note: ETERNAL-Q2FY27-P03).",
-     "ETERNAL-Q2FY27-P03", "DEFINITION_PARTIAL", "Swiggy also reports QC NOV (GOV less discounts, SWIGGY-Q2FY27-P19); netting conventions may differ.", "REPORTED"),
+     "Net order value of quick commerce as reported in Annexure A: GOV less discounts (ETERNAL-Q2FY26-P10, CFO: 'NOV = GOV less discounts', "
+     "with the GOV-NOV divergence described for both food delivery and quick commerce).",
+     "ETERNAL-Q2FY26-P10", "ACTIVE", "Swiggy defines QC NOV as GOV less all discounts (SWIGGY-Q2FY27-P19); both net discounts from GOV, but the discount components are not itemised by either company. The netting rule comes from management Q&A, not Eternal's formal glossary. (Resolved 2026-12-01; was DEFINITION_PARTIAL.)", "REPORTED"),
     ("ETERNAL.QC.ADJ_REVENUE", "ETERNAL", "ETERNAL_QUICK_COMMERCE", "eternal_qcomm_adj_rev", "Blinkit Adjusted Revenue", "REVENUE", "INR crore", "INR",
      "See versions: marketplace revenue until Q1FY26; includes full value of goods sold under own inventory from Q2FY26", None,
      "Current version (from Q2FY26): quick commerce revenue includes the full monetary value of goods sold under own inventory (ETERNAL-Q2FY27-P03, note *).",
@@ -57,7 +60,7 @@ REPORTED = [
      "ETERNAL-April2025-P30", "DISCONTINUED", "Includes acquired ticketing business from 27-Aug-2024. Disclosed only up to Q1FY26.", "REPORTED"),
     ("ETERNAL.GOING_OUT.NOV", "ETERNAL", "ETERNAL_GOING_OUT", "eternal_going_out_nov", "Eternal Going-out NOV", "ORDER_VALUE", "INR crore", "INR",
      "Net order value", None, "Net order value of going-out as reported in Annexure A; segment-level definition not stated in the corpus.",
-     "ETERNAL-Q2FY27-P03", "DEFINITION_PARTIAL", "Scope includes acquired ticketing business from Q2FY25.", "REPORTED"),
+     "ETERNAL-Q2FY27-P03", "DEFINITION_PARTIAL", "Scope includes acquired ticketing business from Q2FY25. Reviewed 2026-12-01: the 'NOV = GOV less discounts' statement (ETERNAL-Q2FY26-P10) is made about food delivery and quick commerce; how discounts are netted for dining-out bills and ticketing is not stated, so the definition stays partial.", "REPORTED"),
     ("ETERNAL.GOING_OUT.ADJ_REVENUE", "ETERNAL", "ETERNAL_GOING_OUT", "eternal_going_out_adj_rev", "Eternal Going-out Revenue", "REVENUE", "INR crore", "INR",
      "Dining-out commission + subscription + ads + convenience fee share + ticketing take-rate + event revenue + other charges", None,
      "Commission from dining-out bills (+) Zomato Gold UAE subscription (+) ad revenue (+) platform share of convenience fee (+) take-rate on tickets (+) ticket collections for events managed by Zomato (+) sponsorship, event production and services revenue (+) rentals/commission at live events (+) cancellation and other charges.",
@@ -97,7 +100,7 @@ REPORTED = [
     ("SWIGGY.FOOD.MTU", "SWIGGY", "SWIGGY_FOOD", "swiggy_mtu_mn", "Swiggy Food Delivery MTU", "OPERATING", "million users", None, None, None, "swiggy_Food Delivery MTU", "SWIGGY-Q2FY27-P18", "ACTIVE", None, "REPORTED"),
     ("SWIGGY.FOOD.RESTAURANT_PARTNERS", "SWIGGY", "SWIGGY_FOOD", "swiggy_active_restaurant_partners_k", "Swiggy Food average monthly transacting restaurant partners", "OPERATING", "thousand partners", None, None, None, "swiggy_Food Delivery Active Restaurant Partners", "SWIGGY-Q2FY27-P18", "ACTIVE", None, "REPORTED"),
     ("SWIGGY.QC.GOV", "SWIGGY", "SWIGGY_QUICK_COMMERCE", "swiggy_gov_cr", "Instamart GOV", "ORDER_VALUE", "INR crore", "INR", None, None, "swiggy_Quick Commerce GOV", "SWIGGY-Q2FY27-P19", "ACTIVE", None, "REPORTED"),
-    ("SWIGGY.QC.NOV", "SWIGGY", "SWIGGY_QUICK_COMMERCE", "swiggy_nov_cr", "Instamart NOV (INR crore)", "ORDER_VALUE", "INR crore", "INR", None, None, "swiggy_Quick Commerce NOV", "SWIGGY-Q2FY27-P19", "UNVERIFIED", "Stored values are unverified seed values (conflict SC-008); the letters publish NOV as % of GOV. Excluded from analytics.", "UNVERIFIED_ESTIMATE"),
+    ("SWIGGY.QC.NOV", "SWIGGY", "SWIGGY_QUICK_COMMERCE", "swiggy_nov_cr", "Instamart NOV (INR crore)", "ORDER_VALUE", "INR crore", "INR", None, None, "swiggy_Quick Commerce NOV", "SWIGGY-Q2FY27-P19", "ACTIVE", "Printed in INR only for Q1FY27 (SWIGGY-Q1FY27-P04) and Q2FY27 (SWIGGY-Q2FY27-P04). Earlier quarters exist only as seed approximations (GOV x rounded NOV %, conflict SC-008); they are excluded from analytics and shown as unverified. (Reviewed 2026-12-01; was UNVERIFIED.)", "REPORTED"),
     ("SWIGGY.QC.NOV_PCT_OF_GOV", "SWIGGY", "SWIGGY_QUICK_COMMERCE", "swiggy_nov_pct_of_gov", "Instamart NOV as % of GOV", "RATIO", "% of GOV", None, "Instamart NOV", "Instamart GOV", "Net Order Value (NOV) as % of GOV, published in the quick-commerce KPI table.", "SWIGGY-Q2FY27-P07", "ACTIVE", "Rounded to whole percent in the letters.", "REPORTED"),
     ("SWIGGY.QC.ADJ_REVENUE", "SWIGGY", "SWIGGY_QUICK_COMMERCE", "swiggy_adjusted_revenue_cr", "Instamart Adjusted Revenue", "REVENUE", "INR crore", "INR", None, None, "swiggy_Quick Commerce Adjusted Revenue", "SWIGGY-Q2FY27-P19", "ACTIVE", "Marketplace revenue; not comparable with Blinkit revenue after Q2FY26.", "REPORTED"),
     ("SWIGGY.QC.CM_PCT", "SWIGGY", "SWIGGY_QUICK_COMMERCE", "swiggy_contribution_margin_pct", "Instamart Contribution Margin", "PROFITABILITY_RATIO", "% of GOV", None, "Contribution", "Instamart GOV", "swiggy_Quick Commerce Contribution Margin", "SWIGGY-Q2FY27-P19", "ACTIVE", "Blinkit contribution margin not disclosed.", "REPORTED"),
@@ -129,7 +132,7 @@ REPORTED = [
     ("SWIGGY.PLATFORM.MTU", "SWIGGY", "SWIGGY_PLATFORM", "swiggy_platform_mtu_mn", "Swiggy platform MTU", "OPERATING", "million users", None, None, None, "swiggy_Platform MTU", "SWIGGY-Q2FY27-P17", "ACTIVE", None, "REPORTED"),
     ("SWIGGY.PLATFORM.FREQUENCY", "SWIGGY", "SWIGGY_PLATFORM", "swiggy_platform_frequency", "Swiggy platform order frequency", "OPERATING_RATIO", "orders per user per month", None, "Completed orders", "Users", "swiggy_Platform Frequency", "SWIGGY-Q2FY27-P17", "ACTIVE", None, "REPORTED"),
     ("SWIGGY.PLATFORM.DELIVERY_PARTNERS", "SWIGGY", "SWIGGY_PLATFORM", "swiggy_avg_monthly_transacting_delivery_partners_k", "Swiggy average monthly transacting delivery partners", "OPERATING", "thousand partners", None, None, None, "Average monthly transacting delivery partners (platform KPI table).", "SWIGGY-Q2FY27-P05", "ACTIVE", None, "REPORTED"),
-    ("SWIGGY.CONSOLIDATED.ADJ_REVENUE", "SWIGGY", "SWIGGY_CONSOLIDATED", None, "Swiggy consolidated Adjusted Revenue", "REVENUE", "INR crore", "INR", None, None, "swiggy_Consolidated Adjusted Revenue", "SWIGGY-Q2FY27-P17", "NO_OBSERVATIONS", "Defined but not ingested; values not in the database.", "REPORTED"),
+    ("SWIGGY.CONSOLIDATED.ADJ_REVENUE", "SWIGGY", "SWIGGY_CONSOLIDATED", "swiggy_consolidated_adj_revenue_cr", "Swiggy consolidated Adjusted Revenue", "REVENUE", "INR crore", "INR", None, None, "swiggy_Consolidated Adjusted Revenue", "SWIGGY-Q2FY27-P17", "ACTIVE", "Printed in the quarter highlights for Q1FY26 to Q2FY27 and equal to the sum of the five segment adjusted revenues (within INR 1 crore). FY25 quarters are not printed in the archived letters and are not derived from growth rates. (Ingested 2026-12-01; was NO_OBSERVATIONS.)", "REPORTED"),
 ]
 
 # Derived formula contracts:

@@ -54,10 +54,10 @@ def list_contracts(company: Optional[str] = None, segment: Optional[str] = None,
     with _conn(db_path) as c:
         rows = _rows(c, sql + " ORDER BY company_id, contract_id", args)
         counts = {(r[0], r[1]): r[2] for r in c.execute("SELECT metric_id, segment_id, COUNT(*) FROM metric_observations GROUP BY 1,2")}
-        breaks = _rows(c, "SELECT break_id, affected_contracts, verification_status FROM structural_breaks")
+        breaks = _rows(c, "SELECT break_id, affected_contracts, verification_status, detection_method FROM structural_breaks")
     for r in rows:
         r["observation_count"] = counts.get((r["observation_metric_id"], r["segment_id"]), 0) if r["observation_metric_id"] else None
-        r["structural_breaks"] = [b["break_id"] for b in breaks if r["contract_id"] in json.loads(b["affected_contracts"]) and b["verification_status"] != "CANDIDATE"]
+        r["structural_breaks"] = [b["break_id"] for b in breaks if r["contract_id"] in json.loads(b["affected_contracts"]) and b["detection_method"] == "CURATED"]
         r["input_contracts"] = json.loads(r["input_contracts"]) if r["input_contracts"] else None
     return rows
 
@@ -292,6 +292,7 @@ def evidence_coverage(db_path: Optional[str] = None) -> Dict[str, Any]:
             "derived_contracts": q("SELECT COUNT(*) FROM metric_contracts WHERE reporting_basis='DERIVED'"),
             "derived_contracts_missing_formula": q("SELECT COUNT(*) FROM metric_contracts WHERE reporting_basis='DERIVED' AND (formula IS NULL OR input_contracts IS NULL)"),
             "source_conflicts": q("SELECT COUNT(*) FROM source_conflicts"),
+            "source_conflicts_open": q("SELECT COUNT(*) FROM source_conflicts WHERE resolution_status IS NULL OR resolution_status IN ('OPEN','PARTLY_RESOLVED')"),
         }
     docs = list_documents(db_path)
     out["documents_with_verified_pdf"] = sum(1 for d in docs if d["pdf_available"])
@@ -349,7 +350,7 @@ def _denominator(contract: Dict[str, Any]) -> Optional[str]:
 
 
 def _breaks_for(c, contract_id: str) -> List[Dict[str, Any]]:
-    return [b for b in _rows(c, "SELECT * FROM structural_breaks WHERE verification_status != 'CANDIDATE'")
+    return [b for b in _rows(c, "SELECT * FROM structural_breaks WHERE detection_method = 'CURATED'")
             if contract_id in json.loads(b["affected_contracts"])]
 
 
@@ -550,7 +551,7 @@ def historical_series(contract_id: str, segment_id: Optional[str] = None, db_pat
                 usable = o is not None and o["observation_type"] != "MANAGEMENT_ESTIMATE"
                 points.append({"quarter": q, "value": o["value"] if usable else None, "evidence_class": evidence_class(o, corr),
                                "observation_id": o["observation_id"] if o else None, "source_page_id": o["source_page_id"] if o else None})
-        breaks = [b for b in list_breaks(db_path=db_path) if contract_id in b["affected_contracts"] and b["verification_status"] != "CANDIDATE"]
+        breaks = [b for b in list_breaks(db_path=db_path) if contract_id in b["affected_contracts"] and b["detection_method"] == "CURATED"]
     return sanitize_for_json({"contract": ct, "segment_id": segment_id or ct["segment_id"], "points": points,
                               "break_markers": [{"break_id": b["break_id"], "effective_period": b["effective_period"], "materiality": b["materiality"],
                                                  "restriction": b["comparison_restrictions"]} for b in breaks]})
@@ -666,6 +667,9 @@ def research_status(db_path: Optional[str] = None) -> Dict[str, Any]:
             "comparability_evaluations_recorded": q("SELECT COUNT(*) FROM comparability_evaluations"),
             "verified_structural_breaks": q("SELECT COUNT(*) FROM structural_breaks WHERE verification_status='SOURCE_VERIFIED'"),
             "unreviewed_break_candidates": q("SELECT COUNT(*) FROM structural_breaks WHERE verification_status='CANDIDATE'"),
+            "break_candidates_linked_to_verified_break": q("SELECT COUNT(*) FROM structural_breaks WHERE verification_status='LINKED_TO_VERIFIED_BREAK'"),
+            "break_candidates_rejected": q("SELECT COUNT(*) FROM structural_breaks WHERE verification_status='REJECTED_CANDIDATE'"),
+            "break_candidates_need_evidence": q("SELECT COUNT(*) FROM structural_breaks WHERE verification_status IN ('REQUIRES_FURTHER_EVIDENCE','UNRESOLVED')"),
             "commitments_identified": q("SELECT COUNT(*) FROM commitments WHERE commitment_id NOT LIKE 'LEGACY-%'"),
             "commitments_evaluable": q("SELECT COUNT(*) FROM commitments WHERE evaluation_status IN ('DELIVERED','PARTIALLY_DELIVERED','NOT_DELIVERED')"),
         }

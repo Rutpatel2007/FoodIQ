@@ -9,7 +9,7 @@ def test_ingestion_counts(test_db_session):
     assert len(docs) == 14 # 6 Swiggy + 8 Eternal
 
     swiggy_obs = test_db_session.query(MetricObservation).filter_by(company_id="SWIGGY").count()
-    assert swiggy_obs == 400
+    assert swiggy_obs == 406  # 400 from the research pack + 6 consolidated adjusted revenue values added 2026-12-01 (p18b)
 
     eternal_obs = test_db_session.query(MetricObservation).filter_by(company_id="ETERNAL").count()
     assert eternal_obs >= 150

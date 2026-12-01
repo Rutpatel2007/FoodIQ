@@ -93,6 +93,23 @@ BREAKS = [
          comparison_restrictions="Q2FY27 includes Lynks for part of the quarter; comparisons of Q3FY27 onward with earlier quarters need a scope note.",
          permitted_adjustments="None disclosed.", analyst_notes="Further detail: SWIGGY-Q2FY27-P15 (Q&A 11) and SWIGGY-Q2FY27-P33 (note 5).",
          verification_status="SOURCE_VERIFIED", detection_method="CURATED"),
+    # Added 2026-12-01 (Milestone 1 review of automated candidates)
+    dict(break_id="SB-SWIGGY-PI-PORTFOLIO", company_id="SWIGGY", affected_segment="SWIGGY_PLATFORM_INNOVATIONS",
+         affected_contracts=["SWIGGY.PLATFORM_INNOVATIONS.ADJ_REVENUE", "SWIGGY.PLATFORM_INNOVATIONS.ADJ_EBITDA",
+                             "SWIGGY.PLATFORM_INNOVATIONS.ADJ_EBITDA_MARGIN"],
+         change_category="SEGMENT_COMPOSITION",
+         description="The verticals Swiggy lists in Platform Innovations changed: Insanely Good dropped and Crew added in Q4FY26; Private Brands and Genie no longer listed from Q1FY27; Jus+ added in Q2FY27. Toing, housed in the segment, was scaled to ~50 cities in Q1FY27.",
+         effective_period="Q4FY26", announcement_period="Q4FY26",
+         previous_definition="Private Brands, Swiggy - Genie, Swiggy-Minis, Insanely Good, Swiggy Sports, Snacc, Toing etc (SWIGGY-Q3FY26-P31).",
+         new_definition="Swiggy-Minis, Swiggy Sports, Snacc, Taing [Toing], Crew etc (SWIGGY-Q1FY27-P30); adds Jus+ in Q2FY27 (SWIGGY-Q2FY27-P32).",
+         affected_periods=["Q4FY26", "Q1FY27", "Q2FY27"], restated="NO",
+         evidence_page_id="SWIGGY-Q1FY27-P30",
+         evidence_excerpt="this segment includes business verticals such as Swiggy-Minis, Swiggy Sports, Snacc, Taing, Crew etc",
+         materiality="MEDIUM", confidence="MEDIUM",
+         comparison_restrictions="Platform Innovations revenue and EBITDA changes from Q4FY26 onward mix portfolio entries and exits with organic change; treat period-on-period changes as directional only.",
+         permitted_adjustments="None disclosed; vertical-level figures are not published.",
+         analyst_notes="The vertical lists end in 'etc', so they are indicative, not exhaustive. The segment is described as a set of incubators (SWIGGY-Q1FY27-P30).",
+         verification_status="SOURCE_VERIFIED", detection_method="CURATED"),
 ]
 
 # --------------------------------------------------------------------------------------------------

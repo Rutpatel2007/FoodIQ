@@ -167,6 +167,14 @@
           <span>Metric Observations</span>
           <span class="status-row-val" id="stat-obs">—</span>
         </div>
+        <div class="status-row" title="Observations not verified against a source page; excluded from analysis">
+          <span>Unverified (excluded)</span>
+          <span class="status-row-val" id="stat-unverified">—</span>
+        </div>
+        <div class="status-row" title="Source conflicts without a final resolution">
+          <span>Open source conflicts</span>
+          <span class="status-row-val" id="stat-conflicts">—</span>
+        </div>
         <div class="status-row" style="margin-top:0.35rem; padding-top:0.35rem; border-top:1px solid rgba(255,255,255,0.08);">
           <span>Last ingestion</span>
           <span class="status-row-val" id="stat-ingested" style="color:#CBD5E1;">—</span>
@@ -768,7 +776,7 @@
           </div></div>
           <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; align-items:center;">
             <select id="drift-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
-            <select id="drift-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">Verified and candidates</option><option value="SOURCE_VERIFIED">Source-verified only</option><option value="CANDIDATE">Automated candidates only</option></select>
+            <select id="drift-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">Verified and candidates</option><option value="SOURCE_VERIFIED">Source-verified only</option><option value="CANDIDATE">Unreviewed candidates</option><option value="LINKED_TO_VERIFIED_BREAK">Candidates linked to a verified break</option><option value="REJECTED_CANDIDATE">Rejected candidates</option><option value="REQUIRES_FURTHER_EVIDENCE">Candidates needing evidence</option></select>
           </div></div>
           <div class="card"><div class="card-body" id="drift-list" style="font-size:0.85rem;">Loading…</div></div>
         </section>

@@ -320,6 +320,8 @@ class FoodIQApp {
     setText('stat-docs', ds.source_documents);
     setText('stat-pages', ds.total_pdf_pages !== undefined ? `${ds.total_pdf_pages} (${ds.source_pages_indexed})` : null);
     setText('stat-obs', ds.metric_observations);
+    setText('stat-unverified', ds.unverified_observations);
+    setText('stat-conflicts', ds.total_source_conflicts !== undefined && ds.total_source_conflicts !== null ? `${ds.open_source_conflicts} of ${ds.total_source_conflicts}` : null);
     setText('stat-ingested', ds.last_ingestion_run);
     setText('stat-corrected', ds.last_data_correction);
     setText('stat-schema', ds.schema_revision ? `schema ${ds.schema_revision}` : null);

@@ -60,9 +60,12 @@ def test_definition_versions_for_1p_break():
 
 def test_unverified_and_partial_definitions_are_visible():
     st = {c["contract_id"]: c["status"] for c in svc.list_contracts()}
-    assert st["SWIGGY.QC.NOV"] == "UNVERIFIED"
-    assert st["ETERNAL.FOOD.NOV"] == "DEFINITION_PARTIAL"
-    assert st["SWIGGY.CONSOLIDATED.ADJ_REVENUE"] == "NO_OBSERVATIONS"
+    # Milestone 1 (2026-12-01): Swiggy QC NOV has two reported quarters; Eternal food NOV definition located;
+    # going-out NOV stays partial because the corpus never states how its discounts are netted
+    assert st["SWIGGY.QC.NOV"] == "ACTIVE"
+    assert st["ETERNAL.FOOD.NOV"] == "ACTIVE"
+    assert st["ETERNAL.GOING_OUT.NOV"] == "DEFINITION_PARTIAL"
+    assert st["SWIGGY.CONSOLIDATED.ADJ_REVENUE"] == "ACTIVE"  # printed values ingested 2026-12-01 (p18b)
 
 
 def test_derived_formula_reproduces_and_null_when_input_missing():
@@ -160,8 +163,10 @@ def test_verified_breaks_have_evidence_on_page():
 
 
 def test_candidates_are_not_presented_as_verified():
-    cands = svc.list_breaks(status="CANDIDATE")
-    assert cands and all(c["detection_method"] == "AUTOMATED" and c["confidence"] == "LOW" for c in cands)
+    cands = [b for b in svc.list_breaks() if b["detection_method"] == "AUTOMATED"]
+    assert cands and all(c["verification_status"] != "SOURCE_VERIFIED" for c in cands)
+    # unreviewed candidates keep LOW confidence; reviewed ones carry the analyst's evidence
+    assert all(c["confidence"] == "LOW" for c in cands if c["verification_status"] == "CANDIDATE")
 
 
 def test_effective_and_announcement_periods_distinguished():
@@ -189,8 +194,9 @@ def test_decomposition_reconciles_exactly():
 
 
 def test_series_marks_missing_and_unverified_values():
-    s = svc.historical_series("SWIGGY.QC.NOV")
-    assert all(p["value"] is None and p["evidence_class"] == "UNVERIFIED" for p in s["points"])
+    s = {p["quarter"]: p for p in svc.historical_series("SWIGGY.QC.NOV")["points"]}
+    assert all(s[q]["value"] is None and s[q]["evidence_class"] == "UNVERIFIED" for q in s if q not in ("Q1FY27", "Q2FY27"))
+    assert s["Q1FY27"]["value"] == 5817 and s["Q2FY27"]["value"] == 6594
     e = svc.historical_series("ETERNAL.FOOD.GOV")
     assert [p["evidence_class"] for p in e["points"]][-1] == "UNAVAILABLE"
 

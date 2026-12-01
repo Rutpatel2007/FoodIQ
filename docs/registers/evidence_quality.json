@@ -3,9 +3,9 @@
     "source_documents": 14,
     "physical_pages": 513,
     "indexed_pages": 509,
-    "observations": 570,
-    "verified_observations": 560,
-    "unverified_observations": 10,
+    "observations": 576,
+    "verified_observations": 568,
+    "unverified_observations": 8,
     "corrected_observations": 27,
     "derived_observations": 3,
     "observations_missing_source_page": 0,
@@ -13,44 +13,21 @@
     "derived_contracts": 6,
     "derived_contracts_missing_formula": 0,
     "source_conflicts": 9,
+    "source_conflicts_open": 1,
     "documents_with_verified_pdf": 14
   },
   "registry_validation": {
     "contracts": 66,
     "versions": 69,
     "issue_counts": {
-      "REVIEW": 5
+      "REVIEW": 1
     },
     "issues": [
-      {
-        "contract_id": "ETERNAL.FOOD.NOV",
-        "code": "STATUS_DEFINITION_PARTIAL",
-        "severity": "REVIEW",
-        "message": "Not equivalent to Swiggy food GOV (GOV vs NOV)."
-      },
-      {
-        "contract_id": "ETERNAL.QC.NOV",
-        "code": "STATUS_DEFINITION_PARTIAL",
-        "severity": "REVIEW",
-        "message": "Swiggy also reports QC NOV (GOV less discounts, SWIGGY-Q2FY27-P19); netting conventions may differ."
-      },
       {
         "contract_id": "ETERNAL.GOING_OUT.NOV",
         "code": "STATUS_DEFINITION_PARTIAL",
         "severity": "REVIEW",
-        "message": "Scope includes acquired ticketing business from Q2FY25."
-      },
-      {
-        "contract_id": "SWIGGY.QC.NOV",
-        "code": "STATUS_UNVERIFIED",
-        "severity": "REVIEW",
-        "message": "Stored values are unverified seed values (conflict SC-008); the letters publish NOV as % of GOV. Excluded from analytics."
-      },
-      {
-        "contract_id": "SWIGGY.CONSOLIDATED.ADJ_REVENUE",
-        "code": "STATUS_NO_OBSERVATIONS",
-        "severity": "REVIEW",
-        "message": "Defined but not ingested; values not in the database."
+        "message": "Scope includes acquired ticketing business from Q2FY25. Reviewed 2026-12-01: the 'NOV = GOV less discounts' statement (ETERNAL-Q2FY26-P10) is made about food delivery and quick commerce; how discounts are netted for dining-out bills and ticketing is not stated, so the definition stays partial."
       }
     ],
     "errors": 0

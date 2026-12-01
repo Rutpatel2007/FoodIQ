@@ -41,10 +41,10 @@ class ComparabilityGovernanceEngine:
             "rule_id": "RULE-QCOMM-NOV",
             "metric_a_id": "swiggy_nov_cr",
             "metric_b_id": "eternal_qcomm_nov",
-            "comparability_tier": "ADJUSTED",
-            "adjustment_formula": "swiggy_nov_cr vs eternal_qcomm_nov",
-            "prohibited_operations": None,
-            "methodology_caveats": "Both companies report Net Order Value for quick commerce. However, Swiggy's historical series includes derived whole-percentage discounts; directional comparison is robust."
+            "comparability_tier": "DIRECTIONAL",
+            "adjustment_formula": None,
+            "prohibited_operations": "Treating the gap as exact; using Swiggy quarters before Q1FY27 (not disclosed in INR; seed approximations are excluded).",
+            "methodology_caveats": "[Reviewed 2026-12-01; was ADJUSTED with no real adjustment] Both net discounts from GOV: Swiggy 'GOV less all discounts (platform or partner funded)' (SWIGGY-Q2FY26-P21), Eternal 'NOV = GOV less discounts' (ETERNAL-Q2FY26-P10, management Q&A). Neither itemises discount components and the GOV definitions differ in detail, so the comparison is directional. Swiggy INR NOV is printed only for Q1FY27 and Q2FY27."
         },
         {
             "rule_id": "RULE-QCOMM-REVENUE-1P-BREAK",

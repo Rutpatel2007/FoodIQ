@@ -90,6 +90,10 @@ class EternalIngestionPipeline:
         self.ingest_operational_kpis()
         self.ingest_corporate_events()
         self.ingest_strategic_initiatives()
+        # Correction audit trail for databases built from scratch (no-op where alembic p11a already wrote it)
+        from backend.app.registry.registers import replay_eternal_corrections
+        self.db.flush()
+        self.stats["correction_audit_replayed"] = replay_eternal_corrections(self.db)
         self.db.commit()
         return self.stats
 

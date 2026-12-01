@@ -88,6 +88,7 @@ class SwiggyIngestionPipeline:
         self.ingest_data_quality_issues()
         self.ingest_source_conflicts()
         self.ingest_corporate_events()
+        self.apply_source_registers()
         self.db.commit()
         return self.stats
 
@@ -502,6 +503,17 @@ class SwiggyIngestionPipeline:
                         self.db.add(dqf)
                         self.stats["flags"] += 1
             self.db.flush()
+
+    def apply_source_registers(self):
+        """Milestone 1 registers: lineage/type corrections (only to observations still in their original state)
+        and documented conflict resolutions. Idempotent."""
+        from backend.app.registry.registers import add_swiggy_observations, apply_conflict_resolutions, apply_correction, swiggy_corrections
+        self.db.flush()
+        self.stats["register_added_observations"] = add_swiggy_observations(self.db)
+        for r in swiggy_corrections().values():
+            if apply_correction(self.db, r):
+                self.stats["register_corrections"] = self.stats.get("register_corrections", 0) + 1
+        apply_conflict_resolutions(self.db)
 
     def ingest_source_conflicts(self):
         sc_fp = self.pack_dir / "data" / "quality" / "source_conflicts.csv"
