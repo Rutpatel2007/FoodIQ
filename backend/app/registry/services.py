@@ -555,19 +555,26 @@ def historical_series(contract_id: str, segment_id: Optional[str] = None, db_pat
         if not ct:
             return {"error": "Unknown contract"}
         points = []
+        if ct["reporting_basis"] != "DERIVED" and ct.get("observation_metric_id"):
+            # one query for the whole series and one for its corrections (2026-12-02 performance fix)
+            obs = {r["fiscal_quarter"] + r["fiscal_year"]: dict(r) for r in c.execute(
+                "SELECT * FROM metric_observations WHERE metric_id=? AND segment_id=?", (ct["observation_metric_id"], ct["segment_id"]))}
+            corrected = {r[0] for r in c.execute(
+                "SELECT f.observation_id FROM data_quality_flags f JOIN metric_observations o ON o.observation_id=f.observation_id "
+                "WHERE f.issue_code='CANONICAL_VALUE_CORRECTED' AND o.metric_id=? AND o.segment_id=?", (ct["observation_metric_id"], ct["segment_id"]))}
+        else:
+            obs, corrected = {}, set()
         for q in QUARTERS:
             if ct["reporting_basis"] == "DERIVED":
                 d = derived_value(contract_id, q, segment_id, db_path)
                 points.append({"quarter": q, "value": d.get("result"), "evidence_class": "DERIVED" if d.get("result") is not None else "UNAVAILABLE",
                                "inputs": d.get("inputs"), "observation_id": None, "source_page_id": None})
             else:
-                o = observation_value(ct, q, c)
-                corr = bool(o) and c.execute("SELECT 1 FROM data_quality_flags WHERE observation_id=? AND issue_code='CANONICAL_VALUE_CORRECTED'",
-                                             (o["observation_id"],)).fetchone() is not None
+                o = obs.get(q)
                 usable = o is not None and o["observation_type"] != "MANAGEMENT_ESTIMATE"
-                points.append({"quarter": q, "value": o["value"] if usable else None, "evidence_class": evidence_class(o, corr),
+                points.append({"quarter": q, "value": o["value"] if usable else None, "evidence_class": evidence_class(o, bool(o) and o["observation_id"] in corrected),
                                "observation_id": o["observation_id"] if o else None, "source_page_id": o["source_page_id"] if o else None})
-        breaks = [b for b in list_breaks(db_path=db_path) if contract_id in b["affected_contracts"] and b["detection_method"] == "CURATED"]
+        breaks = _breaks_for(c, contract_id)
     return sanitize_for_json({"contract": ct, "segment_id": segment_id or ct["segment_id"], "points": points,
                               "break_markers": [{"break_id": b["break_id"], "effective_period": b["effective_period"], "materiality": b["materiality"],
                                                  "restriction": b["comparison_restrictions"]} for b in breaks]})

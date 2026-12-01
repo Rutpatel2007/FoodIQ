@@ -28,6 +28,7 @@
           </svg>
         </div>
         <div class="brand-title">Food<span class="brand-title-iq">IQ</span></div>
+        <button type="button" class="mobile-menu-btn" aria-label="Open navigation" onclick="event.stopPropagation(); document.getElementById('sidebar').classList.toggle('open')">Menu</button>
         <span class="terminal-badge" style="display:none;">TERMINAL v3.1</span>
       </div>
 
@@ -212,7 +213,6 @@
           <!-- Notification Bell -->
           <button class="top-icon-btn" title="Audit Notifications" onclick="app.switchTab('tab-sources')">
             <span style="font-size:1.05rem;">🔔</span>
-            <span class="notification-badge-dot"></span>
           </button>
 
           <!-- Help / Methodology Button -->
@@ -221,9 +221,7 @@
           </button>
 
           <!-- User Profile Avatar -->
-          <div class="user-avatar-badge" title="Institutional Analyst Session">
-            KA
-          </div>
+          <div class="user-avatar-badge" id="user-avatar" title="Signed-in user"></div>
         </div>
       </header>
 

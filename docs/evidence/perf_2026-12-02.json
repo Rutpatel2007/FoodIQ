@@ -1,0 +1,78 @@
+{
+ "base": "http://127.0.0.1:8001",
+ "runs": 10,
+ "results": [
+  {
+   "operation": "Application page (HTML)",
+   "status": 200,
+   "median_ms": 4.8,
+   "p95_ms": 93.6
+  },
+  {
+   "operation": "Executive overview data",
+   "status": 200,
+   "median_ms": 149.1,
+   "p95_ms": 238.0
+  },
+  {
+   "operation": "Metric registry search",
+   "status": 200,
+   "median_ms": 10.2,
+   "p95_ms": 11.3
+  },
+  {
+   "operation": "Metric contract detail",
+   "status": 200,
+   "median_ms": 20.8,
+   "p95_ms": 24.5
+  },
+  {
+   "operation": "Observation lineage",
+   "status": 200,
+   "median_ms": 8.4,
+   "p95_ms": 59.0
+  },
+  {
+   "operation": "Source PDF (4.6 MB)",
+   "status": 200,
+   "median_ms": 35.5,
+   "p95_ms": 38.3
+  },
+  {
+   "operation": "Historical series",
+   "status": 200,
+   "median_ms": 7.4,
+   "p95_ms": 11.2
+  },
+  {
+   "operation": "Comparability evaluation",
+   "status": 200,
+   "median_ms": 20.3,
+   "p95_ms": 66.6
+  },
+  {
+   "operation": "Claim register list",
+   "status": 200,
+   "median_ms": 7.8,
+   "p95_ms": 10.3
+  },
+  {
+   "operation": "Report: company performance",
+   "status": 200,
+   "median_ms": 332.5,
+   "p95_ms": 462.4
+  },
+  {
+   "operation": "Report: data quality",
+   "status": 200,
+   "median_ms": 321.1,
+   "p95_ms": 1122.0
+  },
+  {
+   "operation": "Report PDF export (first render)",
+   "status": 200,
+   "median_ms": 1568.0,
+   "p95_ms": null
+  }
+ ]
+}

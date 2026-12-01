@@ -66,6 +66,9 @@
       div.innerHTML = `<span title="${esc(this.user.username)}">${esc(this.user.display_name)} · ${esc(this.user.role)}</span>
         <button type="button" class="sidebar-signout" onclick="foodiqAuth.logout()">Sign out</button>`;
       host.parentNode.insertBefore(div, host);
+      const av = document.getElementById('user-avatar');
+      if (av) { av.textContent = this.user.display_name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); av.title = `${this.user.display_name} (${this.user.role})`; }
+      document.querySelectorAll('#sidebar .sidebar-nav-item').forEach(b => b.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open')));
     },
   };
 

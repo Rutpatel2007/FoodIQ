@@ -110,8 +110,8 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
     e_flow_g, s_flow_g = _pct_change(e_flow, e_flow_prev), _pct_change(s_flow, s_flow_prev)
 
     e_rev, e_rev_prev = v("Eternal", "Consolidated", "adj_revenue_cr"), v("Eternal", "Consolidated", "adj_revenue_cr", yoy_q)
-    s_rev = v("Swiggy", "Consolidated", "adj_revenue_cr")  # not ingested -> None
-    e_rev_g = _pct_change(e_rev, e_rev_prev)
+    s_rev, s_rev_prev = v("Swiggy", "Consolidated", "adj_revenue_cr"), v("Swiggy", "Consolidated", "adj_revenue_cr", yoy_q)  # printed from Q1FY26
+    e_rev_g, s_rev_g = _pct_change(e_rev, e_rev_prev), _pct_change(s_rev, s_rev_prev)
 
     e_ebitda, e_ebitda_prev = v("Eternal", "Consolidated", "adj_ebitda_cr"), v("Eternal", "Consolidated", "adj_ebitda_cr", yoy_q)
     s_ebitda, s_ebitda_prev = v("Swiggy", "Platform", "adj_ebitda_cr"), v("Swiggy", "Platform", "adj_ebitda_cr", yoy_q)
@@ -141,12 +141,12 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
         {
             "id": "kpi_revenue",
             "title": "Adjusted Revenue (consolidated)",
-            "tooltip": "Eternal consolidated adjusted revenue (includes Blinkit 1P revenue from Q2 FY26). Swiggy consolidated adjusted revenue is not yet ingested.",
-            "yoy_delta": f"YoY: {g('E', e_rev_g)}",
-            "yoy_trend": _trend(e_rev_g),
+            "tooltip": "Consolidated adjusted revenue as each company defines it. Eternal includes Blinkit 1P revenue from Q2 FY26, so the companies are not compared directly. Swiggy publishes it from Q1 FY26.",
+            "yoy_delta": f"YoY: {g('E', e_rev_g)} · {g('S', s_rev_g)}",
+            "yoy_trend": _trend(e_rev_g, s_rev_g),
             "metrics": [
                 {"source": _src(df, "Eternal", "Consolidated", sel_q), "label": "Eternal", "value": _fmt_cr(e_rev), "raw_value": e_rev, "company": "Eternal", "value_type": "REPORTED" if e_rev is not None else "UNAVAILABLE"},
-                {"source": None, "label": "Swiggy", "value": _fmt_cr(s_rev), "raw_value": s_rev, "company": "Swiggy", "value_type": "REPORTED" if s_rev is not None else "UNAVAILABLE"},
+                {"source": _src(df, "Swiggy", "Consolidated", sel_q), "label": "Swiggy", "value": _fmt_cr(s_rev), "raw_value": s_rev, "company": "Swiggy", "value_type": "REPORTED" if s_rev is not None else "UNAVAILABLE"},
             ],
         },
         {
@@ -187,7 +187,7 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
         "eternal_gov_nov": series("Eternal", "Platform", "nov_cr"),
         "swiggy_gov_nov": series("Swiggy", "Platform", "gov_cr"),
         "notes": [
-            "Eternal revenue = consolidated adjusted revenue; Swiggy consolidated adjusted revenue is not in the database (empty).",
+            "Consolidated adjusted revenue as each company defines it; Swiggy's is printed only from Q1 FY26 (earlier quarters empty).",
             "Eternal flow = B2C NOV; Swiggy flow = B2C GOV (different measures).",
             "Blinkit contribution margin is not disclosed (empty); Instamart CM is % of GOV.",
         ],
@@ -198,7 +198,8 @@ def get_overview_dashboard_data(quarter: str = "Q2FY27", currency: str = "INR") 
     if e_rev_g is not None:
         key_takeaways.append({
             "id": "TAKEAWAY-1",
-            "text": f"Eternal consolidated adjusted revenue {_fmt_pct(e_rev_g, signed=True)} YoY in {sel_q} (includes Blinkit 1P revenue from Q2 FY26). Swiggy consolidated adjusted revenue is not in the database.",
+            "text": f"Eternal consolidated adjusted revenue {_fmt_pct(e_rev_g, signed=True)} YoY in {sel_q} (includes Blinkit 1P revenue from Q2 FY26)."
+                    + (f" Swiggy consolidated adjusted revenue {_fmt_pct(s_rev_g, signed=True)} YoY." if s_rev_g is not None else " Swiggy's year-earlier consolidated adjusted revenue is not published."),
             "type": "derived_fact", "source_doc": _src(df, "Eternal", "Consolidated", sel_q), "evidence_tier": "DERIVED_FROM_REPORTED",
         })
     if im_cm is not None:

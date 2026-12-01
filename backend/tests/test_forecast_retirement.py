@@ -144,9 +144,13 @@ def test_overview_values_come_from_the_same_company(obs):
             key = (card["id"], m["company"])
             if key in expected:
                 assert m["raw_value"] == pytest.approx(float(expected[key])), key
-    # Swiggy consolidated revenue is not ingested -> must be reported as unavailable, not filled in
+    # Swiggy consolidated adjusted revenue is printed from Q1FY26 (ingested 2026-12-01): shown where printed ...
     rev = next(k for k in data["executive_kpis"] if k["id"] == "kpi_revenue")
-    assert next(m for m in rev["metrics"] if m["company"] == "Swiggy")["raw_value"] is None
+    swig = next(m for m in rev["metrics"] if m["company"] == "Swiggy")
+    assert swig["raw_value"] == pytest.approx(float(q[q.metric_id == "swiggy_consolidated_adj_revenue_cr"].value.iloc[0]))
+    # ... and unavailable (never filled in) for quarters before it was published
+    early = next(k for k in get_overview_dashboard_data(quarter="Q2FY25")["executive_kpis"] if k["id"] == "kpi_revenue")
+    assert next(m for m in early["metrics"] if m["company"] == "Swiggy")["raw_value"] is None
 
 
 def test_metrics_table_values_trace_to_same_company_observations(obs):

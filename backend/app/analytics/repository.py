@@ -133,7 +133,8 @@ def build_and_materialize_analytical_tables(db_path: Optional[str] = None) -> pd
                                                  'eternal_going_out_nov', 'eternal_b2c_nov'])
         # Adjusted revenue only; reported revenue (swiggy_revenue_cr) is a different measure and kept separately
         adj_rev, adj_rev_src = _first_reported(val_map, ['swiggy_adjusted_revenue_cr', 'eternal_food_adj_rev', 'eternal_qcomm_adj_rev',
-                                                         'eternal_going_out_adj_rev', 'eternal_hyperpure_rev', 'eternal_consolidated_adj_rev'])
+                                                         'eternal_going_out_adj_rev', 'eternal_hyperpure_rev', 'eternal_consolidated_adj_rev',
+                                                         'swiggy_consolidated_adj_revenue_cr'])
         reported_rev, reported_rev_src = _first_reported(val_map, ['swiggy_revenue_cr'])
         adj_ebitda, adj_ebitda_src = _first_reported(val_map, ['swiggy_adjusted_ebitda_cr', 'swiggy_consolidated_adj_ebitda_cr',
                                                                'eternal_food_adj_ebitda', 'eternal_qcomm_adj_ebitda', 'eternal_going_out_adj_ebitda',

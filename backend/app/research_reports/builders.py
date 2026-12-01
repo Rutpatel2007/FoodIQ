@@ -39,9 +39,29 @@ def _contracts(company: str, segment: Optional[str] = None, basis: Optional[str]
     return [r for r in rows if (basis is None or r["reporting_basis"] == basis)]
 
 
+_SERIES: Dict[Any, Dict[str, Any]] = {}  # per-build cache, cleared by service.generate before every report
+
+
+def _series(contract_id: str, segment: Optional[str] = None) -> Dict[str, Any]:
+    key = (contract_id, segment)
+    if key not in _SERIES:
+        _SERIES[key] = svc.historical_series(contract_id, segment)
+    return _SERIES[key]
+
+
+def clear_cache() -> None:
+    _SERIES.clear()
+
+
 def _points(contract_id: str, segment: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
-    s = svc.historical_series(contract_id, segment)
-    return {p["quarter"]: p for p in s.get("points", [])}
+    return {p["quarter"]: p for p in _series(contract_id, segment).get("points", [])}
+
+
+def _variance_status(contract_id: str, a: str, b: str, segment: Optional[str] = None) -> Dict[str, Any]:
+    """Same break rule as registry historical_variance, computed from the cached series."""
+    crossing = [m for m in _series(contract_id, segment).get("break_markers", []) if q_key(a) < q_key(m["effective_period"]) <= q_key(b)]
+    blocked = any(m["materiality"] == "HIGH" for m in crossing)
+    return {"status": "BLOCKED_BY_STRUCTURAL_BREAK" if blocked else ("DIRECTIONAL_ONLY" if crossing else "COMPUTED"), "breaks_crossed": crossing}
 
 
 def _inp(p: Dict[str, Any], contract: Dict[str, Any], q: str) -> Dict[str, Any]:
@@ -55,7 +75,7 @@ def change_cell(doc: ReportDoc, contract: Dict[str, Any], pts: Dict[str, Any], a
     if not a or not b:
         return cell(None, "UNAVAILABLE", note="period outside the database")
     is_ratio = "%" in contract["unit"]
-    var = svc.historical_variance(contract["contract_id"], a, b, segment)
+    var = _variance_status(contract["contract_id"], a, b, segment)
     if var.get("status") == "BLOCKED_BY_STRUCTURAL_BREAK":
         ids = ", ".join(m["break_id"] for m in var.get("breaks_crossed", []))
         return cell(None, "COMPARABILITY_LIMITATION", note=f"not calculated: crosses {ids}")

@@ -55,7 +55,10 @@ def generate(report_type: str, params: Dict[str, Any], actor: str, db_path: Opti
     if missing:
         raise ReportInputError(f"missing parameters: {', '.join(missing)}")
     clean = {k: params[k] for k in required + optional if params.get(k) not in (None, "", [])}
+    from backend.app.research_reports.builders import clear_cache
+    clear_cache()
     doc = sanitize_for_json(fn(**clean).to_dict())
+    clear_cache()
     resolve_citations(doc, db_path)
     val = validate(doc, db_path)
     fam = _family(report_type, clean)
