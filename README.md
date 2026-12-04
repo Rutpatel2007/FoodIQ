@@ -104,7 +104,6 @@ FoodIQ/
 │   ├── source_evidence/         # Transcriptions, verification and correction registers
 │   ├── claims/                  # Claim register seed
 │   ├── assistant/               # AI assistant benchmark and results
-│   ├── processed/               # Analytical CSV snapshots
 │   └── reports/                 # Ingestion and audit outputs
 ├── docs/                        # Guides, audit records and registers (index: docs/README.md)
 ├── scripts/                     # Backup/restore, operations and evidence scripts (index: scripts/README.md)

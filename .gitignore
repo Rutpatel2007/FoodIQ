@@ -95,8 +95,7 @@ archive/
 FoodIQ_Eternal_Compact/
 FoodIQ_Swiggy_Compact/
 
-# Do NOT ignore primary database or processed datasets
+# Do NOT ignore the primary database
 !data/foodiq.db
-!data/processed/
 data/reports/research/
 !.env.example
