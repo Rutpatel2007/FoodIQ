@@ -3,554 +3,337 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FoodIQ — Institutional Corporate Financial Intelligence Workstation</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <meta name="foodiq-build" content="workstation shell (TERMINAL v3.1 lineage)">
+  <title>FoodIQ · Financial comparability and evidence workstation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Local Offline-Ready Chart.js 4.4.7 -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <!-- Chart.js 4.4.7, served locally -->
   <script src="/static/vendor/chart.min.js"></script>
 </head>
-<body class="theme-light">
-  <!-- Application Shell -->
+<body>
+  <!-- Icon set: Lucide (ISC licence), stroke icons at 24px grid -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V4H6l6 8-6 8h12v-3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-file-search" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  </svg>
+
   <div id="app-container">
-    
-    <!-- 1. Left Persistent Sidebar (Full Height, 245px, Dark Navy #172638) -->
-    <aside id="sidebar">
-      <!-- Sidebar Brand Header matching reference -->
-      <div class="sidebar-brand" onclick="app.switchTab('tab-overview')">
-        <div class="brand-logo-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="24" height="24" rx="5" fill="#10B981"/>
-            <rect x="5" y="11" width="3.2" height="8" rx="1.2" fill="#FFFFFF"/>
-            <rect x="10.4" y="5" width="3.2" height="14" rx="1.2" fill="#FFFFFF"/>
-            <rect x="15.8" y="8" width="3.2" height="11" rx="1.2" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div class="brand-title">Food<span class="brand-title-iq">IQ</span></div>
-        <button type="button" class="mobile-menu-btn" aria-label="Open navigation" onclick="event.stopPropagation(); document.getElementById('sidebar').classList.toggle('open')">Menu</button>
-        <span class="terminal-badge" style="display:none;">TERMINAL v3.1</span>
+
+    <!-- ===================================================== Sidebar -->
+    <aside id="sidebar" aria-label="Workspaces">
+      <div class="sidebar-brand" onclick="app.switchTab('tab-overview')" title="FoodIQ overview">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#1C2B4F"/><rect x="6" y="11" width="3" height="7" rx="0.5" fill="#FFFFFF"/><rect x="10.5" y="6" width="3" height="12" rx="0.5" fill="#FFFFFF" opacity="0.72"/><rect x="15" y="9" width="3" height="9" rx="0.5" fill="#C4661A"/></svg>
+        <span class="brand-word">Food<b>IQ</b></span>
+        <span class="brand-sub">Research</span>
       </div>
 
-      <!-- Sidebar Navigation Items -->
-      <div class="sidebar-nav-container">
-        <!-- Overview Button (active pill) -->
-        <button class="sidebar-nav-item active" data-pane="tab-overview" onclick="app.switchTab('tab-overview')">
-          <span class="nav-item-icon">🏠</span>
-          <span>Overview</span>
-        </button>
-
-        <div class="sidebar-section-title">Analysis</div>
-
-        <!-- 1. Company Intelligence Group -->
-        <div class="nav-group open" id="group-company">
-          <div class="nav-group-header" onclick="app.toggleNavGroup('group-company')">
-            <div class="nav-group-label">
-              <span class="nav-item-icon">🏢</span>
-              <span>Company Intelligence</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
-          </div>
-          <div class="nav-sub-items">
-            <a class="nav-sub-link" onclick="app.selectCompany('Eternal')">Eternal (Zomato + Blinkit)</a>
-            <a class="nav-sub-link" onclick="app.selectCompany('Swiggy')">Swiggy</a>
-          </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <button class="sidebar-nav-item active" data-pane="tab-overview" onclick="app.switchTab('tab-overview')" title="Executive overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg><span class="nav-label">Executive overview</span></button>
         </div>
-
-        <!-- 2. Financial Analysis Group -->
-        <div class="nav-group" id="group-financials">
-          <div class="nav-group-header" onclick="app.toggleNavGroup('group-financials')">
-            <div class="nav-group-label">
-              <span class="nav-item-icon">📊</span>
-              <span>Financial Analysis</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
-          </div>
-          <div class="nav-sub-items">
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-financials', 'decomp')">Revenue & Decomposition</a>
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-financials', 'margin-bridge')">Margin Bridge (Take Rate)</a>
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-financials', 'leverage')">Operating Leverage</a>
-          </div>
+        <div class="nav-section">
+          <div class="nav-section-label">Financials</div>
+          <button class="sidebar-nav-item" data-pane="tab-company" onclick="app.switchTab('tab-company')" title="Company profiles"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span class="nav-label">Company profiles</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-financials" onclick="app.switchTab('tab-financials')" title="Financial analysis"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="nav-label">Financial analysis</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-unit-economics" onclick="app.switchTab('tab-unit-economics')" title="Unit economics"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg><span class="nav-label">Unit economics</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-competitive" onclick="app.switchTab('tab-competitive')" title="Peer benchmarking"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg><span class="nav-label">Peer benchmarking</span></button>
         </div>
-
-        <!-- 3. Unit Economics Group -->
-        <div class="nav-group" id="group-unit-econ">
-          <div class="nav-group-header" onclick="app.toggleNavGroup('group-unit-econ')">
-            <div class="nav-group-label">
-              <span class="nav-item-icon">📦</span>
-              <span>Unit Economics</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
-          </div>
-          <div class="nav-sub-items">
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-unit-economics', 'per-order')">Food Delivery Economics</a>
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-unit-economics', 'dark-stores')">Quick Commerce (Dark Stores)</a>
-            <a class="nav-sub-link" onclick="app.switchSubTab('tab-unit-economics', 'throughput')">Throughput / Store-Day</a>
-          </div>
+        <div class="nav-section">
+          <div class="nav-section-label">Research</div>
+          <button class="sidebar-nav-item" data-pane="tab-registry" onclick="app.switchTab('tab-registry')" title="Metric registry"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="nav-label">Metric registry</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-workbench" onclick="app.switchTab('tab-workbench')" title="Comparability workbench"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg><span class="nav-label">Comparability workbench</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-drift" onclick="app.switchTab('tab-drift')" title="Definition drift"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="nav-label">Definition drift</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-historical" onclick="app.switchTab('tab-historical')" title="Historical analysis"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span class="nav-label">Historical analysis</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-quantitative" onclick="app.switchTab('tab-quantitative')" title="Relationship studies"><svg class="icon" aria-hidden="true"><use href="#i-sigma"/></svg><span class="nav-label">Relationship studies</span></button>
         </div>
-
-        <!-- 4. Competitive Benchmarking -->
-        <button class="sidebar-nav-item" data-pane="tab-competitive" onclick="app.switchTab('tab-competitive')">
-          <span class="nav-item-icon">🏆</span>
-          <span>Competitive Benchmarking</span>
-        </button>
-
-        <!-- 5. Quantitative Research -->
-        <button class="sidebar-nav-item" data-pane="tab-quantitative" onclick="app.switchTab('tab-quantitative')">
-          <span class="nav-item-icon">Σ</span>
-          <span>Quantitative Research</span>
-        </button>
-
-        <!-- Research workstreams (Phases 12-16) -->
-        <button class="sidebar-nav-item" data-pane="tab-registry" onclick="app.switchTab('tab-registry')">
-          <span class="nav-item-icon">📘</span>
-          <span>Metric Registry</span>
-        </button>
-        <button class="sidebar-nav-item" data-pane="tab-workbench" onclick="app.switchTab('tab-workbench')">
-          <span class="nav-item-icon">⚖️</span>
-          <span>Comparability Workbench</span>
-        </button>
-        <button class="sidebar-nav-item" data-pane="tab-drift" onclick="app.switchTab('tab-drift')">
-          <span class="nav-item-icon">🧭</span>
-          <span>Definition Drift</span>
-        </button>
-        <button class="sidebar-nav-item" data-pane="tab-historical" onclick="app.switchTab('tab-historical')">
-          <span class="nav-item-icon">📈</span>
-          <span>Historical Analysis</span>
-        </button>
-
-        <button class="sidebar-nav-item" data-pane="tab-claims" onclick="app.switchTab('tab-claims')">
-          <span class="nav-item-icon">✔</span>
-          <span>Published Claim Audit</span>
-        </button>
-
-        <!-- 7. Management Tracker -->
-        <button class="sidebar-nav-item" data-pane="tab-credibility" onclick="app.switchTab('tab-credibility')">
-          <span class="nav-item-icon">🎯</span>
-          <span>Management Commitments</span>
-        </button>
-
-        <!-- 8. Evidence Explorer -->
-        <button class="sidebar-nav-item" data-pane="tab-sources" onclick="app.switchTab('tab-sources')">
-          <span class="nav-item-icon">📑</span>
-          <span>Evidence Explorer</span>
-        </button>
-
-        <!-- 9. Report Studio -->
-        <button class="sidebar-nav-item" data-pane="tab-reports" onclick="app.switchTab('tab-reports')">
-          <span class="nav-item-icon">📄</span>
-          <span>Research Reports</span>
-        </button>
-      </div>
-
-      <!-- Bottom Data Status Card in Sidebar -->
-      <div class="sidebar-status-card">
-        <div class="status-card-header">
-          <span class="status-card-title">Data Status</span>
-          <div class="status-indicator-live">
-            <span class="pulsing-dot"></span>
-            <span class="status-live-text" id="stat-live">—</span>
-          </div>
+        <div class="nav-section">
+          <div class="nav-section-label">Audit &amp; evidence</div>
+          <button class="sidebar-nav-item" data-pane="tab-sources" onclick="app.switchTab('tab-sources')" title="Evidence explorer"><svg class="icon" aria-hidden="true"><use href="#i-file-search"/></svg><span class="nav-label">Evidence explorer</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-claims" onclick="app.switchTab('tab-claims')" title="Published claim audit"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span class="nav-label">Published claim audit</span></button>
+          <button class="sidebar-nav-item" data-pane="tab-credibility" onclick="app.switchTab('tab-credibility')" title="Management commitments"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><span class="nav-label">Management commitments</span></button>
         </div>
-        <div class="status-row">
-          <span>Source Documents</span>
-          <span class="status-row-val" id="stat-docs">—</span>
+        <div class="nav-section">
+          <div class="nav-section-label">Output</div>
+          <button class="sidebar-nav-item" data-pane="tab-reports" onclick="app.switchTab('tab-reports')" title="Research reports"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nav-label">Research reports</span></button>
         </div>
-        <div class="status-row">
-          <span>PDF Pages (indexed)</span>
-          <span class="status-row-val" id="stat-pages">—</span>
-        </div>
-        <div class="status-row">
-          <span>Metric Observations</span>
-          <span class="status-row-val" id="stat-obs">—</span>
-        </div>
-        <div class="status-row" title="Observations not verified against a source page; excluded from analysis">
-          <span>Unverified (excluded)</span>
-          <span class="status-row-val" id="stat-unverified">—</span>
-        </div>
-        <div class="status-row" title="Source conflicts without a final resolution">
-          <span>Open source conflicts</span>
-          <span class="status-row-val" id="stat-conflicts">—</span>
-        </div>
-        <div class="status-row" style="margin-top:0.35rem; padding-top:0.35rem; border-top:1px solid rgba(255,255,255,0.08);">
-          <span>Last ingestion</span>
-          <span class="status-row-val" id="stat-ingested" style="color:#CBD5E1;">—</span>
-        </div>
-        <div class="status-row">
-          <span>Last data correction (UTC)</span>
-          <span class="status-row-val" id="stat-corrected" style="color:#CBD5E1;">—</span>
-        </div>
-        <div class="sidebar-version-tag" id="stat-schema">—</div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <details class="sidebar-status-card" id="data-status" aria-label="Data status">
+          <summary class="status-card-header">
+            <span class="status-card-title"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg> Data status</span>
+            <span class="status-indicator-live"><span class="live-dot"></span><span id="stat-live">—</span></span>
+          </summary>
+          <div class="status-row"><span>Source documents</span><span class="status-row-val" id="stat-docs">—</span></div>
+          <div class="status-row" title="Physical PDF pages (pages indexed)"><span>PDF pages (indexed)</span><span class="status-row-val" id="stat-pages">—</span></div>
+          <div class="status-row"><span>Observations</span><span class="status-row-val" id="stat-obs">—</span></div>
+          <div class="status-row" title="Observations not verified against a source page; excluded from analysis"><span>Unverified, excluded</span><span class="status-row-val" id="stat-unverified">—</span></div>
+          <div class="status-row" title="Source conflicts without a final resolution"><span>Open conflicts</span><span class="status-row-val" id="stat-conflicts">—</span></div>
+          <div class="status-row sep"><span>Last ingestion</span><span class="status-row-val" id="stat-ingested">—</span></div>
+          <div class="status-row"><span>Last correction (UTC)</span><span class="status-row-val" id="stat-corrected">—</span></div>
+          <div class="sidebar-version-tag" id="stat-schema">—</div>
+        </details>
+        <button type="button" class="sidebar-collapse-btn" onclick="app.toggleSidebar()" aria-label="Collapse sidebar" title="Collapse or expand the sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg><span>Collapse</span></button>
       </div>
     </aside>
+    <div class="nav-scrim" onclick="app.closeMobileNav()"></div>
 
-    <!-- 2. Right Main Wrapper (Top Bar + Main Content) -->
     <div id="main-wrapper">
-      
-      <!-- Top Navigation Bar (White Institutional Style) -->
+      <!-- ===================================================== Top bar -->
       <header id="top-bar">
-        <!-- Global Search Input on Left -->
-        <div class="global-search-container">
-          <span class="search-icon-left">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8493A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </span>
-          <input type="text" id="global-search-input" class="global-search-input" placeholder="Search companies, metrics, disclosures..." autocomplete="off">
-          <span class="search-shortcut-right">Ctrl + K</span>
-          <div id="global-search-dropdown" class="search-dropdown-menu"></div>
+        <button type="button" class="icon-btn mobile-menu-btn" aria-label="Open navigation" onclick="app.openMobileNav()"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <span class="crumb-parent" id="crumb-section">FoodIQ</span>
+          <svg class="icon icon-sm crumb-sep" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+          <span class="crumb-current" id="crumb-page">Executive overview</span>
+        </nav>
+
+        <div class="global-search-container" role="search">
+          <span class="search-icon-left"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <input type="text" id="global-search-input" class="global-search-input" placeholder="Search metrics, workspaces, companies" autocomplete="off" aria-label="Search FoodIQ" aria-controls="global-search-dropdown">
+          <span class="search-shortcut-right">Ctrl K</span>
+          <div id="global-search-dropdown" class="search-dropdown-menu" role="listbox"></div>
         </div>
 
-        <!-- Top Bar Right Controls -->
         <div class="top-bar-right">
-          <!-- Region / Sector Pill -->
-          <div class="top-pill">
-            <span>India • Food & Q-Commerce</span>
-            <span class="top-pill-chevron">⌄</span>
+          <button class="icon-btn" title="Methodology and evidence standards" aria-label="Methodology" onclick="app.openModal('modal-methodology')"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
+          <div class="user-menu" id="user-menu">
+            <button type="button" class="user-menu-btn" onclick="app.toggleUserMenu(event)" aria-haspopup="menu">
+              <span class="user-avatar-badge" id="user-avatar" title="Signed-in user"></span>
+              <span class="user-menu-name" id="user-menu-name"></span>
+              <svg class="icon icon-sm" aria-hidden="true" style="color:var(--text-3)"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="user-menu-pop" role="menu" id="user-menu-pop"></div>
           </div>
-
-          <!-- Notification Bell -->
-          <button class="top-icon-btn" title="Audit Notifications" onclick="app.switchTab('tab-sources')">
-            <span style="font-size:1.05rem;">🔔</span>
-          </button>
-
-          <!-- Help / Methodology Button -->
-          <button class="top-icon-btn" title="Epistemic Standards & Methodology" onclick="app.openModal('modal-methodology')">
-            <span class="help-circle">?</span>
-          </button>
-
-          <!-- User Profile Avatar -->
-          <div class="user-avatar-badge" id="user-avatar" title="Signed-in user"></div>
         </div>
       </header>
 
-      <!-- Main Workspace Viewport -->
       <main id="main-content">
-        
-        <!-- =========================================================================
-             1. EXECUTIVE OVERVIEW WORKSPACE (Pixel-Matched to Terminal Design)
-             ========================================================================= -->
+
+        <!-- ===================================================== 1. Executive overview -->
         <section id="tab-overview" class="workspace-pane active">
-          <div class="card getting-started" id="getting-started" hidden>
-            <div class="card-body" style="font-size:0.84rem;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <strong>Getting started: compare Eternal and Swiggy on solid ground</strong>
-                <button type="button" class="btn-secondary-action" onclick="document.getElementById('getting-started').hidden=true; try{localStorage.setItem('foodiq-guide-dismissed','1')}catch(e){}">Hide</button>
-              </div>
-              <ol style="margin:0.5rem 0 0 1.1rem; padding:0; line-height:1.6;">
-                <li><a onclick="app.switchTab('tab-registry')" style="cursor:pointer;color:var(--color-primary)">Metric Registry</a>: find a metric and read the company's own definition, unit and denominator.</li>
-                <li>Click a quarter in its observations to open the <strong>Evidence Explorer</strong> at the source PDF page.</li>
-                <li><a onclick="app.switchTab('tab-workbench')" style="cursor:pointer;color:var(--color-primary)">Comparability Workbench</a>: check whether two metrics may be compared (comparable, after adjustment, directional only, or blocked).</li>
-                <li><a onclick="app.switchTab('tab-drift')" style="cursor:pointer;color:var(--color-primary)">Definition Drift</a>: see reporting changes that restrict comparisons over time.</li>
-                <li><a onclick="app.switchTab('tab-historical')" style="cursor:pointer;color:var(--color-primary)">Historical Analysis</a>: period changes with their inputs; none is calculated across a major reporting change.</li>
-                <li><a onclick="app.switchTab('tab-reports')" style="cursor:pointer;color:var(--color-primary)">Research Reports</a>: a validated, cited report you can export; every calculation is listed so you can reproduce it.</li>
-              </ol>
-              <div style="color:var(--text-secondary);margin-top:0.4rem;">Labels on figures: reported by the company, calculated by FoodIQ, management's statement, or not available. FoodIQ never fills in a missing value and makes no forecasts.</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Eternal Limited · Swiggy Limited</div>
+              <h1 class="page-title">Executive overview</h1>
+              <p class="page-desc">Reported quarterly performance of the two listed food delivery and quick commerce platforms. Every figure carries its source page; measures on different bases appear side by side and are never netted against each other.</p>
+            </div>
+            <div class="page-actions">
+              <label class="field"><span>Reporting period</span>
+                <select id="overview-period-select" onchange="app.changePeriod(this.value)"><option value="Q2FY27">Q2 FY27</option></select>
+              </label>
+              <button class="btn" onclick="app.openModal('modal-methodology')">Methodology</button>
             </div>
           </div>
-          
-          <!-- Workspace Title & Action Toolbar -->
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Overview</h1>
-              <div class="workspace-subtitle">Eternal Limited vs Swiggy Limited | Food Delivery & Quick Commerce</div>
+          <div class="context-bar" id="overview-context"></div>
+
+          <div class="guide" id="getting-started" hidden>
+            <div class="guide-title">How to work in FoodIQ<span>Labels on figures: reported, calculated, management statement or not available. Missing values are never filled in; nothing is projected forward.</span></div>
+            <ol>
+              <li><span><a onclick="app.switchTab('tab-registry')">Metric registry</a>: read each company's own definition, unit and denominator.</span></li>
+              <li><span>Open any quarter's observation to reach the <a onclick="app.switchTab('tab-sources')">Evidence explorer</a> at the source PDF page.</span></li>
+              <li><span><a onclick="app.switchTab('tab-workbench')">Comparability workbench</a>: comparable, after adjustment, directional only, or blocked.</span></li>
+              <li><span><a onclick="app.switchTab('tab-drift')">Definition drift</a>: reporting changes that restrict comparisons over time.</span></li>
+              <li><span><a onclick="app.switchTab('tab-historical')">Historical analysis</a>: period changes with inputs; none crosses a major reporting change.</span></li>
+              <li><span><a onclick="app.switchTab('tab-reports')">Research reports</a>: validated, cited and exportable, with every calculation listed.</span></li>
+            </ol>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('getting-started').hidden=true; try{localStorage.setItem('foodiq-guide-dismissed','1')}catch(e){}">Dismiss</button>
+          </div>
+
+          <div class="kpi-strip" id="overview-kpi-container" aria-live="polite"></div>
+
+          <div class="grid">
+            <div class="panel span-8">
+              <div class="panel-header">
+                <div><div class="panel-title" id="trend-title">Adjusted revenue by quarter</div><div class="panel-sub" id="trend-sub">INR crore · company-reported</div></div>
+                <div class="segmented" role="tablist" aria-label="Trend measure">
+                  <button class="active" id="btn-chart-rev" onclick="app.setChartMetric('revenue')">Adjusted revenue</button>
+                  <button id="btn-chart-gov" onclick="app.setChartMetric('gov_nov')">B2C order value</button>
+                  <button id="btn-chart-cm" onclick="app.setChartMetric('cm_pct')">QC contribution margin</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="chart-legend" id="trend-legend"></div>
+                <div class="chart-box lg"><canvas id="revenueTrendChart" role="img" aria-label="Quarterly trend chart"></canvas></div>
+              </div>
+              <div class="panel-footer" id="trend-notes"></div>
             </div>
-
-            <div class="workspace-toolbar">
-              <!-- Period Mode Pill Buttons -->
-              <div class="period-mode-toggle">
-                <button class="period-mode-btn active" onclick="app.setPeriodMode('Quarterly')">Quarterly</button>
-                <button class="period-mode-btn" onclick="app.setPeriodMode('TTM')">TTM</button>
-                <button class="period-mode-btn" onclick="app.setPeriodMode('FY')">FY</button>
-                <button class="period-mode-btn" onclick="app.setPeriodMode('YoY')">YoY</button>
-                <button class="period-mode-btn" onclick="app.setPeriodMode('QoQ')">QoQ</button>
-              </div>
-
-              <!-- Period Selector Dropdown -->
-              <div class="toolbar-dropdown">
-                <label>Period</label>
-                <select id="overview-period-select" onchange="app.changePeriod(this.value)">
-                  <option value="Q2FY27" selected>Q2 FY27</option>
-                  <option value="Q1FY27">Q1 FY27</option>
-                  <option value="Q4FY26">Q4 FY26</option>
-                  <option value="Q3FY26">Q3 FY26</option>
-                  <option value="Q2FY26">Q2 FY26 (Blinkit 1P Shift)</option>
-                  <option value="Q1FY26">Q1 FY26</option>
-                  <option value="Q4FY25">Q4 FY25</option>
-                  <option value="Q3FY25">Q3 FY25</option>
-                  <option value="Q2FY25">Q2 FY25 (District Acq)</option>
-                  <option value="Q1FY25">Q1 FY25 (Baseline)</option>
-                </select>
-              </div>
-
-              <!-- Currency Dropdown -->
-              <div class="toolbar-dropdown">
-                <label>Currency</label>
-                <select id="overview-currency-select" onchange="app.changeCurrency(this.value)">
-                  <option value="INR" selected>INR (₹)</option>
-                  <option value="USD">USD ($)</option>
-                </select>
-              </div>
+            <div class="panel span-4">
+              <div class="panel-header"><div><div class="panel-title">Key findings</div><div class="panel-sub" id="takeaways-sub">Selected quarter</div></div></div>
+              <ul class="item-list" id="overview-takeaways-container"></ul>
             </div>
           </div>
 
-          <!-- Section A: 4 Executive KPI Cards -->
-          <div class="kpi-row-grid" id="overview-kpi-container">
-            <!-- Dynamic KPI Cards populated by app.js -->
-          </div>
-
-          <!-- Section B: Middle Row (Revenue Trend + Key Takeaways + Right Stack) -->
-          <div class="middle-row-grid">
-            
-            <!-- Left Chart Card: Revenue Trend -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">Revenue Trend</div>
-                <div class="card-controls">
-                  <button class="card-pill-btn active" id="btn-chart-rev" onclick="app.setChartMetric('revenue')">Revenue</button>
-                  <button class="card-pill-btn" id="btn-chart-gov" onclick="app.setChartMetric('gov_nov')">GOV / NOV</button>
-                  <button class="card-pill-btn" id="btn-chart-cm" onclick="app.setChartMetric('cm_pct')">CM%</button>
+          <div class="grid">
+            <div class="panel span-8">
+              <div class="panel-header">
+                <div><div class="panel-title" id="segment-table-title">Segment performance</div><div class="panel-sub">INR crore unless stated · flow is NOV for Eternal and GOV for Swiggy</div></div>
+                <div class="segmented">
+                  <button class="active" id="btn-seg-eternal" onclick="app.setSegmentCompany('Eternal')">Eternal</button>
+                  <button id="btn-seg-swiggy" onclick="app.setSegmentCompany('Swiggy')">Swiggy</button>
                 </div>
               </div>
-              <div class="card-body" style="position:relative; height:320px;">
-                <canvas id="revenueTrendChart"></canvas>
+              <div class="table-wrap">
+                <table class="tbl" id="overview-segment-table">
+                  <thead><tr><th>Segment</th><th class="r">Flow</th><th class="r">Revenue</th><th class="r">CM %</th><th class="r">Adj. EBITDA</th><th class="r">YoY growth</th></tr></thead>
+                  <tbody id="overview-segment-tbody"></tbody>
+                </table>
               </div>
             </div>
-
-            <!-- Middle Card: Key Takeaways -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title" style="display:flex; align-items:center; gap:0.4rem;">
-                  <span>📋</span>
-                  <span>Key Takeaways</span>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="takeaways-list" id="overview-takeaways-container">
-                  <!-- Populated dynamically from API -->
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Column Stack -->
-            <div class="right-stack-col">
-              
-              <!-- Stack 1: Management Commitments -->
-              <div class="card">
-                <div class="card-header" style="padding:0.65rem 1rem;">
-                  <div class="card-title" style="font-size:0.85rem; display:flex; align-items:center; gap:0.35rem;">
-                    <span>🎯</span>
-                    <span>Management Commitments</span>
-                  </div>
-                </div>
-                <div class="card-body" style="padding:0.75rem 1rem;">
-                  <div class="commitments-widget-rows" id="overview-commitments-container">
-                    <!-- Populated dynamically -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stack 2: Quantitative Research -->
-              <div class="card">
-                <div class="card-header" style="padding:0.65rem 1rem;">
-                  <div class="card-title" style="font-size:0.85rem; display:flex; align-items:center; gap:0.35rem;">
-                    <span>🔬</span>
-                    <span>Quantitative Research</span>
-                  </div>
-                </div>
-                <div class="card-body" style="padding:0.75rem 1rem;">
-                  <div class="quant-quick-list" id="overview-quant-container">
-                    <!-- Populated dynamically -->
-                  </div>
-                  <a class="quant-view-all" onclick="app.switchTab('tab-quantitative')">View all studies →</a>
-                </div>
-              </div>
-
+            <div class="panel span-4">
+              <div class="panel-header"><div><div class="panel-title">Management commitments</div><div class="panel-sub">Delivery against evaluable commitments</div></div></div>
+              <div id="overview-commitments-container"></div>
+              <div class="panel-footer"><a onclick="app.switchTab('tab-credibility')">Open the commitment tracker</a></div>
             </div>
           </div>
 
-          <!-- Section C: Bottom Row (Segment Performance Table + AOV vs CM Scatter Plot) -->
-          <div class="bottom-row-grid">
-            
-            <!-- Column 1: Segment Performance Table -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title" id="segment-table-title">Segment Performance – Q2 FY27</div>
-                <div class="card-controls">
-                  <button class="card-pill-btn active" id="btn-seg-eternal" onclick="app.setSegmentCompany('Eternal')">Eternal</button>
-                  <button class="card-pill-btn" id="btn-seg-swiggy" onclick="app.setSegmentCompany('Swiggy')">Swiggy</button>
-                </div>
+          <div class="grid">
+            <div class="panel span-6">
+              <div class="panel-header">
+                <div><div class="panel-title">AOV and contribution margin, quick commerce</div><div class="panel-sub">Historical association across reported quarters</div></div>
               </div>
-              <div class="card-body" style="padding:0;">
-                <div class="table-container" style="border:none; border-radius:0;">
-                  <table class="financial-table" id="overview-segment-table">
-                    <thead>
-                      <tr>
-                        <th>Segment</th>
-                        <th class="numeric">GOV / NOV (₹ Cr)</th>
-                        <th class="numeric">Revenue (₹ Cr)</th>
-                        <th class="numeric">CM%</th>
-                        <th class="numeric">Adj. EBITDA (₹ Cr)</th>
-                        <th class="numeric">YoY Growth</th>
-                      </tr>
-                    </thead>
-                    <tbody id="overview-segment-tbody">
-                      <!-- Populated dynamically from API -->
-                    </tbody>
-                  </table>
-                </div>
+              <div class="panel-body">
+                <div style="display:flex; justify-content:space-between; gap:var(--s3); flex-wrap:wrap; margin-bottom:var(--s3);"><div class="chart-legend" style="margin:0" id="scatter-legend"></div><div class="panel-actions"><span class="tag" id="r2-blinkit">Blinkit: not disclosed</span><span class="tag" id="r2-instamart">Instamart</span></div></div>
+                <div class="chart-box sm"><canvas id="aovScatterChart" role="img" aria-label="Scatter of average order value against contribution margin"></canvas></div>
               </div>
+              <div class="panel-footer">The dashed line is the fitted relationship over the observed range only. An association across ten quarters does not establish cause.</div>
             </div>
-
-            <!-- Column 2: AOV vs Contribution Margin (QC) Scatter -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">AOV vs Contribution Margin (QC)</div>
-                <div class="card-controls">
-                  <span class="badge badge-r2-blinkit" id="r2-blinkit">Blinkit: not disclosed</span>
-                  <span class="badge badge-r2-instamart" id="r2-instamart">—</span>
-                </div>
-              </div>
-              <div class="card-body" style="position:relative; height:240px; padding:0.6rem 0.8rem;">
-                <canvas id="aovScatterChart"></canvas>
-              </div>
+            <div class="panel span-6">
+              <div class="panel-header"><div><div class="panel-title">Relationship studies</div><div class="panel-sub">Significance after Benjamini–Hochberg correction</div></div></div>
+              <ul class="item-list" id="overview-quant-container"></ul>
+              <div class="panel-footer"><a onclick="app.switchTab('tab-quantitative')">View all studies</a></div>
             </div>
-
-
           </div>
-
         </section>
 
-        <!-- =========================================================================
-             2. COMPANY INTELLIGENCE WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 2. Company profiles -->
         <section id="tab-company" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title" id="company-pane-title">Company Intelligence</h1>
-              <div class="workspace-subtitle" id="company-pane-subtitle">Audited financial performance, segment disclosures, and unit economics</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Financials</div>
+              <h1 class="page-title" id="company-pane-title">Company profile</h1>
+              <p class="page-desc" id="company-pane-subtitle">Segment disclosures for the selected quarter with the source page of every figure.</p>
             </div>
-            <div class="workspace-toolbar">
-              <div class="period-mode-toggle">
-                <button class="period-mode-btn active" id="co-tab-eternal" onclick="app.selectCompany('Eternal')">Eternal Limited</button>
-                <button class="period-mode-btn" id="co-tab-swiggy" onclick="app.selectCompany('Swiggy')">Swiggy Limited</button>
+            <div class="page-actions">
+              <div class="segmented">
+                <button class="active" id="co-tab-eternal" onclick="app.selectCompany('Eternal')">Eternal Limited</button>
+                <button id="co-tab-swiggy" onclick="app.selectCompany('Swiggy')">Swiggy Limited</button>
               </div>
-              <button class="card-pill-btn" onclick="app.exportTableCSV('company-financials-table', 'company_financials.csv')">📥 Export CSV</button>
+              <label class="field"><span>Reporting period</span><select id="company-period-select" onchange="app.changePeriod(this.value)"></select></label>
+              <button class="btn" onclick="app.exportTableCSV('company-financials-table', 'company_financials.csv')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>CSV</button>
             </div>
           </div>
-
-          <div id="company-profile-summary">
-            <!-- Dynamic Company Profile Content -->
-          </div>
-
-          <div class="card" style="margin-top:1rem;">
-            <div class="card-header">
-              <div class="card-title">Historical Financial Performance (Company Disclosures)</div>
-            </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="company-financials-table">
-                  <thead id="company-table-thead">
-                    <!-- Populated dynamically -->
-                  </thead>
-                  <tbody id="company-table-tbody">
-                    <!-- Populated dynamically -->
-                  </tbody>
-                </table>
-              </div>
+          <div id="company-profile-summary"></div>
+          <div class="panel">
+            <div class="panel-header"><div><div class="panel-title">Segment disclosures</div><div class="panel-sub">INR crore · ratios show their denominator</div></div></div>
+            <div class="table-wrap">
+              <table class="tbl" id="company-financials-table"><thead id="company-table-thead"></thead><tbody id="company-table-tbody"></tbody></table>
             </div>
           </div>
         </section>
 
-        <!-- =========================================================================
-             3. FINANCIAL ANALYSIS WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 3. Financial analysis -->
         <section id="tab-financials" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Financial Analysis & Decomposition</h1>
-              <div class="workspace-subtitle">Mathematical price x volume waterfalls, contribution margin bridges, and operating leverage</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Financials</div>
+              <h1 class="page-title">Financial analysis</h1>
+              <p class="page-desc">Exact accounting decompositions of reported changes. These split a change into its arithmetic components; they do not explain why the change happened.</p>
             </div>
-            <div class="workspace-toolbar">
-              <div class="period-mode-toggle">
-                <button class="period-mode-btn active" onclick="app.switchFinancialView('decomp')">Waterfall Decomposition</button>
-                <button class="period-mode-btn" onclick="app.switchFinancialView('margin-bridge')">Margin Bridge (bps)</button>
-              </div>
-              <button class="card-pill-btn" onclick="app.exportTableCSV('financials-table', 'financial_decomposition.csv')">📥 Export CSV</button>
+            <div class="page-actions">
+              <button class="btn" onclick="app.exportTableCSV('financials-table', 'financial_decomposition.csv')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>CSV</button>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title" id="financials-card-title">Price × Volume Waterfall Decomposition</div>
+          <div class="tabs" role="tablist">
+            <button class="active" id="fin-tab-decomp" onclick="app.switchFinancialView('decomp')">Order value decomposition</button>
+            <button id="fin-tab-margin" onclick="app.switchFinancialView('margin-bridge')">Margin bridge</button>
+          </div>
+          <div class="toolbar">
+            <label class="field"><span>Company and segment</span><select id="fin-series" onchange="app.renderFinancialView()"></select></label>
+            <span class="toolbar-meta" id="fin-meta"></span>
+          </div>
+          <div class="grid">
+            <div class="panel span-8">
+              <div class="panel-header"><div><div class="panel-title" id="financials-chart-title">Change decomposition</div><div class="panel-sub" id="financials-chart-sub">Select a quarter in the table</div></div></div>
+              <div class="panel-body"><div class="chart-box"><canvas id="finWaterfallChart" role="img" aria-label="Waterfall chart of the selected change"></canvas></div></div>
             </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="financials-table">
-                  <thead id="financials-thead"></thead>
-                  <tbody id="financials-tbody"></tbody>
-                </table>
-              </div>
+            <div class="panel span-4">
+              <div class="panel-header"><div class="panel-title">Selected period</div></div>
+              <div class="panel-body" id="fin-detail"></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:var(--s4)">
+            <div class="panel-header"><div><div class="panel-title" id="financials-card-title">Quarter-on-quarter decompositions</div><div class="panel-sub" id="financials-card-sub"></div></div></div>
+            <div class="table-wrap scroll-y">
+              <table class="tbl" id="financials-table"><thead id="financials-thead"></thead><tbody id="financials-tbody"></tbody></table>
             </div>
           </div>
         </section>
 
-        <!-- =========================================================================
-             4. UNIT ECONOMICS WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 4. Unit economics -->
         <section id="tab-unit-economics" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Unit Economics & Store Productivity</h1>
-              <div class="workspace-subtitle">Segment-matched per-order economics, dark store square footage, and daily store throughput</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Financials</div>
+              <h1 class="page-title">Unit economics</h1>
+              <p class="page-desc">Per-order quick commerce economics calculated with segment-matched order counts, and the dark store networks behind them.</p>
             </div>
-            <div class="workspace-toolbar">
-              <button class="card-pill-btn" onclick="app.exportTableCSV('unit-econ-table', 'unit_economics.csv')">📥 Export CSV</button>
+            <div class="page-actions">
+              <button class="btn" onclick="app.exportTableCSV('unit-econ-table', 'unit_economics.csv')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>CSV</button>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Quick Commerce Unit Economics (Per-Order Breakdown)</div>
+          <div class="panel">
+            <div class="panel-header"><div><div class="panel-title">Quick commerce, per order</div><div class="panel-sub">INR per order · Blinkit does not disclose order counts, so its per-order values are unavailable</div></div></div>
+            <div class="table-wrap scroll-y">
+              <table class="tbl" id="unit-econ-table">
+                <thead><tr><th>Company</th><th>Quarter</th><th class="r">AOV</th><th class="r">Revenue / order</th><th class="r" title="CM % of GOV × AOV">CM / order</th><th class="r">Adj. EBITDA / order</th><th class="r" title="(GOV − NOV) per order, derived">(GOV − NOV) / order</th><th class="r">Dark stores</th><th>Status</th></tr></thead>
+                <tbody id="unit-econ-tbody"></tbody>
+              </table>
             </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="unit-econ-table">
-                  <thead>
-                    <tr>
-                      <th>Company</th>
-                      <th>Quarter</th>
-                      <th class="numeric">AOV (₹)</th>
-                      <th class="numeric">Revenue / Order (₹)</th>
-                      <th class="numeric">CM / Order (₹; CM % of GOV × AOV)</th>
-                      <th class="numeric">Adj. EBITDA / Order (₹)</th>
-                      <th class="numeric">(GOV − NOV) / Order (₹, derived)</th>
-                      <th class="numeric">Dark Stores</th>
-                    </tr>
-                  </thead>
-                  <tbody id="unit-econ-tbody"></tbody>
-                </table>
+          </div>
+          <div class="grid">
+            <div class="panel span-7">
+              <div class="panel-header"><div><div class="panel-title">Dark stores, period end</div><div class="panel-sub">Store count as reported by each company</div></div></div>
+              <div class="panel-body">
+                <div class="chart-legend" id="store-legend"></div>
+                <div class="chart-box"><canvas id="storeNetworkChart" role="img" aria-label="Dark store counts by quarter"></canvas></div>
               </div>
             </div>
-          </div>
-
-          <div class="card" style="margin-top:1rem;">
-            <div class="card-header">
-              <div class="card-title">Dark Store Network Comparison (Blinkit vs Instamart)</div>
-            </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="store-network-table">
-                  <thead>
-                    <tr>
-                      <th>Quarter</th>
-                      <th class="numeric">Blinkit Stores</th>
-                      <th class="numeric">Instamart Stores</th>
-                      <th class="numeric">Blinkit NOV / store-day (₹, period-avg stores)</th>
-                      <th class="numeric">Instamart NOV / store-day (₹, period-avg stores)</th>
-                    </tr>
-                  </thead>
+            <div class="panel span-5">
+              <div class="panel-header"><div><div class="panel-title">Network comparison</div><div class="panel-sub">NOV per store-day uses period-average store counts</div></div></div>
+              <div class="table-wrap">
+                <table class="tbl compact" id="store-network-table">
+                  <thead><tr><th>Quarter</th><th class="r">Blinkit</th><th class="r">Instamart</th><th class="r">Blinkit NOV / store-day</th><th class="r">Instamart NOV / store-day</th></tr></thead>
                   <tbody id="store-network-tbody"></tbody>
                 </table>
               </div>
@@ -558,355 +341,354 @@
           </div>
         </section>
 
-        <!-- =========================================================================
-             5. COMPETITIVE BENCHMARKING WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 5. Peer benchmarking -->
         <section id="tab-competitive" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Competitive Benchmarking & Structural Breaks</h1>
-              <div class="workspace-subtitle">Governed peer comparisons, like-for-like spreads, and corporate restructuring timelines</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Financials</div>
+              <h1 class="page-title">Peer benchmarking</h1>
+              <p class="page-desc">Eternal and Swiggy measured quarter by quarter. A gap is shown only where the comparability rules permit it; blocked pairs show both values and no difference.</p>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Like-for-Like Quarterly Peer Gaps & Comparability Governance</div>
-            </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="competitive-gaps-table">
-                  <thead>
-                    <tr>
-                      <th>Quarter</th>
-                      <th>Segment</th>
-                      <th>Metric (denominator)</th>
-                      <th class="numeric">Eternal · Swiggy · Gap</th>
-                      <th>Comparability verdict</th>
-                      <th>Rule and reason</th>
-                    </tr>
-                  </thead>
-                  <tbody id="competitive-gaps-tbody"></tbody>
-                </table>
-              </div>
+          <div class="stat-strip" id="cmp-summary"></div>
+          <div class="toolbar">
+            <label class="field"><span>Quarter</span><select id="cmp-quarter" onchange="app.renderCompetitiveRows()"><option value="">All quarters</option></select></label>
+            <label class="field"><span>Segment</span><select id="cmp-segment" onchange="app.renderCompetitiveRows()"><option value="">All segments</option></select></label>
+            <label class="field"><span>Verdict</span><select id="cmp-verdict" onchange="app.renderCompetitiveRows()"><option value="">All verdicts</option><option value="COMPARABLE">Comparable</option><option value="COMPARABLE_AFTER_ADJUSTMENT">Comparable after adjustment</option><option value="DIRECTIONAL_ONLY">Directional only</option><option value="BLOCKED">Blocked</option></select></label>
+            <span class="spacer"></span>
+            <span class="toolbar-meta" id="cmp-count"></span>
+          </div>
+          <div class="panel">
+            <div class="table-wrap scroll-y" style="max-height:70vh">
+              <table class="tbl" id="competitive-gaps-table">
+                <thead><tr><th>Quarter</th><th>Segment</th><th>Metric</th><th class="r">Eternal</th><th class="r">Swiggy</th><th class="r">Gap (E − S)</th><th>Verdict</th><th>Rule and reason</th></tr></thead>
+                <tbody id="competitive-gaps-tbody"></tbody>
+              </table>
             </div>
           </div>
         </section>
 
-        <!-- =========================================================================
-             6. QUANTITATIVE RESEARCH WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 6. Relationship studies -->
         <section id="tab-quantitative" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Quantitative Research & Econometrics</h1>
-              <div class="workspace-subtitle">Historical relationship studies with Benjamini-Hochberg FDR correction and research question workbench</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Research</div>
+              <h1 class="page-title">Relationship studies</h1>
+              <p class="page-desc">Historical associations between reported metrics, tested in levels and first differences with false-discovery-rate correction. Associations are descriptive and do not establish cause.</p>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Historical Relationship Studies</div>
+          <div class="stat-strip" id="quant-summary"></div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="tbl" id="quant-studies-table">
+                <thead><tr><th>Study</th><th>Variables</th><th class="r">n</th><th class="r">Pearson r</th><th class="r">R²</th><th class="r">p (levels)</th><th class="r">p (first diff.)</th><th>After FDR</th><th>Finding</th></tr></thead>
+                <tbody id="quant-studies-tbody"></tbody>
+              </table>
             </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-container" style="border:none;">
-                <table class="financial-table" id="quant-studies-table">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Study Title</th>
-                      <th>Metric X</th>
-                      <th>Metric Y</th>
-                      <th class="numeric">Pearson r</th>
-                      <th class="numeric">R²</th>
-                      <th class="numeric">p-value</th>
-                      <th>FDR q-value</th>
-                      <th>Verdict</th>
-                    </tr>
-                  </thead>
-                  <tbody id="quant-studies-tbody"></tbody>
-                </table>
-              </div>
-            </div>
+            <div class="panel-footer">Select a study to read its interpretation, confounders and limitations.</div>
           </div>
         </section>
 
-
-        <!-- =========================================================================
-             8. MANAGEMENT TRACKER WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 8. Management commitments -->
         <section id="tab-credibility" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Management Commitments: Plan vs Actual</h1>
-            <div class="workspace-subtitle">Statements located on the cited PDF page, explicit deadlines, reported results and evaluation method</div>
-          </div></div>
-          <div class="card"><div class="card-body" id="cmt-summary" style="font-size:0.85rem;">Loading…</div></div>
-          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <select id="cmt-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderCommitments()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
-            <select id="cmt-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderCommitments()"><option value="">All statuses</option>
-              <option>DELIVERED</option><option>PARTIALLY_DELIVERED</option><option>NOT_DELIVERED</option><option>IN_PROGRESS</option><option>PENDING_EVALUATION</option><option>NOT_MEASURABLE</option><option>INSUFFICIENT_EVIDENCE</option></select>
-            <select id="cmt-type" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderCommitments()"><option value="">All types</option><option>QUANTITATIVE</option><option>QUALITATIVE</option></select>
-            <input id="cmt-search" placeholder="Search wording" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" oninput="research.renderCommitments()">
-            <label style="font-size:0.78rem;"><input type="checkbox" id="cmt-legacy" onchange="research.renderCommitments()"> show unverified legacy records</label>
-          </div></div>
-          <div class="card"><div class="card-body" id="cmt-list" style="font-size:0.84rem;"></div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Audit &amp; evidence</div>
+              <h1 class="page-title">Management commitments</h1>
+              <p class="page-desc">Statements located on the cited PDF page, their explicit deadlines, the reported result and how it was evaluated. Unresolved commitments are shown as pending, never as delivered.</p>
+            </div>
+          </div>
+          <div id="cmt-summary"></div>
+          <div class="toolbar">
+            <label class="field"><span>Search</span><input id="cmt-search" class="control input-search" placeholder="Search wording" oninput="research.renderCommitments()"></label>
+            <label class="field"><span>Company</span><select id="cmt-company" onchange="research.renderCommitments()"><option value="">All companies</option><option value="ETERNAL">Eternal</option><option value="SWIGGY">Swiggy</option></select></label>
+            <label class="field"><span>Status</span><select id="cmt-status" onchange="research.renderCommitments()"><option value="">All statuses</option>
+              <option value="DELIVERED">Delivered</option><option value="PARTIALLY_DELIVERED">Partially delivered</option><option value="NOT_DELIVERED">Not delivered</option><option value="IN_PROGRESS">In progress</option><option value="PENDING_EVALUATION">Pending evaluation</option><option value="NOT_MEASURABLE">Not measurable</option><option value="INSUFFICIENT_EVIDENCE">Insufficient evidence</option></select></label>
+            <label class="field"><span>Type</span><select id="cmt-type" onchange="research.renderCommitments()"><option value="">All types</option><option value="QUANTITATIVE">Quantitative</option><option value="QUALITATIVE">Qualitative</option></select></label>
+            <label class="check" style="align-self:center; margin-top:16px;"><input type="checkbox" id="cmt-legacy" onchange="research.renderCommitments()"> Include unverified legacy records</label>
+            <span class="spacer"></span><span class="toolbar-meta" id="cmt-count"></span>
+          </div>
+          <div class="panel"><div id="cmt-list"></div></div>
           <!-- kept for compatibility with earlier tests; populated from the same API -->
-          <table style="display:none;"><tbody id="credibility-tbody"></tbody></table>
+          <table hidden><tbody id="credibility-tbody"></tbody></table>
         </section>
 
-        <!-- =========================================================================
-             9. EVIDENCE EXPLORER WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 9. Evidence explorer -->
         <section id="tab-sources" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Evidence Explorer</h1>
-            <div class="workspace-subtitle">Source documents, physical PDF pages, raw and corrected values, and every observation's lineage chain</div>
-          </div></div>
-          <div class="card"><div class="card-body" id="ev-coverage" style="font-size:0.8rem;">Loading coverage…</div></div>
-          <div class="card">
-            <div class="card-header"><div class="card-title">Source documents</div></div>
-            <div class="card-body" style="padding:0;"><div class="table-container" style="border:none;">
-              <table class="financial-table" id="sources-documents-table">
-                <thead><tr><th>Document ID</th><th>Company</th><th>File</th><th>Quarter</th><th>Type</th><th class="numeric">Pages (indexed)</th><th class="numeric">Obs.</th><th>PDF</th></tr></thead>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Audit &amp; evidence</div>
+              <h1 class="page-title">Evidence explorer</h1>
+              <p class="page-desc">Source documents, physical PDF pages, raw and corrected values, and the lineage of every observation from extraction to the metric that uses it.</p>
+            </div>
+          </div>
+          <div class="stat-strip" id="ev-coverage"></div>
+          <div class="panel">
+            <div class="panel-header"><div><div class="panel-title">Source documents</div><div class="panel-sub">Each file's checksum is verified before it is served</div></div><span class="toolbar-meta" id="ev-doc-count"></span></div>
+            <div class="table-wrap scroll-y" style="max-height:360px">
+              <table class="tbl" id="sources-documents-table">
+                <thead><tr><th>Document</th><th>Company</th><th>File</th><th>Period</th><th>Type</th><th class="r">Pages (indexed)</th><th class="r">Observations</th><th>PDF</th></tr></thead>
                 <tbody id="sources-documents-tbody"></tbody>
-              </table></div></div>
+              </table>
+            </div>
           </div>
-          <div class="middle-row-grid" style="grid-template-columns: 1fr 1.2fr;">
-            <div class="card"><div class="card-header"><div class="card-title">Observations</div></div>
-              <div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <select id="ev-metric" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderObservations()"></select>
+          <div class="split" style="margin-top:var(--s4)">
+            <div class="panel">
+              <div class="panel-header">
+                <div><div class="panel-title">Observations</div><div class="panel-sub">Select a quarter to trace it</div></div>
+                <label class="field" style="min-width:0; flex:0 1 300px;"><span class="sr-only">Metric</span><select id="ev-metric" onchange="research.renderObservations()"></select></label>
               </div>
-              <div class="card-body" style="padding:0;"><div class="table-container" style="border:none; max-height:420px; overflow:auto;">
-                <table class="financial-table"><thead><tr><th>Quarter</th><th class="numeric">Value</th><th>Type</th><th>Page</th></tr></thead><tbody id="ev-obs-tbody"></tbody></table></div></div></div>
-            <div class="card"><div class="card-header"><div class="card-title">Lineage</div></div><div class="card-body" id="ev-lineage" style="font-size:0.82rem; line-height:1.5;">Select an observation.</div></div>
+              <div class="table-wrap scroll-y" style="max-height:520px">
+                <table class="tbl"><thead><tr><th>Quarter</th><th class="r">Value</th><th>Type</th><th>Source page</th></tr></thead><tbody id="ev-obs-tbody"></tbody></table>
+              </div>
+            </div>
+            <div class="panel detail-sticky">
+              <div class="panel-header"><div class="panel-title">Lineage</div></div>
+              <div class="panel-body" id="ev-lineage"><div class="empty-state"><strong>No observation selected</strong>Choose a quarter on the left to see its source, corrections and lineage chain.</div></div>
+            </div>
           </div>
         </section>
 
-        <!-- =========================================================================
-             10. REPORT STUDIO WORKSPACE
-             ========================================================================= -->
+        <!-- ===================================================== 10. Research reports -->
         <section id="tab-reports" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Research &amp; Decision Reports</h1>
-            <div class="workspace-subtitle">Reports built from verified data: every figure is labelled (reported, calculated, management, interpretation, unavailable), cited to a PDF page or a recorded calculation, validated before it can be marked verified, and versioned.</div>
-          </div></div>
-          <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:1rem;" class="claims-grid">
-            <div class="card"><div class="card-header"><div class="card-title">New report</div></div><div class="card-body" style="font-size:0.82rem;">
-              <label style="display:block;margin-bottom:0.3rem;">Report type
-                <select id="rr-type" class="form-input" style="width:100%;" onchange="research.renderReportParams()"></select></label>
-              <div id="rr-params"></div>
-              <button class="btn-primary-action" style="margin-top:0.5rem;" onclick="research.generateResearchReport()">Generate and validate</button>
-              <div id="rr-msg" style="margin-top:0.4rem;"></div>
-            </div></div>
-            <div class="card"><div class="card-header"><div class="card-title">Stored reports</div></div><div class="card-body" id="rr-list" style="font-size:0.8rem; max-height:40vh; overflow:auto;">Loading…</div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Output</div>
+              <h1 class="page-title">Research reports</h1>
+              <p class="page-desc">Reports built from verified data. Every figure is labelled (reported, calculated, management, interpretation, unavailable), cited to a PDF page or a recorded calculation, validated before it can be marked verified, and versioned.</p>
+            </div>
           </div>
-          <div class="card"><div class="card-body" id="rr-view" style="font-size:0.85rem;">Generate a report or open a stored one.</div></div>
+          <div class="grid">
+            <div class="panel span-4">
+              <div class="panel-header"><div class="panel-title">New report</div></div>
+              <div class="panel-body">
+                <label class="field"><span>Report type</span><select id="rr-type" onchange="research.renderReportParams()"></select></label>
+                <div id="rr-params"></div>
+                <div style="display:flex; align-items:center; gap:var(--s3); margin-top:var(--s4);">
+                  <button class="btn btn-primary" id="rr-generate" onclick="research.generateResearchReport()">Generate and validate</button>
+                  <span id="rr-msg" class="inline-msg"></span>
+                </div>
+              </div>
+            </div>
+            <div class="panel span-8">
+              <div class="panel-header"><div><div class="panel-title">Report library</div><div class="panel-sub">Stored reports, newest first</div></div></div>
+              <div class="table-wrap scroll-y" style="max-height:340px" id="rr-list"></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:var(--s4)"><div class="panel-body" id="rr-view"><div class="empty-state"><strong>No report open</strong>Generate a report or open one from the library.</div></div></div>
         </section>
 
-
-        <!-- ======================= METRIC REGISTRY (Phase 12) ======================= -->
+        <!-- ===================================================== Metric registry -->
         <section id="tab-registry" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Metric Registry</h1>
-            <div class="workspace-subtitle">What each metric measures: company-specific definitions, units, denominators, formulas, versions and the PDF page that defines them</div>
-          </div></div>
-          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-            <input id="reg-search" placeholder="Search metrics" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" oninput="research.renderRegistry()">
-            <select id="reg-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderRegistry()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
-            <select id="reg-category" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderRegistry()"><option value="">All categories</option></select>
-            <select id="reg-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderRegistry()"><option value="">All statuses</option></select>
-            <span id="reg-validation" style="font-size:0.8rem; color:var(--text-secondary);"></span>
-          </div></div>
-          <div class="middle-row-grid" style="grid-template-columns: 1.1fr 1fr;">
-            <div class="card"><div class="card-body" style="padding:0;"><div class="table-container" style="border:none; max-height:640px; overflow:auto;">
-              <table class="financial-table"><thead><tr><th>Metric</th><th>Company</th><th>Category</th><th>Unit</th><th>Basis</th><th>Status</th><th class="numeric">Obs.</th></tr></thead>
-              <tbody id="reg-tbody"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></div></div>
-            <div class="card"><div class="card-header"><div class="card-title">Metric detail</div></div><div class="card-body" id="reg-detail" style="font-size:0.85rem; line-height:1.55;">Select a metric.</div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Research</div>
+              <h1 class="page-title">Metric registry</h1>
+              <p class="page-desc">What each metric measures: company-specific definitions, units, denominators, formulas, validity periods and the PDF page that defines them.</p>
+            </div>
+          </div>
+          <div class="toolbar">
+            <label class="field" style="flex:1 1 240px; max-width:320px;"><span>Search</span><input id="reg-search" class="control input-search" placeholder="Name, contract or definition" oninput="research.renderRegistry()"></label>
+            <label class="field"><span>Company</span><select id="reg-company" onchange="research.renderRegistry()"><option value="">All companies</option><option value="ETERNAL">Eternal</option><option value="SWIGGY">Swiggy</option></select></label>
+            <label class="field"><span>Category</span><select id="reg-category" onchange="research.renderRegistry()"><option value="">All categories</option></select></label>
+            <label class="field"><span>Status</span><select id="reg-status" onchange="research.renderRegistry()"><option value="">All statuses</option></select></label>
+            <span class="spacer"></span>
+            <span class="toolbar-meta" id="reg-validation"></span>
+          </div>
+          <div class="split">
+            <div class="panel">
+              <div class="table-wrap scroll-y" style="max-height:72vh">
+                <table class="tbl"><thead><tr><th>Metric</th><th>Company</th><th>Unit</th><th>Basis</th><th>Status</th><th class="r">Obs.</th></tr></thead>
+                  <tbody id="reg-tbody"></tbody></table>
+              </div>
+            </div>
+            <div class="panel detail-sticky"><div class="panel-body" id="reg-detail"><div class="empty-state"><strong>No metric selected</strong>Choose a metric to read its definition, versions and observations.</div></div></div>
           </div>
         </section>
 
-        <!-- ======================= COMPARABILITY WORKBENCH (Phase 13) ======================= -->
+        <!-- ===================================================== Comparability workbench -->
         <section id="tab-workbench" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Comparability Workbench</h1>
-            <div class="workspace-subtitle">Rule-based verdict (Comparable, Comparable after adjustment, Directional only, Blocked) with every rule, denominator and adjustment shown</div>
-          </div></div>
-          <div class="card"><div class="card-body" style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
-            <div><label style="font-size:0.75rem;">Metric A</label><br><select id="wb-a" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" style="width:100%"></select>
-              <select id="wb-pa" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select> <input id="wb-sa" placeholder="segment (derived metrics only)" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></div>
-            <div><label style="font-size:0.75rem;">Metric B</label><br><select id="wb-b" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" style="width:100%"></select>
-              <select id="wb-pb" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select> <input id="wb-sb" placeholder="segment (derived metrics only)" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></div>
-            <div style="grid-column: span 2;"><button class="btn-primary-action" style="width:auto;" onclick="research.runComparison()">Evaluate comparability</button>
-              <span style="font-size:0.75rem; color:var(--text-secondary); margin-left:0.5rem;">Examples:
-                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(1)">store counts</a> ·
-                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(2)">food margins Q1FY26 (adjusted)</a> ·
-                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(3)">food adj. revenue</a> ·
-                <a style="cursor:pointer;color:var(--color-primary);" onclick="research.example(4)">CM % vs EBITDA ₹</a></span></div>
-          </div></div>
-          <div class="card"><div class="card-body" id="wb-result" style="font-size:0.85rem;">No evaluation yet.</div></div>
-          <div class="card"><div class="card-header"><div class="card-title">Evaluation history (rule-set versions kept)</div></div><div class="card-body" id="wb-history" style="font-size:0.8rem;"></div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Research</div>
+              <h1 class="page-title">Comparability workbench</h1>
+              <p class="page-desc">A rule-based verdict for any two registered metrics: comparable, comparable after adjustment, directional only, or blocked. Every rule, denominator and adjustment is shown.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="panel span-6">
+              <div class="panel-header"><div class="panel-title">Metric A</div></div>
+              <div class="panel-body" style="display:grid; grid-template-columns:minmax(0,1fr) 130px; gap:var(--s3);">
+                <label class="field" style="grid-column:span 2"><span>Metric</span><select id="wb-a"></select></label>
+                <label class="field"><span>Segment (derived metrics only)</span><input id="wb-sa" class="control" placeholder="e.g. ETERNAL_FOOD"></label>
+                <label class="field"><span>Period</span><select id="wb-pa"></select></label>
+              </div>
+            </div>
+            <div class="panel span-6">
+              <div class="panel-header"><div class="panel-title">Metric B</div></div>
+              <div class="panel-body" style="display:grid; grid-template-columns:minmax(0,1fr) 130px; gap:var(--s3);">
+                <label class="field" style="grid-column:span 2"><span>Metric</span><select id="wb-b"></select></label>
+                <label class="field"><span>Segment (derived metrics only)</span><input id="wb-sb" class="control" placeholder="e.g. SWIGGY_FOOD"></label>
+                <label class="field"><span>Period</span><select id="wb-pb"></select></label>
+              </div>
+            </div>
+          </div>
+          <div class="toolbar" style="margin-top:var(--s4); align-items:center;">
+            <button class="btn btn-primary" id="wb-run" onclick="research.runComparison()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-scale"/></svg>Evaluate comparability</button>
+            <span class="toolbar-meta">Worked examples:
+              <a onclick="research.example(1)">store counts</a> ·
+              <a onclick="research.example(2)">food margins Q1 FY26 (adjusted)</a> ·
+              <a onclick="research.example(3)">food adjusted revenue</a> ·
+              <a onclick="research.example(4)">CM % against EBITDA ₹</a></span>
+          </div>
+          <div id="wb-result"><div class="panel"><div class="empty-state"><strong>No evaluation yet</strong>Choose two metrics and periods, then evaluate.</div></div></div>
+          <div class="panel" style="margin-top:var(--s4)">
+            <div class="panel-header"><div><div class="panel-title">Evaluation history</div><div class="panel-sub">Most recent 15 · rule-set version kept with each result</div></div></div>
+            <div class="table-wrap" id="wb-history"></div>
+          </div>
         </section>
 
-        <!-- ======================= DEFINITION DRIFT (Phase 14) ======================= -->
+        <!-- ===================================================== Definition drift -->
         <section id="tab-drift" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Definition Drift &amp; Structural Breaks</h1>
-            <div class="workspace-subtitle">Reporting, accounting, scope and disclosure changes, with effective and announcement periods, evidence pages and comparison restrictions</div>
-          </div></div>
-          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; align-items:center;">
-            <select id="drift-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option></select>
-            <select id="drift-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderDrift()"><option value="">Verified and candidates</option><option value="SOURCE_VERIFIED">Source-verified only</option><option value="CANDIDATE">Unreviewed candidates</option><option value="LINKED_TO_VERIFIED_BREAK">Candidates linked to a verified break</option><option value="REJECTED_CANDIDATE">Rejected candidates</option><option value="REQUIRES_FURTHER_EVIDENCE">Candidates needing evidence</option></select>
-          </div></div>
-          <div class="card"><div class="card-body" id="drift-list" style="font-size:0.85rem;">Loading…</div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Research</div>
+              <h1 class="page-title">Definition drift and structural breaks</h1>
+              <p class="page-desc">Reporting, accounting, scope and disclosure changes with their effective and announcement periods, the evidence page and the comparisons they restrict.</p>
+            </div>
+          </div>
+          <div class="toolbar">
+            <label class="field"><span>Company</span><select id="drift-company" onchange="research.renderDrift()"><option value="">All companies</option><option value="ETERNAL">Eternal</option><option value="SWIGGY">Swiggy</option></select></label>
+            <label class="field"><span>Verification</span><select id="drift-status" onchange="research.renderDrift()"><option value="">Verified and candidates</option><option value="SOURCE_VERIFIED">Source-verified only</option><option value="CANDIDATE">Unreviewed candidates</option><option value="LINKED_TO_VERIFIED_BREAK">Candidates linked to a verified break</option><option value="REJECTED_CANDIDATE">Rejected candidates</option><option value="REQUIRES_FURTHER_EVIDENCE">Candidates needing evidence</option></select></label>
+            <span class="spacer"></span><span class="toolbar-meta" id="drift-count"></span>
+          </div>
+          <div class="panel"><div class="panel-body" id="drift-list"></div></div>
         </section>
 
-        <!-- ======================= PUBLISHED CLAIM AUDIT (Phase 18) ======================= -->
+        <!-- ===================================================== Published claim audit -->
         <section id="tab-claims" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Published Claim Audit</h1>
-            <div class="workspace-subtitle">Each published claim checked against source pages, metric contracts, backend recalculation and the comparability engine. Verdicts are proposals until a named reviewer decides.</div>
-          </div></div>
-          <div class="card"><div class="card-body" id="claims-summary" style="font-size:0.85rem;">Loading…</div></div>
-          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-            <input id="claims-search" type="search" placeholder="Search claim text, source or metric" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem; min-width:220px;" oninput="research.renderClaims()">
-            <select id="claims-company" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">All companies</option><option>ETERNAL</option><option>SWIGGY</option><option value="BOTH">Cross-company</option></select>
-            <select id="claims-type" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">All claim types</option><option>NUMERICAL</option><option>COMPARATIVE</option><option>CAUSAL</option><option>ACCOUNTING</option><option>QUALITATIVE</option></select>
-            <select id="claims-verdict" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">All verdicts</option><option>CORRECT</option><option>CORRECT_WITH_QUALIFICATION</option><option>MISLEADING</option><option>INCORRECT</option><option>INCOMPARABLE</option><option>UNSUPPORTED</option></select>
-            <select id="claims-status" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"><option value="">Any review status</option><option value="AWAITING_REVIEW">Awaiting review</option><option value="REVIEWED">Reviewed</option><option value="NEEDS_EVIDENCE">Needs evidence</option></select>
-            <label style="font-size:0.75rem;color:var(--text-secondary)">Published from <input id="claims-from" type="date" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"></label>
-            <label style="font-size:0.75rem;color:var(--text-secondary)">to <input id="claims-to" type="date" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderClaims()"></label>
-            <button class="btn-primary-action" style="width:auto;margin-left:auto;" onclick="research.toggleClaimForm()">Enter a claim</button>
-          </div></div>
-          <div class="card" id="claims-form-card" style="display:none;"><div class="card-header"><div class="card-title">Enter a published claim</div></div><div class="card-body" id="claims-form" style="font-size:0.82rem;"></div></div>
-          <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:1rem;" class="claims-grid">
-            <div class="card"><div class="card-body" id="claims-list" style="font-size:0.82rem; max-height:70vh; overflow:auto;">Loading…</div></div>
-            <div class="card"><div class="card-body" id="claims-detail" style="font-size:0.84rem;">Select a claim to see its checks, evidence and review history.</div></div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Audit &amp; evidence</div>
+              <h1 class="page-title">Published claim audit</h1>
+              <p class="page-desc">Each published claim is checked against source pages, metric contracts, backend recalculation and the comparability engine. Engine verdicts are proposals until a named reviewer decides.</p>
+            </div>
+            <div class="page-actions"><button class="btn btn-primary" onclick="research.toggleClaimForm()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Enter a claim</button></div>
+          </div>
+          <div id="claims-summary"></div>
+          <div class="panel" id="claims-form-card" style="display:none; margin-bottom:var(--s4);">
+            <div class="panel-header"><div><div class="panel-title">Enter a published claim</div><div class="panel-sub">Copy the wording exactly; checks run as soon as it is recorded</div></div><button class="close-btn" aria-label="Close" onclick="research.toggleClaimForm()"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div class="panel-body" id="claims-form"></div>
+          </div>
+          <div class="toolbar">
+            <label class="field" style="flex:1 1 180px; max-width:260px;"><span>Search</span><input id="claims-search" type="search" class="control input-search" placeholder="Claim text, source or metric" oninput="research.renderClaims()"></label>
+            <label class="field"><span>Company</span><select id="claims-company" onchange="research.renderClaims()"><option value="">All companies</option><option value="ETERNAL">Eternal</option><option value="SWIGGY">Swiggy</option><option value="BOTH">Cross-company</option></select></label>
+            <label class="field"><span>Claim type</span><select id="claims-type" onchange="research.renderClaims()"><option value="">All types</option><option value="NUMERICAL">Numerical</option><option value="COMPARATIVE">Comparative</option><option value="CAUSAL">Causal</option><option value="ACCOUNTING">Accounting</option><option value="QUALITATIVE">Qualitative</option></select></label>
+            <label class="field"><span>Verdict</span><select id="claims-verdict" onchange="research.renderClaims()"><option value="">All verdicts</option><option value="CORRECT">Correct</option><option value="CORRECT_WITH_QUALIFICATION">Correct with qualification</option><option value="MISLEADING">Misleading</option><option value="INCORRECT">Incorrect</option><option value="INCOMPARABLE">Incomparable</option><option value="UNSUPPORTED">Unsupported</option></select></label>
+            <label class="field"><span>Review status</span><select id="claims-status" onchange="research.renderClaims()"><option value="">Any status</option><option value="AWAITING_REVIEW">Awaiting review</option><option value="REVIEWED">Reviewed</option><option value="NEEDS_EVIDENCE">Needs evidence</option></select></label>
+            <label class="field"><span>Published from</span><input id="claims-from" type="date" class="control" style="width:136px" onchange="research.renderClaims()"></label>
+            <label class="field"><span>to</span><input id="claims-to" type="date" class="control" style="width:136px" onchange="research.renderClaims()"></label>
+          </div>
+          <div class="split" style="grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);">
+            <div class="panel"><div class="panel-header"><div class="panel-title">Claims</div><span class="toolbar-meta" id="claims-count"></span></div><div class="table-wrap scroll-y" style="max-height:74vh"><ul class="item-list" id="claims-list"></ul></div></div>
+            <div class="panel detail-sticky"><div class="panel-body" id="claims-detail"><div class="empty-state"><strong>No claim selected</strong>Select a claim to see its checks, evidence and review history.</div></div></div>
           </div>
         </section>
 
-        <!-- ======================= HISTORICAL ANALYSIS (Phase 16) ======================= -->
+        <!-- ===================================================== Historical analysis -->
         <section id="tab-historical" class="workspace-pane">
-          <div class="workspace-header"><div class="workspace-title-section">
-            <h1 class="workspace-title">Historical Financial Analysis</h1>
-            <div class="workspace-subtitle">Reported and derived history with evidence class, break markers, period changes and exact decompositions. No projections.</div>
-          </div></div>
-          <div class="card"><div class="card-body" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-            <select id="hist-metric" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderHistorical()"></select>
-            <input id="hist-seg" placeholder="segment (derived metrics)" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;" onchange="research.renderHistorical()">
-            <select id="hist-from" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select> <select id="hist-to" style="padding:0.35rem 0.5rem; border:1px solid var(--border-color); border-radius:4px; background:var(--bg-card); color:var(--text-primary); font-size:0.8rem;"></select>
-            <button class="btn-primary-action" style="width:auto;" onclick="research.runVariance()">Calculate change</button>
-          </div></div>
-          <div class="middle-row-grid" style="grid-template-columns: 1.4fr 1fr;">
-            <div class="card"><div class="card-header"><div class="card-title" id="hist-title">Series</div></div>
-              <div class="card-body" style="position:relative; height:300px;"><canvas id="histChart"></canvas></div>
-              <div class="card-body" id="hist-notes" style="font-size:0.78rem; color:var(--text-secondary);"></div></div>
-            <div class="card"><div class="card-header"><div class="card-title">Period change &amp; inputs</div></div><div class="card-body" id="hist-variance" style="font-size:0.82rem;"></div></div>
-          </div>
-          <div class="card"><div class="card-body" style="padding:0;"><div class="table-container" style="border:none;">
-            <table class="financial-table"><thead><tr><th>Quarter</th><th class="numeric">Value</th><th>Evidence class</th><th>Source page</th></tr></thead><tbody id="hist-tbody"></tbody></table></div></div></div>
-          <div class="card"><div class="card-header"><div class="card-title">Instamart GOV decomposition (orders × GOV per order)</div></div><div class="card-body" id="hist-decomp" style="font-size:0.82rem;"></div></div>
-        </section>
-        <!-- =========================================================================
-             11. RESEARCH LIBRARY WORKSPACE (tab-library)
-             ========================================================================= -->
-        <section id="tab-library" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Research Library — Evidence Dossiers & Generated Reports</h1>
-              <div class="workspace-subtitle">Persistent repository of generated research reports and citations</div>
+          <div class="page-header">
+            <div>
+              <div class="page-eyebrow">Research</div>
+              <h1 class="page-title">Historical analysis</h1>
+              <p class="page-desc">Reported and derived history with evidence class, structural-break markers, period changes and exact decompositions. Historical only: nothing is extended beyond the last reported quarter.</p>
             </div>
           </div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Saved Analytical Dossiers</div>
+          <div class="toolbar">
+            <label class="field" style="flex:1 1 280px; max-width:380px;"><span>Metric</span><select id="hist-metric" onchange="research.renderHistorical()"></select></label>
+            <label class="field"><span>Segment (derived metrics)</span><input id="hist-seg" class="control" placeholder="e.g. ETERNAL_FOOD" onchange="research.renderHistorical()"></label>
+            <label class="field"><span>Change from</span><select id="hist-from"></select></label>
+            <label class="field"><span>to</span><select id="hist-to"></select></label>
+            <button class="btn btn-primary" onclick="research.runVariance()">Calculate change</button>
+          </div>
+          <div class="grid">
+            <div class="panel span-8">
+              <div class="panel-header"><div><div class="panel-title" id="hist-title">Series</div><div class="panel-sub" id="hist-sub"></div></div><div class="chart-legend" style="margin:0" id="hist-legend"></div></div>
+              <div class="panel-body"><div class="chart-box"><canvas id="histChart" role="img" aria-label="Historical series chart"></canvas></div></div>
+              <div class="panel-footer" id="hist-notes"></div>
             </div>
-            <div class="card-body" id="library-view-container">
-              <p style="color:var(--text-secondary);">Generated research reports and their citations are stored in the FoodIQ database.</p>
+            <div class="panel span-4">
+              <div class="panel-header"><div class="panel-title">Period change and inputs</div></div>
+              <div class="panel-body" id="hist-variance"><div class="empty-state"><strong>No change calculated</strong>Pick two quarters and calculate the change.</div></div>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="panel span-6">
+              <div class="panel-header"><div class="panel-title">Observations</div></div>
+              <div class="table-wrap scroll-y" style="max-height:420px"><table class="tbl"><thead><tr><th>Quarter</th><th class="r">Value</th><th>Evidence class</th><th>Source</th></tr></thead><tbody id="hist-tbody"></tbody></table></div>
+            </div>
+            <div class="panel span-6">
+              <div class="panel-header"><div><div class="panel-title">Instamart GOV decomposition</div><div class="panel-sub">Orders × GOV per order, latest two quarters</div></div></div>
+              <div class="panel-body" id="hist-decomp"></div>
             </div>
           </div>
         </section>
 
-        <!-- =========================================================================
-             12. GOVERNANCE & API WORKSPACE (tab-governance)
-             ========================================================================= -->
+        <!-- Retained panes (not in navigation; kept for compatibility) -->
+        <section id="tab-library" class="workspace-pane">
+          <div class="page-header"><div><div class="page-eyebrow">Output</div><h1 class="page-title">Research library</h1><p class="page-desc">Generated research reports and their citations are stored in the FoodIQ database and listed under Research reports.</p></div></div>
+          <div class="panel"><div class="panel-body" id="library-view-container"><a onclick="app.switchTab('tab-reports')">Open Research reports</a></div></div>
+        </section>
         <section id="tab-governance" class="workspace-pane">
-          <div class="workspace-header">
-            <div class="workspace-title-section">
-              <h1 class="workspace-title">Comparability Governance Rulebook & REST API Reference</h1>
-              <div class="workspace-subtitle">Financial comparability levels, strict cross-subtraction blocks, and live OpenAPI endpoints</div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Accounting & Comparability Governance Standards</div>
-            </div>
-            <div class="card-body" id="governance-view-container">
-              <p style="color:var(--text-secondary);">Strict Level 1 to Level 4 financial governance rules prevent invalid metric subtractions across differing corporate disclosures.</p>
-            </div>
-          </div>
+          <div class="page-header"><div><div class="page-eyebrow">Research</div><h1 class="page-title">Comparability governance</h1><p class="page-desc">Comparability levels and blocked cross-company subtractions are applied by the rule engine.</p></div></div>
+          <div class="panel"><div class="panel-body" id="governance-view-container"><a onclick="app.switchTab('tab-workbench')">Open the Comparability workbench</a></div></div>
         </section>
 
       </main>
     </div>
 
-    <!-- =========================================================================
-         MODALS & DIALOGS
-         ========================================================================= -->
-
-    <!-- Modal: Metric Drill-Down & Lineage -->
-    <div id="modal-drilldown" class="modal-overlay hidden">
+    <!-- ===================================================== Modals -->
+    <div id="modal-drilldown" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drilldown-title" onclick="if(event.target===this)app.closeModal('modal-drilldown')">
       <div class="modal-content large">
-        <div class="modal-header">
-          <h3 id="drilldown-title">Metric Lineage & Verification</h3>
-          <button class="close-btn" onclick="app.closeModal('modal-drilldown')">&times;</button>
-        </div>
+        <div class="modal-header"><div><h3 id="drilldown-title">Detail</h3><div class="modal-sub" id="drilldown-sub"></div></div><button class="close-btn" aria-label="Close" onclick="app.closeModal('modal-drilldown')"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <div class="modal-body" id="drilldown-body"></div>
       </div>
     </div>
 
-    <!-- Modal: Source Evidence Viewer -->
-    <div id="modal-evidence" class="modal-overlay hidden">
+    <div id="modal-evidence" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-evidence-title" onclick="if(event.target===this)app.closeModal('modal-evidence')">
       <div class="modal-content">
-        <div class="modal-header">
-          <h3 id="modal-evidence-title">Primary Disclosure Citation</h3>
-          <button class="close-btn" onclick="app.closeModal('modal-evidence')">&times;</button>
-        </div>
+        <div class="modal-header"><div><h3 id="modal-evidence-title">Source</h3><div class="modal-sub" id="modal-evidence-sub"></div></div><button class="close-btn" aria-label="Close" onclick="app.closeModal('modal-evidence')"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <div class="modal-body" id="modal-evidence-body"></div>
       </div>
     </div>
 
-    <!-- Modal: Epistemic Standards & Methodology -->
-    <div id="modal-methodology" class="modal-overlay hidden">
+    <div id="modal-methodology" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="methodology-title" onclick="if(event.target===this)app.closeModal('modal-methodology')">
       <div class="modal-content large">
-        <div class="modal-header">
-          <h3>FoodIQ Institutional Research Methodology & Evidentiary Standards</h3>
-          <button class="close-btn" onclick="app.closeModal('modal-methodology')">&times;</button>
-        </div>
+        <div class="modal-header"><div><h3 id="methodology-title">Research methodology and evidence standards</h3><div class="modal-sub">How FoodIQ labels figures and decides whether two figures may be compared</div></div><button class="close-btn" aria-label="Close" onclick="app.closeModal('modal-methodology')"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <div class="modal-body">
-          <h4 style="margin-bottom:0.4rem; color:var(--text-primary);">The 6 Epistemic Evidence Tiers</h4>
-          <ul style="margin-left:1.2rem; margin-bottom:1rem; color:var(--text-secondary); line-height:1.6;">
-            <li><strong>REPORTED FACT:</strong> Directly extracted from audited corporate disclosure tables without modification.</li>
-            <li><strong>DERIVED FACT:</strong> Mathematically derived via rigorous public accounting identities (e.g. Price x Volume).</li>
-            <li><strong>MANAGEMENT EXPLANATION:</strong> Qualitative assertions and justifications made by executives in calls.</li>
-            <li><strong>ANALYST INTERPRETATION:</strong> Deductions produced by research analysts with explicit assumptions.</li>
-            <li><strong>HYPOTHESIS:</strong> Conjectures requiring empirical validation against newly released disclosures.</li>
-            <li><strong>UNVERIFIED / ASYMMETRIC:</strong> Claims where disclosures are incomplete or company metrics diverge.</li>
+          <h4>Evidence tiers</h4>
+          <ul class="method-list">
+            <li><b>Reported fact</b><span>Extracted directly from a company disclosure table without modification.</span></li>
+            <li><b>Derived fact</b><span>Calculated from reported figures through a stated accounting identity, for example price × volume.</span></li>
+            <li><b>Management explanation</b><span>A qualitative statement made by company executives, located on the cited page.</span></li>
+            <li><b>Analyst interpretation</b><span>A deduction with its assumptions stated explicitly.</span></li>
+            <li><b>Hypothesis</b><span>A conjecture that requires validation against newly released disclosures.</span></li>
+            <li><b>Unverified or asymmetric</b><span>Disclosures are incomplete or the companies' metrics diverge.</span></li>
           </ul>
-
-          <h4 style="margin-bottom:0.4rem; color:var(--text-primary);">The 4 Comparability Governance Levels</h4>
-          <ul style="margin-left:1.2rem; color:var(--text-secondary); line-height:1.6;">
-            <li><strong>LEVEL 1 (Directly Comparable):</strong> Identical accounting standards and units. Direct subtraction allowed.</li>
-            <li><strong>LEVEL 2 (Comparable with Adjustment):</strong> Valid only after documented normalization (e.g. LFL District).</li>
-            <li><strong>LEVEL 3 (Directionally Comparable):</strong> Trends benchmarked; absolute levels differ due to overhead allocation.</li>
-            <li><strong>LEVEL 4 (Incomparable):</strong> Incompatible treatments (e.g. Blinkit 1P gross vs Swiggy 3P net). <strong>Direct cross-subtraction strictly blocked.</strong></li>
+          <h4>Comparability verdicts</h4>
+          <ul class="method-list">
+            <li><span class="status s-pos strong">Comparable</span><span>Level 1. Same accounting basis and unit; a direct difference is permitted.</span></li>
+            <li><span class="status s-adj strong">Comparable after adjustment</span><span>Level 2. Valid only after a documented normalisation, which is shown with its inputs.</span></li>
+            <li><span class="status s-warn strong">Directional only</span><span>Level 3. Trends may be set side by side; absolute levels differ in definition or scope.</span></li>
+            <li><span class="status s-neg strong">Blocked</span><span>Level 4. Incompatible treatments, for example Blinkit first-party gross revenue against Instamart marketplace revenue. No difference is calculated.</span></li>
           </ul>
         </div>
       </div>
     </div>
-
   </div>
 
   <script src="/static/auth.js"></script>
+  <script src="/static/ui.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/research.js"></script>
   <script src="/static/claims.js"></script>

@@ -35,8 +35,9 @@
       el.setAttribute('aria-labelledby', 'foodiq-login-title');
       el.innerHTML = `
         <form class="login-card" onsubmit="event.preventDefault(); foodiqAuth.submit();">
-          <h1 id="foodiq-login-title">FoodIQ</h1>
-          <p class="login-sub">Evidence-backed financial research for Eternal and Swiggy disclosures</p>
+          <div class="login-brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#1C2B4F"/><rect x="6" y="11" width="3" height="7" rx="0.5" fill="#FFFFFF"/><rect x="10.5" y="6" width="3" height="12" rx="0.5" fill="#FFFFFF" opacity="0.72"/><rect x="15" y="9" width="3" height="9" rx="0.5" fill="#C4661A"/></svg><span class="brand-word">Food<b>IQ</b></span></div>
+          <h1 id="foodiq-login-title">Sign in</h1>
+          <p class="login-sub">Evidence-backed financial research on Eternal and Swiggy disclosures</p>
           ${message ? `<p class="login-msg">${esc(message)}</p>` : ''}
           <label>Username<input id="login-user" autocomplete="username" required maxlength="40"></label>
           <label>Password<input id="login-pass" type="password" autocomplete="current-password" required maxlength="200"></label>
@@ -58,17 +59,16 @@
       location.reload();
     },
     renderUser() {
-      const host = document.querySelector('.sidebar-status-card');
-      if (!host || !this.user || document.getElementById('foodiq-user')) return;
-      const div = document.createElement('div');
-      div.id = 'foodiq-user';
-      div.className = 'sidebar-user';
-      div.innerHTML = `<span title="${esc(this.user.username)}">${esc(this.user.display_name)} · ${esc(this.user.role)}</span>
-        <button type="button" class="sidebar-signout" onclick="foodiqAuth.logout()">Sign out</button>`;
-      host.parentNode.insertBefore(div, host);
+      const pop = document.getElementById('user-menu-pop');
+      if (!pop || !this.user || pop.dataset.ready === '1') return;
+      pop.dataset.ready = '1';
+      pop.innerHTML = `<div class="user-menu-head"><strong>${esc(this.user.display_name)}</strong><span>${esc(this.user.username)} · ${esc(this.user.role)}</span></div>
+        <button type="button" class="menu-item" role="menuitem" onclick="app.openModal('modal-methodology')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-help"/></svg>Methodology</button>
+        <button type="button" class="menu-item sidebar-signout" role="menuitem" onclick="foodiqAuth.logout()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>`;
+      const name = document.getElementById('user-menu-name');
+      if (name) name.textContent = this.user.display_name;
       const av = document.getElementById('user-avatar');
       if (av) { av.textContent = this.user.display_name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); av.title = `${this.user.display_name} (${this.user.role})`; }
-      document.querySelectorAll('#sidebar .sidebar-nav-item').forEach(b => b.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open')));
     },
   };
 
