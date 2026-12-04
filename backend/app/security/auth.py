@@ -205,8 +205,3 @@ def logout(token: Optional[str], db_path: Optional[str] = None) -> None:
 
 def has_role(user: Optional[Dict[str, Any]], role: str) -> bool:
     return bool(user) and ROLES.index(user["role"]) >= ROLES.index(role)
-
-
-def admin_count(db_path: Optional[str] = None) -> int:
-    with _conn(db_path) as c:
-        return c.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND is_active=1").fetchone()[0]

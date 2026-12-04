@@ -23,7 +23,6 @@ from backend.app.analytics.repository import get_analytical_df
 from backend.app.analytics.comparability_engine import (
     get_all_comparability_rules,
     get_comparability_rule,
-    COMPARABILITY_LEVELS
 )
 from backend.app.analytics.metric_reconciliation import (
     build_metric_availability_matrix,

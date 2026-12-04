@@ -70,7 +70,7 @@ The platform follows a layered, deterministic data and analytical flow:
          ┌───────────┴───────────┐
          ▼                       ▼
 [Institutional Workstation] [Research Reports]
-  (10 Interactive Workspaces) (HTML, PDF, DOCX)
+  (Analyst workspaces)      (HTML, PDF, DOCX)
 ```
 
 ---
@@ -80,43 +80,39 @@ The platform follows a layered, deterministic data and analytical flow:
 ```text
 FoodIQ/
 ├── backend/
-│   ├── alembic/                 # Database schema migrations
+│   ├── alembic/                 # Database schema migrations (alembic.ini alongside)
 │   ├── app/
-│   │   ├── analytics/           # 21 domain analytical modules
+│   │   ├── analytics/           # Analytical engines (comparability, credibility, breaks, ...)
 │   │   ├── api/v1/              # FastAPI REST routes
-│   │   ├── core/                # Core utilities, logging, config
-│   │   ├── db/                  # SQLite connection and session setup
-│   │   ├── ingestion/           # Data ingestion pipelines
+│   │   ├── assistant/           # Optional AI assistant (off by default) and its benchmark
+│   │   ├── claims/              # Published-claim audit engine
+│   │   ├── ingestion/           # Source ingestion pipelines and OCR validator
 │   │   ├── models/              # SQLAlchemy ORM models
-│   │   ├── schemas/             # Pydantic schemas and data contracts
-│   │   ├── services/            # Business validation services
+│   │   ├── registry/            # Metric registry, evidence lineage, curated records
+│   │   ├── research_reports/    # Research and decision report builders
+│   │   ├── schemas/             # Pydantic schemas
+│   │   ├── security/            # Accounts, sessions, roles, request security, admin CLI
+│   │   ├── services/            # Governance and lineage services
 │   │   ├── config.py            # Application settings and paths
+│   │   ├── maintenance.py       # Maintenance commands
 │   │   └── main.py              # Application entrypoint
-│   └── tests/                   # 145 unit and integration tests
-├── frontend/
-│   ├── assets/                  # Logos and visual icons
-│   ├── css/                     # Styling sheets
-│   ├── js/                      # Workstation UI logic
-│   └── index.html               # Single-page workstation interface
+│   └── tests/                   # Unit, integration and regression tests (run on a DB copy)
+├── frontend/                    # Single-page workstation: index.html, style.css, ui.js and per-area scripts
+│   └── vendor/                  # Chart.js
 ├── data/
-│   ├── processed/               # Canonical normalized datasets
-│   ├── reports/                 # Research report templates and exports
-│   └── foodiq.db                # Primary SQLite database
-├── docs/
-│   ├── ARCHITECTURE.md          # Comprehensive architecture overview
-│   ├── DATA_AND_METHODOLOGY.md  # Detailed financial & econometric formulas
-│   ├── API.md                   # REST API documentation
-│   └── DEVELOPMENT.md           # Setup, testing, and operations guide
-├── archive/                     # Archived raw filings and research packages (local)
-├── scripts/
-│   ├── backup_db.py             # Database snapshot utility
-│   ├── restore_db.py            # Database recovery utility
-│   └── verify_workflows.py      # End-to-end integration test runner
-├── .env.example                 # Environment configuration template
-├── .gitignore                   # Repository exclusion rules
-├── Dockerfile                   # Container definition
-├── docker-compose.yml           # Container orchestration
-├── requirements.txt             # Production dependencies
+│   ├── foodiq.db                # Primary SQLite database
+│   ├── source_evidence/         # Transcriptions, verification and correction registers
+│   ├── claims/                  # Claim register seed
+│   ├── assistant/               # AI assistant benchmark and results
+│   ├── processed/               # Analytical CSV snapshots
+│   └── reports/                 # Ingestion and audit outputs
+├── docs/                        # Guides, audit records and registers (index: docs/README.md)
+├── scripts/                     # Backup/restore, operations and evidence scripts (index: scripts/README.md)
+├── docker/                      # Caddy config and container entrypoint
+├── archive/                     # Source PDFs and research packs (local only, not in git)
+├── .github/workflows/ci.yml     # CI: tests on a database copy, image build
+├── Dockerfile, docker-compose.yml
+├── requirements.txt             # Runtime dependencies (requirements-dev.txt, requirements-ai.txt optional)
 ├── run_foodiq.bat               # Windows startup script
 └── run_foodiq.sh                # Linux/macOS startup script
 ```

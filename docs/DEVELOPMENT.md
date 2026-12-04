@@ -62,11 +62,15 @@ Access the application in your web browser:
 
 ## 3. Running Tests
 
-The test suite includes 145 unit, integration, and regression tests located in `backend/tests/`.
+The test suite (308 tests) is in `backend/tests/`. The tests re-ingest data and write rows, so always run them
+against a disposable copy of the database, never the live `data/foodiq.db`:
 
 ```bash
-pytest backend/tests/ -v
+cp data/foodiq.db /tmp/foodiq_test.db
+DATABASE_URL=sqlite:////tmp/foodiq_test.db pytest backend/tests/ -q
 ```
+
+The run also rewrites the ingestion outputs in `data/reports/`; restore them afterwards with `git checkout -- data/reports`.
 
 ### Running Specific Test Modules:
 - **Analytics & Margin Bridges:** `pytest backend/tests/test_analytics_engines.py`
@@ -95,7 +99,6 @@ python scripts/restore_db.py <path_to_backup.db>
 
 ## 5. End-to-End Workflow Verification
 
-Run the integration verification script to test live API health, company records, credibility scores, and econometrics:
-```bash
-python scripts/verify_v1_1_workflows.py
-```
+The old `verify_workflows.py` script was removed on 2026-12-04: it predated sign-in and the redesigned interface.
+End-to-end checks now live in the test suite (API routes through an authenticated test client) and in
+`docs/OPERATIONS.md` (backup verification and restore test with `scripts/ops/backup.py`).

@@ -9,7 +9,7 @@ Provides modular registries and abstract interfaces for extending FoodIQ with:
 5. Lifecycle Event Hooks (Ingestion, Validation, Analysis, Reporting)
 """
 
-from typing import Dict, List, Optional, Any, Callable, Type
+from typing import Dict, List, Optional, Any, Callable
 from pydantic import BaseModel, Field
 from datetime import datetime
 import abc
